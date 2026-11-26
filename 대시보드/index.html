@@ -104,6 +104,15 @@
   .sm-btn:hover { background: var(--accent2); }
   @media (prefers-reduced-motion: reduce) { .sm *, .sm *::before { transition: none !important; } }
   .sm-ok { color: var(--good); font-weight: 700; } .sm-fail { color: var(--bad); font-weight: 700; }
+  .sm-steps { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 14px; }
+  .sm-recs { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .sm-recs li { background: var(--muted); border-radius: 10px; padding: 8px 12px; font-size: 15px; }
+  .sm-recs span { display: block; font-size: 13px; color: var(--ink3); }
+  .sm-btn-line { display: inline-block; text-decoration: none; background: #fff; color: var(--accent) !important; border: 2px solid var(--accent); }
+  .sm-btn-line:hover { background: var(--accent-soft); }
+  .sm-drop { display: grid; gap: 10px; place-items: center; text-align: center; padding: 22px; border: 2px dashed #93C5FD; border-radius: 12px; background: #F8FBFF; font-weight: 700; color: var(--accent); cursor: pointer; transition: background var(--ease); }
+  .sm-drop:hover { background: var(--accent-soft); }
+  .sm-drop input { font: inherit; font-size: 15px; color: var(--ink2); }
   details.sm-card > summary { cursor: pointer; font-size: 15px; font-weight: 700; color: var(--ink2); }
   details.sm-card[open] > summary { margin-bottom: 12px; }
 </style>
@@ -131,7 +140,7 @@
 
   <!-- 한눈에 -->
   <section class="sm-panel" id="overview" role="tabpanel" aria-labelledby="tab-overview">
-    <ul class="sm-alerts" data-draw="alerts" data-source="sales ch_latest"></ul>
+    <ul class="sm-alerts" data-draw="alerts" data-source="sales ch_latest blog"></ul>
     <div class="sm-kpis">
       <div class="sm-card sm-kpi" id="kpi-month">
         <span class="l">이번 달 온라인 매출</span>
@@ -222,10 +231,33 @@
 
   <!-- 직접 입력 -->
   <section class="sm-panel" id="input" role="tabpanel" aria-labelledby="tab-input" hidden>
-    <div class="sm-card">
-      <p class="sm-card-h">네이버 블로그는 일주일에 한 번, 버튼 하나면 됩니다</p>
-      <p class="sm-sub">블로그 <b>관리 → 통계</b>에서 <b>지표 다운로드</b>를 누르면 '다운로드' 폴더에 엑셀이 저장됩니다. 매일 아침 8시·10시 작업이 그 파일을 찾아 자동으로 대시보드에 넣습니다. 한 번 받으면 90일치가 들어 있어서 일주일에 한 번이면 충분합니다.</p>
-      <p class="sm-sub" style="margin-top:8px"><a href="https://admin.blog.naver.com/salib_official/stat/today" target="_blank" rel="noopener">블로그 통계 열기 ↗</a></p>
+    <div class="sm-card sm-blog-up" id="blog-upload">
+      <p class="sm-card-h">네이버 블로그 통계 올리기 <small>· 매주 월요일 오전</small></p>
+      <ol class="sm-steps">
+        <li><a class="sm-btn sm-btn-line" href="https://admin.blog.naver.com/salib_official/stat/download" target="_blank" rel="noopener">① 블로그 지표 다운로드 열기 ↗</a></li>
+        <li>아래 5가지를 하나씩 골라 <b>지표 다운로드</b>를 누릅니다. 기간은 그대로(최근 90일) 둡니다.
+          <ul class="sm-recs">
+            <li><b>조회수</b> · 일간 <span>매일 얼마나 읽히는지</span></li>
+            <li><b>순방문자수</b> · 일간 <span>실제로 몇 명이 왔는지</span></li>
+            <li><b>평균 사용 시간</b> · 일간 <span>끝까지 읽는지</span></li>
+            <li><b>유입분석</b> · 주간 <span>어떤 검색어로 들어오는지</span></li>
+            <li><b>조회수 순위</b> · 주간 <span>어떤 글이 잘 되는지</span></li>
+          </ul>
+        </li>
+        <li>
+          <label class="sm-drop" for="blog-files">② 받은 엑셀 파일을 여기에 올리기 (여러 개 한 번에)
+            <input id="blog-files" type="file" accept=".xlsx" multiple>
+          </label>
+        </li>
+      </ol>
+      <p class="sm-msg" id="up-status" data-draw="up-status" aria-live="polite"></p>
+      <p class="sm-sub">올린 파일은 다음 아침 작업(8시·10시)에 자동으로 대시보드에 반영됩니다. 맥 '다운로드' 폴더에 받은 파일도 자동으로 찾아 읽습니다.</p>
+      <div class="sm-tablewrap">
+        <table class="sm-table" id="upload-table" data-source="blog_uploads" data-row-key="id">
+          <thead><tr><th data-field="올린시각">올린 시각</th><th data-field="파일명">파일</th><th data-field="상태">상태</th></tr></thead>
+          <tbody data-draw="uploads-body"></tbody>
+        </table>
+      </div>
     </div>
     <h2 class="sm-h2">직접 입력<small>필요할 때만 쓰세요</small></h2>
     <div class="sm-card">
@@ -375,6 +407,13 @@
     if (coupang && num(coupang['값']) < 0) items.push(['bad', '광고 손해', `쿠팡 광고 30일 약 ${f(Math.abs(num(coupang['값'])))}만 원 손해`, `네이버는 ${signed(naver?.['값'])}만 원 · 대행사에 쿠팡 키워드 정리 요청`]);
     const top = c.data[0];
     if (top && top['일평균조회수'] != null) items.push(['ok', '잘 되는 채널', `${top['채널']} 하루 평균 ${f(top['일평균조회수'])}회 조회`, top['메모'] || '']);
+    const bl = dash.data('blog');
+    if (bl.status === 'ok' && bl.data.length) {
+      const lastDay = d3.max(bl.data, (r) => r['날짜']);
+      const age = Math.floor((Date.now() - Date.parse(`${lastDay}T00:00:00+09:00`)) / 864e5);
+      const monday = new Date().getDay() === 1;
+      if (age >= 7 || (monday && age >= 2)) items.unshift(['warn', '블로그 통계 받을 날', `블로그 자료가 ${lastDay}까지만 있습니다`, '직접 입력 탭 → 블로그 지표 다운로드 열기 → 엑셀 5개 올리기']);
+    }
     const low = c.data.find((r) => num(r['팔로워']) !== null && num(r['팔로워']) < 50 && r['채널'] !== 'X');
     if (items.length < 3 && low) items.push(['warn', '키울 채널', `${low['채널']} 팔로워 ${f(low['팔로워'])}명`, low['메모'] || '']);
     if (!items.length) items.push(['ok', '오늘', '크게 눈에 띄는 변화가 없습니다', '']);
@@ -579,6 +618,53 @@
       tr.append(title, td(r['올린날']), views, td(f(r['좋아요']), 'num'));
       return tr;
     }));
+  });
+
+  // 블로그 통계 엑셀 올리기: xlsx 는 그대로 못 올려서 base64 JSON 으로 감싸 올리고, 기록을 남긴다
+  dash.draw('uploads-body', (el) => {
+    const d = dash.data('blog_uploads');
+    if (d.status === 'error') return failRow(el, 3, '올린 기록을 불러오지 못했습니다.');
+    if (d.status !== 'ok') return el.replaceChildren();
+    if (!d.data.length) return failRow(el, 3, '아직 올린 파일이 없습니다.');
+    const rows = [...d.data].sort((a, b) => String(b['올린시각']).localeCompare(String(a['올린시각']))).slice(0, 10);
+    el.replaceChildren(...rows.map((r) => {
+      const tr = document.createElement('tr'); tr.dataset.key = encodeURIComponent(r.id);
+      const st = td(r['상태'] || '');
+      st.className = r['상태'] === '반영됨' ? 'sm-pos' : r['상태'] === '읽지 못함' ? 'sm-neg' : '';
+      tr.append(td(String(r['올린시각'] || '').replace('T', ' ').slice(0, 16)), td(r['파일명'] || ''), st);
+      return tr;
+    }));
+  });
+  let upState = { text: '', cls: '' };
+  dash.draw('up-status', (el) => { el.textContent = upState.text; el.className = `sm-msg ${upState.cls}`; });
+  function toBase64(buf) {
+    const bytes = new Uint8Array(buf); let s = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(s);
+  }
+  document.querySelectorAll('#blog-files').forEach((input) => {
+    input.addEventListener('change', async () => {
+      const say = (t, cls) => { upState = { text: t, cls: cls || '' }; dash.draw('up-status'); };
+      const files = [...input.files].filter((f) => /\.xlsx$/i.test(f.name));
+      if (!files.length) return say('.xlsx 엑셀 파일을 골라 주세요.', 'sm-fail');
+      const [assets, db] = await Promise.all([claude.use('assets'), claude.use('db')]);
+      if (!assets || !db) return say('이 화면에서는 파일을 올릴 수 없습니다. 대시보드 편집 권한이 있는 계정으로 열어 주세요.', 'sm-fail');
+      let ok = 0;
+      for (const file of files) {
+        say(`올리는 중… ${file.name}`);
+        try {
+          const json = JSON.stringify({ name: file.name, b64: toBase64(await file.arrayBuffer()) });
+          const res = await assets.upload(new Blob([json], { type: 'application/json' }), { type: 'application/json' });
+          const at = new Date().toISOString();
+          await db.doc(`data/team/blog_uploads/${at.replace(/[:.]/g, '-')}_${ok}`).set({ '올린시각': at, '파일명': file.name, 'assetId': res.id, '상태': '대기' });
+          ok += 1;
+        } catch (e) {
+          say(`${file.name} 을(를) 올리지 못했습니다 (${e?.code || '알 수 없는 오류'}).`, 'sm-fail');
+        }
+      }
+      if (ok) say(`${ok}개 파일을 올렸습니다. 다음 아침 작업에 반영됩니다.`, 'sm-ok');
+      input.value = '';
+    });
   });
 
   document.querySelectorAll('#f-date').forEach((i) => { if (!i.value) i.value = d3.timeFormat('%Y-%m-%d')(new Date()); });
