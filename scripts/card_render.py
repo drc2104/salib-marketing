@@ -118,6 +118,17 @@ def t(s):
     return re.sub(r"\*\*(.+?)\*\*", r"<em>\1</em>", html.escape(s or "")).replace("\n", "<br>")
 
 
+DAY_ART = None  # render()가 그날 폴더의 그림/ 로 정한다
+
+
+def art_uri(name):
+    """그날 폴더의 그림을 먼저, 없으면 공용 그림 폴더에서 찾는다."""
+    if DAY_ART and (DAY_ART / name).exists():
+        return (DAY_ART / name).as_uri()
+    assert (ART / name).exists(), f"그림 없음: {name}"
+    return (ART / name).as_uri()
+
+
 def chat(lines):
     out, prev = [], None
     for who, msg in lines:
@@ -137,7 +148,7 @@ def card_html(card, i, n, series):
     body = f'<p class="body">{t(card.get("본문"))}</p>' if card.get("본문") else ""
     src = f'<p class="src">출처: {t(card["출처"])}</p>' if card.get("출처") else ""
     if kind == "대화표지" and card.get("그림"):
-        art = f'<div class="art" style="background-image:url(\'{(ART / card["그림"]).as_uri()}\')"></div>'
+        art = f'<div class="art" style="background-image:url(\'{art_uri(card["그림"])}\')"></div>'
         who, line = card["대사"]
         quote = f'<p class="quote"><small>{t(who)}</small>“{t(line)}”</p>'
         return page_html("cover2", art, top + quote + title + body + foot)
@@ -150,17 +161,17 @@ def card_html(card, i, n, series):
             ppl = '<div class="ppl">' + "".join(f'<i class="{"on" if k < on else ""}"></i>' for k in range(total)) + "</div>"
         cls, inner = "stat", f'<div class="mid"><div class="num">{t(card["숫자"])}</div>{title}{body}{ppl}</div>{src}'
     elif kind == "신호" and card.get("그림"):
-        art = f'<div class="art" style="background-image:url(\'{(ART / card["그림"]).as_uri()}\')"></div>'
-        lab = f'<div class="lab"><b>{card["번호"]:02d}</b><span>번째 신호</span></div>'
+        art = f'<div class="art" style="background-image:url(\'{art_uri(card["그림"])}\')"></div>'
+        lab = f'<div class="lab"><b>{card["번호"]:02d}</b><span>{t(card.get("꼬리", "번째 신호"))}</span></div>'
         return page_html("pic", art, top + lab + title + f'<p class="why2">{t(card["이유"])}</p>' + src + foot)
     elif kind == "대화마무리" and card.get("그림"):
-        art = f'<div class="art" style="background-image:url(\'{(ART / card["그림"]).as_uri()}\')"></div>'
+        art = f'<div class="art" style="background-image:url(\'{art_uri(card["그림"])}\')"></div>'
         name, _, rest = (card.get("제품") or "").partition("\n")
         prod = f'<p class="prod2"><b>{t(name)}</b> · {t(rest)}</p>' if card.get("제품") else ""
         save = f'<div class="save">{BOOKMARK}{t(card["저장"])}</div>'
         return page_html("pic end", art, top + '<div style="margin-top:auto"></div>' + title + chat(card["대화"]) + prod + save + foot)
     elif kind == "신호":
-        no = f'<div class="no"><b>{card["번호"]:02d}</b><span>번째 신호</span></div>'
+        no = f'<div class="no"><b>{card["번호"]:02d}</b><span>{t(card.get("꼬리", "번째 신호"))}</span></div>'
         why = f'<div class="why"><h2>왜 그럴까요</h2><p>{t(card["이유"])}</p></div>'
         cls, inner = "sig", f'<div class="mid">{no}{title}{why}</div>{src}'
     elif kind == "대화마무리":
@@ -187,11 +198,36 @@ def png_size(p):
     return struct.unpack(">II", head[16:24])
 
 
+def budget(card, i):
+    """글자 예산을 넘으면 경고 문장 목록을 돌려준다(공백·** 빼고 센다)."""
+    n = lambda x: len(re.sub(r"\*\*|\s", "", x or ""))
+    out = []
+    pic = bool(card.get("그림"))
+    lim_t = 12 if card["형"] == "대화표지" else 13
+    for line in (card.get("제목") or "").split("\n"):
+        if pic and n(line) > lim_t:
+            out.append(f"{i}장 제목 한 줄 {n(line)}자 > {lim_t}")
+    for line in (card.get("이유") or "").split("\n"):
+        if n(line) > 20:
+            out.append(f"{i}장 설명 한 줄 {n(line)}자 > 20")
+    if card.get("대사") and n(card["대사"][1]) > 15:
+        out.append(f"{i}장 대사 {n(card['대사'][1])}자 > 15")
+    total = sum(n(card.get(k)) for k in ("제목", "본문", "이유", "저장")) + sum(n(m) for _, m in card.get("대화", []))
+    if total > 60:
+        out.append(f"{i}장 전체 {total}자 > 60")
+    return out
+
+
 def render(json_path):
     jp = Path(json_path).resolve()
     data = json.loads(jp.read_text(encoding="utf-8"))
     out = jp.parent
     cards = data["카드"]
+    global DAY_ART
+    DAY_ART = out / "그림"
+    warn = [w for i, c in enumerate(cards, 1) for w in budget(c, i)]
+    for w in warn:
+        print("글자 예산 넘음:", w)
     work = out / ".html"
     work.mkdir(exist_ok=True)
     for i, card in enumerate(cards, 1):
@@ -208,5 +244,12 @@ def render(json_path):
     print(f"{data['주제']} → {out} ({len(cards)}장 + 캡션.txt)")
 
 
+def selftest():
+    assert budget({"형": "신호", "그림": "a.png", "제목": "가나다라마바사아자차카타파하\n짧다", "이유": "짧은 설명"}, 3) == ["3장 제목 한 줄 14자 > 13"]
+    assert budget({"형": "숫자", "제목": "가나다라마바사아자차카타파하"}, 2) == []  # 그림 없는 장은 제목 줄 예산 없음
+    assert t("a **b**") == "a <em>b</em>"
+    print("selftest ok")
+
+
 if __name__ == "__main__":
-    render(sys.argv[1])
+    selftest() if sys.argv[1:] == ["--selftest"] else render(sys.argv[1])
