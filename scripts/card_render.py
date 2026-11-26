@@ -22,21 +22,22 @@ CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 W, H = 1080, 1350
 
 # 글자 크기: 휴대폰(약 390pt 폭)에서 본문 17pt 이상, 작은 글씨 10.8pt 이상이 되게 잡았다(40~50대 독자).
-# 색 대비(흰 바탕 기준): ink 16:1, sub 6.8:1, acc 5.0:1 — ui-ux-pro-max 4.5:1 기준 통과
+# 색: 샐리브 로고·피드의 웜 베이지·브라운. 아이보리 바탕 대비 ink 11.8 / sub 7.1 / acc 5.2 / taupe 4.8 (4.5:1 기준 통과)
 CSS = """
 @font-face{font-family:P;font-weight:400;src:url('{FONT}/Pretendard-Regular.woff2')}
 @font-face{font-family:P;font-weight:700;src:url('{FONT}/Pretendard-Bold.woff2')}
 @font-face{font-family:P;font-weight:800;src:url('{FONT}/Pretendard-ExtraBold.woff2')}
-:root{--bg:#FFFFFF;--warm:#F5F1EB;--ink:#1F1D1B;--sub:#5E5A55;--acc:#C73E32;--accsoft:#FBEAE7;--line:#ECE6DE}
+@font-face{font-family:Pen;src:url('{FONT}/NanumPenScript-Regular.ttf')}
+:root{--bg:#F6EFE7;--warm:#EDE3D7;--ink:#3A2C24;--sub:#5E4C40;--acc:#9A4E35;--taupe:#786850;--line:#E2D6C8}
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:1080px;height:1350px;overflow:hidden}
 body{background:var(--bg);color:var(--ink);font-family:P,sans-serif;word-break:keep-all;letter-spacing:-.02em}
 .c{position:absolute;inset:0;padding:80px 88px 72px;display:flex;flex-direction:column}
 .top{display:flex;justify-content:space-between;align-items:center}
-.tag{background:var(--acc);color:#fff;font-weight:700;font-size:34px;padding:14px 30px;border-radius:999px;letter-spacing:-.01em}
+.tag{background:var(--taupe);color:#fff;font-weight:700;font-size:34px;padding:14px 30px;border-radius:999px;letter-spacing:-.01em}
 .pg{font-size:34px;color:var(--sub);font-weight:700}
 h1{font-weight:800;font-size:80px;line-height:1.24;letter-spacing:-.045em}
-h1 em{font-style:normal;color:var(--acc)}
+h1 em{font-style:normal;background:linear-gradient(transparent 60%,rgba(154,78,53,.30) 60%);padding:0 4px}
 .body{font-size:48px;line-height:1.5;color:var(--sub);margin-top:32px}
 .src{font-size:30px;color:var(--sub);padding-top:28px}
 .foot{display:flex;justify-content:space-between;align-items:center;font-size:30px;color:var(--sub);font-weight:700;margin-top:28px}
@@ -44,7 +45,7 @@ h1 em{font-style:normal;color:var(--acc)}
 /* 말풍선 */
 .chat{display:flex;flex-direction:column;gap:22px}
 .b{max-width:86%;font-size:46px;line-height:1.45;padding:26px 34px;border-radius:36px;font-weight:700}
-.b.me{align-self:flex-end;background:var(--acc);color:#fff;border-bottom-right-radius:10px}
+.b.me{align-self:flex-end;background:var(--taupe);color:#fff;border-bottom-right-radius:10px}
 .b.mom{align-self:flex-start;background:#fff;color:var(--ink);border-bottom-left-radius:10px;box-shadow:0 2px 0 var(--line)}
 .who{font-size:32px;color:var(--sub);font-weight:700;margin-bottom:-10px}
 .who.me{align-self:flex-end}
@@ -53,17 +54,15 @@ h1 em{font-style:normal;color:var(--acc)}
 .cover .b{font-size:50px;padding:30px 38px}
 .cover h1{font-size:88px}
 .cover .body{font-size:44px;margin-top:26px}
-/* 그림 표지: 위는 그림(좌우 두 장면), 아래 말풍선이 각 장면 밑에 하나씩 */
-.cover2 .art{position:absolute;left:0;right:0;top:0;height:690px;background:#fff center 35%/cover no-repeat}
+/* 그림 표지: 그림을 위에 꽉 채우고 아래로 아이보리에 녹인다. 엄마 대사는 손글씨 */
+.cover2 .art{position:absolute;left:0;right:0;top:0;height:880px;background:var(--bg) center 30%/cover no-repeat}
+.cover2 .art:after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(246,239,231,0) 55%,var(--bg) 97%)}
 .cover2 .c{padding-top:48px}
-.cover2 .top .pg{background:#fff;border-radius:999px;padding:8px 20px}
-.duo{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:600px;position:relative}
-.duo .b{max-width:none;font-size:40px;padding:24px 28px;box-shadow:0 6px 18px rgba(0,0,0,.10)}
-.duo .b.mom{background:#fff;border:2px solid var(--line)}
-.duo .b.me{border-bottom-right-radius:36px;border-bottom-left-radius:10px}
-.duo .b.mom{border-bottom-left-radius:36px;border-bottom-right-radius:10px}
-.cover2 h1{font-size:80px;margin-top:48px}
-.cover2 .body{font-size:44px;margin-top:18px}
+.cover2 .top .pg{background:var(--bg);border-radius:999px;padding:8px 20px}
+.quote{margin-top:auto;font-family:Pen;font-size:76px;line-height:1.1;color:var(--ink);letter-spacing:0}
+.quote small{display:block;font-family:P;font-size:30px;font-weight:700;color:var(--sub);letter-spacing:-.01em;margin-bottom:6px}
+.cover2 h1{font-size:86px;margin-top:30px}
+.cover2 .body{font-size:42px;margin-top:20px}
 /* 숫자 */
 .num{font-weight:800;font-size:200px;line-height:1;color:var(--acc);letter-spacing:-.06em}
 .stat h1{font-size:74px;margin-top:40px}
@@ -115,9 +114,9 @@ def card_html(card, i, n, series):
     src = f'<p class="src">출처: {t(card["출처"])}</p>' if card.get("출처") else ""
     if kind == "대화표지" and card.get("그림"):
         art = f'<div class="art" style="background-image:url(\'{(ART / card["그림"]).as_uri()}\')"></div>'
-        (w1, m1), (w2, m2) = card["대화"][:2]
-        duo = f'<div class="duo"><div class="b {"me" if w1 == "나" else "mom"}">{t(m1)}</div><div class="b {"me" if w2 == "나" else "mom"}">{t(m2)}</div></div>'
-        return page_html("cover2", art, top + duo + title + body + '<div class="mid"></div>' + foot)
+        who, line = card["대사"]
+        quote = f'<p class="quote"><small>{t(who)}</small>“{t(line)}”</p>'
+        return page_html("cover2", art, top + quote + title + body + foot)
     if kind == "대화표지":
         cls, inner = "cover", f'<div class="stage">{chat(card["대화"])}</div><div class="mid"></div>{title}{body}'
     elif kind == "숫자":
