@@ -1,12 +1,16 @@
 <meta name="dash-one-writer">
 <meta name="dash-form" content="dashboard">
 <style>
-  /* 밝은 화면 고정. 구성: 상단 바(제목·갱신 시각) → 탭(한눈에 / 매출·광고 / 채널 / 유튜브 / 직접 입력). 한눈에 탭 하나로 아침 확인이 끝나게 */
+  /* ui-ux-pro-max 디자인 시스템 "Data-Dense Dashboard" (밝은 테마 · 파랑 데이터 + 주황 강조 · Fira Sans).
+     구성: 상단 바(제목·갱신 시각) → 탭(한눈에 / 매출·광고 / 채널 / 유튜브 / 직접 입력). 한눈에 탭 하나로 아침 확인이 끝나게 */
+  @import url("https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700;800&display=swap");
   #dash-root { --dash-gutter: 0; }
   .sm {
-    --bg: #F4F6F9; --card: #FFFFFF; --ink: #16202C; --ink2: #4A5665; --ink3: #7A8594; --line: #E3E7ED;
-    --accent: #2F5BEA; --accent-soft: #EAF0FE; --good: #11865A; --good-soft: #E7F6EF; --bad: #D33A3F; --bad-soft: #FDECEC; --warn: #B7791F; --warn-soft: #FDF5E6;
-    --font: "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+    --bg: #F8FAFC; --card: #FFFFFF; --ink: #0F172A; --head: #1E3A8A; --ink2: #475569; --ink3: #64748B; --line: #E2E8F0; --muted: #E9EEF6;
+    --accent: #1E40AF; --accent2: #3B82F6; --accent-soft: #DBEAFE; --hi: #D97706; --hi-soft: #FEF3C7;
+    --good: #047857; --good-soft: #D1FAE5; --bad: #DC2626; --bad-soft: #FEE2E2; --warn: #B45309; --warn-soft: #FEF3C7;
+    --font: "Fira Sans", "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+    --ease: 200ms cubic-bezier(.2, .8, .2, 1);
     color-scheme: light;
     background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.55;
     padding: 24px max(16px, 3vw) 40px; display: grid; gap: 20px; min-height: 100%;
@@ -16,7 +20,7 @@
   .sm :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
 
   .sm-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; }
-  .sm-title { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; }
+  .sm-title { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; color: var(--head); }
   .sm-sub { color: var(--ink2); font-size: 16px; margin-top: 4px; }
   .sm-sub b { color: var(--ink); }
   .sm-fresh { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -24,22 +28,25 @@
   .sm-chip b { color: var(--ink); font-weight: 700; }
 
   .sm-tabs { display: flex; gap: 4px; overflow-x: auto; border-bottom: 2px solid var(--line); }
-  .sm-tab { font: inherit; font-size: 16px; font-weight: 600; color: var(--ink3); background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -2px; padding: 10px 16px; cursor: pointer; white-space: nowrap; }
+  .sm-tab { font: inherit; font-size: 16px; font-weight: 600; color: var(--ink3); background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -2px; padding: 12px 18px; min-height: 44px; cursor: pointer; white-space: nowrap; transition: color var(--ease), border-color var(--ease); }
   .sm-tab:hover { color: var(--ink); }
   .sm-tab[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
 
   .sm-panel { display: grid; gap: 20px; }
-  .sm-h2 { font-size: 20px; font-weight: 700; }
+  .sm-h2 { font-size: 20px; font-weight: 700; color: var(--head); }
   .sm-h2 small { font-size: 14px; font-weight: 400; color: var(--ink3); margin-left: 8px; }
-  .sm-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; min-width: 0; box-shadow: 0 1px 2px rgba(22, 32, 44, .04); }
+  .sm-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; min-width: 0; box-shadow: 0 1px 3px rgba(15, 23, 42, .06); transition: box-shadow var(--ease), border-color var(--ease); }
+  .sm-card:hover { border-color: var(--accent-soft); box-shadow: 0 4px 14px rgba(30, 64, 175, .08); }
   .sm-card-h { font-size: 15px; font-weight: 700; color: var(--ink2); margin-bottom: 12px; }
   .sm-card-h small { font-weight: 400; color: var(--ink3); }
 
   .sm-alerts { list-style: none; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-  .sm-alert { border-radius: 14px; padding: 16px 18px; background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--ink3); display: grid; gap: 6px; }
-  .sm-alert[data-tone="bad"] { border-left-color: var(--bad); background: var(--bad-soft); border-color: #F6CFD0; border-left-color: var(--bad); }
-  .sm-alert[data-tone="warn"] { background: var(--warn-soft); border-color: #F3E0BC; border-left-color: var(--warn); }
-  .sm-alert[data-tone="ok"] { background: var(--good-soft); border-color: #C6E9D8; border-left-color: var(--good); }
+  .sm-alert { border-radius: 12px; padding: 16px 18px; background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--ink3); display: grid; grid-template-columns: 28px 1fr; column-gap: 12px; row-gap: 4px; align-items: start; }
+  .sm-alert svg { grid-row: span 3; width: 24px; height: 24px; margin-top: 2px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .sm-alert[data-tone="bad"] svg { color: var(--bad); } .sm-alert[data-tone="warn"] svg { color: var(--warn); } .sm-alert[data-tone="ok"] svg { color: var(--good); }
+  .sm-alert[data-tone="bad"] { background: var(--bad-soft); border-color: #FECACA; border-left-color: var(--bad); }
+  .sm-alert[data-tone="warn"] { background: var(--warn-soft); border-color: #FDE68A; border-left-color: var(--warn); }
+  .sm-alert[data-tone="ok"] { background: var(--good-soft); border-color: #A7F3D0; border-left-color: var(--good); }
   .sm-alert .k { font-size: 13px; font-weight: 700; letter-spacing: .02em; color: var(--ink2); }
   .sm-alert .h { font-size: 17px; font-weight: 700; line-height: 1.4; }
   .sm-alert .s { font-size: 14px; color: var(--ink2); }
@@ -47,9 +54,9 @@
   .sm-kpis { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
   .sm-kpi { display: grid; gap: 6px; align-content: start; }
   .sm-kpi .l { font-size: 15px; color: var(--ink2); font-weight: 600; }
-  .sm-big { font-size: 34px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .sm-big { font-size: 34px; font-weight: 800; color: var(--head); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
   .sm-unit { font-size: 16px; font-weight: 600; color: var(--ink3); margin-left: 4px; }
-  .sm-pill { justify-self: start; font-size: 14px; font-weight: 700; border-radius: 999px; padding: 3px 10px; background: #EEF1F5; color: var(--ink2); font-variant-numeric: tabular-nums; }
+  .sm-pill { justify-self: start; font-size: 14px; font-weight: 700; border-radius: 999px; padding: 3px 10px; background: var(--muted); color: var(--ink2); font-variant-numeric: tabular-nums; }
   .sm-pill.sm-good { background: var(--good-soft); color: var(--good); }
   .sm-pill.sm-bad { background: var(--bad-soft); color: var(--bad); }
   .sm-kpi .n { font-size: 14px; color: var(--ink3); }
@@ -68,9 +75,10 @@
 
   .sm-tablewrap { overflow-x: auto; }
   .sm-table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
-  .sm-table th { text-align: left; font-size: 14px; font-weight: 700; color: var(--ink3); padding: 10px 12px; border-bottom: 2px solid var(--line); white-space: nowrap; }
+  .sm-table th { text-align: left; font-size: 14px; font-weight: 700; color: var(--ink2); background: #F1F5F9; padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
   .sm-table td { padding: 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  .sm-table tbody tr:hover { background: #F8FAFC; }
+  .sm-table tbody tr { transition: background var(--ease); }
+  .sm-table tbody tr:hover { background: #EFF6FF; }
   .sm-table .num { text-align: right; white-space: nowrap; }
   .sm-table .strong { font-weight: 700; }
   .sm-table .memo { color: var(--ink2); font-size: 14px; min-width: 220px; }
@@ -79,21 +87,22 @@
   .sm-bar { position: relative; display: block; min-width: 120px; height: 24px; }
   .sm-bar i { position: absolute; inset: 2px auto 2px 0; border-radius: 4px; background: var(--accent-soft); }
   .sm-bar span { position: relative; line-height: 24px; padding-left: 8px; font-weight: 700; }
-  .sm-rank { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #EEF1F5; color: var(--ink2); font-size: 13px; font-weight: 700; margin-right: 10px; }
-  .sm-rank.top { background: var(--accent); color: #fff; }
+  .sm-rank { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--muted); color: var(--ink2); font-size: 13px; font-weight: 700; margin-right: 10px; }
+  .sm-rank.top { background: var(--hi); color: #fff; }
 
   .sm-links { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
-  .sm-link { display: grid; gap: 2px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink) !important; text-decoration: none; }
-  .sm-link:hover { border-color: var(--accent); }
+  .sm-link { display: grid; gap: 2px; padding: 14px 16px; min-height: 44px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink) !important; text-decoration: none; cursor: pointer; transition: border-color var(--ease), transform var(--ease); }
+  .sm-link:hover { border-color: var(--accent2); transform: translateY(-1px); }
   .sm-link b { font-size: 16px; }
   .sm-link b::after { content: " ↗"; color: var(--ink3); }
   .sm-link span { font-size: 14px; color: var(--ink3); }
-  .sm-link.manual { border-color: #F3E0BC; background: var(--warn-soft); }
+  .sm-link.manual { border-color: #FDE68A; background: var(--hi-soft); }
   .sm-form { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); align-items: end; }
   .sm-form label { display: grid; gap: 6px; font-size: 15px; font-weight: 600; color: var(--ink2); }
   .sm-form input, .sm-form select { font: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid #CDD4DE; border-radius: 10px; background: #fff; color: var(--ink); min-width: 0; }
-  .sm-btn { font: inherit; font-size: 16px; font-weight: 700; padding: 11px 20px; border-radius: 10px; border: 0; background: var(--accent); color: #fff; cursor: pointer; }
-  .sm-btn:hover { filter: brightness(1.08); }
+  .sm-btn { font: inherit; font-size: 16px; font-weight: 700; padding: 11px 20px; min-height: 44px; border-radius: 10px; border: 0; background: var(--accent); color: #fff; cursor: pointer; transition: background var(--ease); }
+  .sm-btn:hover { background: var(--accent2); }
+  @media (prefers-reduced-motion: reduce) { .sm *, .sm *::before { transition: none !important; } }
   .sm-ok { color: var(--good); font-weight: 700; } .sm-fail { color: var(--bad); font-weight: 700; }
   details.sm-card > summary { cursor: pointer; font-size: 15px; font-weight: 700; color: var(--ink2); }
   details.sm-card[open] > summary { margin-bottom: 12px; }
@@ -251,7 +260,7 @@
   const signed = (v) => { const n = num(v); return n === null ? '—' : (n > 0 ? '+' : '') + nf.format(n); };
   const pick = (rows, item, period) => rows.find((r) => r['항목'] === item && r['기간'] === period);
   const CH = { instagram: '인스타그램', blog: '네이버 블로그', tiktok: '틱톡', x: 'X', threads: '스레드', youtube: '유튜브' };
-  const PALETTE = ['#2F5BEA', '#E8743B', '#11865A', '#9B51E0', '#D33A3F', '#0EA5B7'];
+  const PALETTE = ['#1E40AF', '#D97706', '#047857', '#7C3AED', '#DC2626', '#0891B2'];
 
   // 탭
   function showTab(id) {
@@ -339,6 +348,13 @@
   dash.draw('v-reach', (el) => { const d = dash.data('ch_total'); el.textContent = d.status === 'ok' ? f(d.data[0]['일평균조회수']) : '—'; });
   dash.draw('v-fol', (el) => { const d = dash.data('ch_total'); el.textContent = d.status === 'ok' ? f(d.data[0]['팔로워']) : '—'; });
 
+  // 아이콘 (Lucide 모양: 하락 추세 / 경고 / 확인)
+  const ICONS = {
+    bad: ['M22 17l-8.5-8.5-5 5L2 7', 'M16 17h6v-6'],
+    warn: ['M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z', 'M12 9v4', 'M12 17h.01'],
+    ok: ['M22 11.1V12a10 10 0 1 1-5.9-9.1', 'M22 4L12 14l-3-3'],
+  };
+
   // 오늘 할 일: 숫자에서 규칙으로 고른 3가지
   dash.draw('alerts', (el) => {
     const s = dash.data('sales'), c = dash.data('ch_latest');
@@ -355,6 +371,10 @@
     if (!items.length) items.push(['ok', '오늘', '크게 눈에 띄는 변화가 없습니다', '']);
     el.replaceChildren(...items.slice(0, 3).map(([tone, k, h, sub]) => {
       const li = document.createElement('li'); li.className = 'sm-alert'; li.dataset.tone = tone;
+      const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      icon.setAttribute('viewBox', '0 0 24 24'); icon.setAttribute('aria-hidden', 'true');
+      ICONS[tone].forEach((d) => { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); icon.append(p); });
+      li.append(icon);
       const a = document.createElement('span'); a.className = 'k'; a.textContent = k;
       const b = document.createElement('span'); b.className = 'h'; b.textContent = h;
       li.append(a, b);
@@ -407,9 +427,9 @@
     const y = d3.scaleBand().domain(rows.map(label)).range([m.t, H - m.b]).padding(0.3);
     const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', aria);
     const tip = tooltip(el);
-    svg.selectAll('rect.bg').data(rows).join('rect').attr('class', 'bg').attr('x', m.l).attr('y', (r) => y(label(r))).attr('height', y.bandwidth()).attr('width', W - m.r - m.l).attr('rx', 6).style('fill', '#F1F4F8');
+    svg.selectAll('rect.bg').data(rows).join('rect').attr('class', 'bg').attr('x', m.l).attr('y', (r) => y(label(r))).attr('height', y.bandwidth()).attr('width', W - m.r - m.l).attr('rx', 6).style('fill', '#F1F5F9');
     svg.selectAll('rect.fg').data(rows).join('rect').attr('class', 'fg').attr('x', m.l).attr('y', (r) => y(label(r))).attr('height', y.bandwidth())
-      .attr('width', (r) => Math.max(3, x(value(r)) - m.l)).attr('rx', 6).style('fill', (r, i) => (i === 0 ? PALETTE[0] : '#8FA6F0'))
+      .attr('width', (r) => Math.max(3, x(value(r)) - m.l)).attr('rx', 6).style('fill', (r, i) => (i === 0 ? '#D97706' : '#3B82F6'))
       .on('pointermove', (ev, r) => tip.show(ev, fmtTip(r))).on('pointerleave', () => tip.hide());
     svg.selectAll('.lab').data(rows).join('text').attr('class', 'ax').attr('x', m.l - 10).attr('y', (r) => y(label(r)) + y.bandwidth() / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text(label);
     svg.selectAll('.v').data(rows).join('text').attr('class', 'val').attr('x', W - m.r + 8).attr('y', (r) => y(label(r)) + y.bandwidth() / 2).attr('dy', '0.35em').text((r) => f(value(r)) + (unitText || ''));
