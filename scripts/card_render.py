@@ -63,6 +63,30 @@ h1 em{font-style:normal;background:linear-gradient(transparent 60%,rgba(154,78,5
 .quote small{display:block;font-family:P;font-size:30px;font-weight:700;color:var(--sub);letter-spacing:-.01em;margin-bottom:6px}
 .cover2 h1{font-size:86px;margin-top:30px}
 .cover2 .body{font-size:42px;margin-top:20px}
+/* 그림이 있는 안쪽 장: 그림을 위에 꽉 채우고 아래로 녹인다(표지와 같은 방식) */
+.pic .art{position:absolute;left:0;right:0;top:0;height:720px;background:var(--bg) center 28%/cover no-repeat}
+.pic .art:after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(246,239,231,0) 50%,var(--bg) 96%)}
+.pic .c{padding-top:48px}
+.pic .top .pg{background:var(--bg);border-radius:999px;padding:8px 20px}
+.pic .lab{margin-top:auto;display:flex;align-items:baseline;gap:14px;color:var(--acc);font-weight:800}
+.pic .lab b{font-size:96px;line-height:.9;letter-spacing:-.05em}
+.pic .lab span{font-size:40px}
+.pic h1{font-size:72px;margin-top:18px}
+.pic .why2{font-size:44px;line-height:1.5;color:var(--sub);margin-top:22px}
+.pic .src{padding-top:18px;font-size:28px}
+.pic.end .art{height:600px;background-position:center 20%}
+.pic.end h1{font-size:70px;margin-top:0}
+.pic.end .chat{margin-top:26px;gap:14px}
+.pic.end .b{font-size:42px;padding:20px 30px}
+.pic.end .prod2{font-size:36px;color:var(--sub);margin-top:24px}
+.pic.end .prod2 b{color:var(--ink)}
+.pic.end .save{margin-top:22px}
+/* 사람 그림표: 10명 중 몇 명 */
+.ppl{display:flex;gap:14px;margin-top:44px}
+.ppl i{width:70px;height:120px;border-radius:35px 35px 14px 14px;background:var(--line);position:relative}
+.ppl i:before{content:"";position:absolute;left:15px;top:-50px;width:40px;height:40px;border-radius:50%;background:inherit}
+.ppl i.on{background:var(--acc)}
+.ppl{margin-top:96px}
 /* 숫자 */
 .num{font-weight:800;font-size:200px;line-height:1;color:var(--acc);letter-spacing:-.06em}
 .stat h1{font-size:74px;margin-top:40px}
@@ -120,7 +144,21 @@ def card_html(card, i, n, series):
     if kind == "대화표지":
         cls, inner = "cover", f'<div class="stage">{chat(card["대화"])}</div><div class="mid"></div>{title}{body}'
     elif kind == "숫자":
-        cls, inner = "stat", f'<div class="mid"><div class="num">{t(card["숫자"])}</div>{title}{body}</div>{src}'
+        ppl = ""
+        if card.get("사람"):
+            total, on = card["사람"]
+            ppl = '<div class="ppl">' + "".join(f'<i class="{"on" if k < on else ""}"></i>' for k in range(total)) + "</div>"
+        cls, inner = "stat", f'<div class="mid"><div class="num">{t(card["숫자"])}</div>{title}{body}{ppl}</div>{src}'
+    elif kind == "신호" and card.get("그림"):
+        art = f'<div class="art" style="background-image:url(\'{(ART / card["그림"]).as_uri()}\')"></div>'
+        lab = f'<div class="lab"><b>{card["번호"]:02d}</b><span>번째 신호</span></div>'
+        return page_html("pic", art, top + lab + title + f'<p class="why2">{t(card["이유"])}</p>' + src + foot)
+    elif kind == "대화마무리" and card.get("그림"):
+        art = f'<div class="art" style="background-image:url(\'{(ART / card["그림"]).as_uri()}\')"></div>'
+        name, _, rest = (card.get("제품") or "").partition("\n")
+        prod = f'<p class="prod2"><b>{t(name)}</b> · {t(rest)}</p>' if card.get("제품") else ""
+        save = f'<div class="save">{BOOKMARK}{t(card["저장"])}</div>'
+        return page_html("pic end", art, top + '<div style="margin-top:auto"></div>' + title + chat(card["대화"]) + prod + save + foot)
     elif kind == "신호":
         no = f'<div class="no"><b>{card["번호"]:02d}</b><span>번째 신호</span></div>'
         why = f'<div class="why"><h2>왜 그럴까요</h2><p>{t(card["이유"])}</p></div>'

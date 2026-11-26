@@ -38,6 +38,30 @@ h1 em{font-style:normal;background:linear-gradient(transparent 60%,rgba(154,78,5
 .quote small{display:block;font-family:P;font-size:30px;font-weight:700;color:var(--sub);letter-spacing:-.01em;margin-bottom:6px}
 .cover2 h1{font-size:86px;margin-top:30px}
 .cover2 .body{font-size:42px;margin-top:20px}
+/* 그림이 있는 안쪽 장: 그림을 위에 꽉 채우고 아래로 녹인다(표지와 같은 방식) */
+.pic .art{position:absolute;left:0;right:0;top:0;height:720px;background:var(--bg) center 28%/cover no-repeat}
+.pic .art:after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(246,239,231,0) 50%,var(--bg) 96%)}
+.pic .c{padding-top:48px}
+.pic .top .pg{background:var(--bg);border-radius:999px;padding:8px 20px}
+.pic .lab{margin-top:auto;display:flex;align-items:baseline;gap:14px;color:var(--acc);font-weight:800}
+.pic .lab b{font-size:96px;line-height:.9;letter-spacing:-.05em}
+.pic .lab span{font-size:40px}
+.pic h1{font-size:72px;margin-top:18px}
+.pic .why2{font-size:44px;line-height:1.5;color:var(--sub);margin-top:22px}
+.pic .src{padding-top:18px;font-size:28px}
+.pic.end .art{height:600px;background-position:center 20%}
+.pic.end h1{font-size:70px;margin-top:0}
+.pic.end .chat{margin-top:26px;gap:14px}
+.pic.end .b{font-size:42px;padding:20px 30px}
+.pic.end .prod2{font-size:36px;color:var(--sub);margin-top:24px}
+.pic.end .prod2 b{color:var(--ink)}
+.pic.end .save{margin-top:22px}
+/* 사람 그림표: 10명 중 몇 명 */
+.ppl{display:flex;gap:14px;margin-top:44px}
+.ppl i{width:70px;height:120px;border-radius:35px 35px 14px 14px;background:var(--line);position:relative}
+.ppl i:before{content:"";position:absolute;left:15px;top:-50px;width:40px;height:40px;border-radius:50%;background:inherit}
+.ppl i.on{background:var(--acc)}
+.ppl{margin-top:96px}
 /* 숫자 */
 .num{font-weight:800;font-size:200px;line-height:1;color:var(--acc);letter-spacing:-.06em}
 .stat h1{font-size:74px;margin-top:40px}
@@ -58,4 +82,4 @@ h1 em{font-style:normal;background:linear-gradient(transparent 60%,rgba(154,78,5
 .prod p{font-size:38px;line-height:1.45;color:var(--sub)}
 .prod p b{color:var(--ink);font-size:42px}
 .save{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:36px;padding:30px;border-radius:999px;background:var(--ink);color:#fff;font-size:40px;font-weight:700}
-</style></head><body class="end"><div class="c"><div class="top"><span class="tag">엄마가 말 안 하는 신호</span><span class="pg">7 / 7</span></div><div class="mid"><h1>알아챘다면<br>이렇게 먼저 물어봐 주세요</h1><div class="chat"><div class="who me">나</div><div class="b me">엄마, 화장실 자주 가는 거 불편하진 않아?</div><div class="b me">불편하면 같이 병원 가 보자</div><div class="b me">티 안 나는 속옷도 있대</div></div><div class="prod"><div class="ph" style="background-image:url('file:///Users/echo/Desktop/salib-marketing/%EB%8D%B0%EC%9D%B4%ED%84%B0/%EC%B9%B4%EB%93%9C%EB%89%B4%EC%8A%A4/%EC%82%AC%EC%A7%84/%EB%8D%B0%EC%98%A4%EB%82%98%EC%9D%B4%ED%8A%B8_%EC%97%B0%EC%B6%9C.jpg')"></div><p><b>샐리브 요실금팬티</b><br>겉으로는 일반 속옷처럼 입는 안심 속옷</p></div><div class="save"><svg width="30" height="36" viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 2h16v24l-8-6-8 6z"/></svg>저장해 두고 엄마와 통화할 때 꺼내 보세요</div></div><div class="foot"><span>@salib__bside</span><span>SALIB</span></div></div></body></html>
+</style></head><body class="pic end"><div class="art" style="background-image:url('file:///Users/echo/Desktop/salib-marketing/%EB%8D%B0%EC%9D%B4%ED%84%B0/%EC%B9%B4%EB%93%9C%EB%89%B4%EC%8A%A4/%EA%B7%B8%EB%A6%BC/%EB%A7%88%EB%AC%B4%EB%A6%AC.png')"></div><div class="c"><div class="top"><span class="tag">엄마가 말 안 하는 신호</span><span class="pg">7 / 7</span></div><div style="margin-top:auto"></div><h1>알아챘다면<br>먼저 물어봐 주세요</h1><div class="chat"><div class="who me">나</div><div class="b me">엄마, 요즘 화장실 불편하진 않아?</div><div class="b me">같이 병원 가 보자</div></div><p class="prod2"><b>샐리브 요실금팬티</b> · 겉으로는 일반 속옷처럼 입는 안심 속옷</p><div class="save"><svg width="30" height="36" viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 2h16v24l-8-6-8 6z"/></svg>저장해 두고 엄마와 통화할 때 꺼내 보세요</div><div class="foot"><span>@salib__bside</span><span>SALIB</span></div></div></body></html>
