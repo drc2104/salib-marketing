@@ -6,7 +6,7 @@
   python3 scripts/datalab.py --selftest
 
 키: 환경 변수 NAVER_CLIENT_ID, NAVER_CLIENT_SECRET (없으면 폴더의 .env 파일에서 읽음).
-발급: developers.naver.com > 애플리케이션 등록 > '데이터랩(검색어트렌드)'와 '검색' API 선택.
+발급: 네이버 클라우드 플랫폼 NAVER API HUB (2026-07-31부터 개발자센터 신규 발급 종료).
 """
 import datetime as dt
 import html
@@ -19,7 +19,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-API = "https://openapi.naver.com/v1"
+API = "https://naverapihub.apigw.ntruss.com"
 
 
 def load_keys():
@@ -32,7 +32,7 @@ def load_keys():
     cid, secret = os.environ.get("NAVER_CLIENT_ID"), os.environ.get("NAVER_CLIENT_SECRET")
     if not cid or not secret:
         sys.exit("네이버 API 키가 없습니다: NAVER_CLIENT_ID, NAVER_CLIENT_SECRET 를 설정하세요.")
-    return {"X-Naver-Client-Id": cid, "X-Naver-Client-Secret": secret}
+    return {"X-NCP-APIGW-API-KEY-ID": cid, "X-NCP-APIGW-API-KEY": secret}
 
 
 def call(url, headers, body=None):
@@ -63,7 +63,7 @@ def trend():
             "startDate": start.isoformat(), "endDate": end.isoformat(), "timeUnit": "date",
             "keywordGroups": [{"groupName": n, "keywords": kws[:20]} for n, kws in items[i:i + 5]],
         }
-        for res in call(f"{API}/datalab/search", headers, body)["results"]:
+        for res in call(f"{API}/search-trend/v1/search", headers, body)["results"]:
             by_day = {d["period"]: d["ratio"] for d in res["data"]}
             days = [(start + dt.timedelta(days=n)).isoformat() for n in range(28)]
             g = growth([by_day.get(d, 0.0) for d in days])
@@ -81,8 +81,8 @@ def strip(s):
 
 def news(query):
     headers = load_keys()
-    q = urllib.parse.urlencode({"query": query, "display": 10, "sort": "date"})
-    for it in call(f"{API}/search/news.json?{q}", headers)["items"]:
+    q = urllib.parse.urlencode({"query": query, "display": 10, "sort": "date", "format": "json"})
+    for it in call(f"{API}/search/v1/news?{q}", headers)["items"]:
         print(f"- {it['pubDate'][5:16]} | {strip(it['title'])} | {it.get('originallink') or it['link']}")
 
 
