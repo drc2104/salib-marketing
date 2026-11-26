@@ -27,6 +27,13 @@
   .sm-btn { font: inherit; padding: var(--cds-pad-sm) var(--cds-pad-md); border-radius: var(--cds-radius); border: 1px solid var(--color-fg); background: var(--color-fg); color: var(--color-bg); cursor: pointer; }
   .sm-btn:focus-visible, .sm-form input:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
   .sm-msg { margin: 0; font-size: var(--cds-font-size-caption); }
+  .sm-links { display: grid; gap: var(--cds-gap-sm); grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+  .sm-link { display: grid; gap: 2px; padding: var(--cds-pad-sm) var(--cds-pad-md); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-panel); color: var(--color-fg); text-decoration: none; min-width: 0; }
+  .sm-link:hover { border-color: var(--color-fg-muted); }
+  .sm-link:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+  .sm-link b { font-weight: var(--cds-font-weight-medium); }
+  .sm-link b::after { content: " ↗"; color: var(--color-fg-muted); }
+  .sm-link span { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
   .sm-empty { color: var(--color-fg-muted); padding: var(--cds-pad-md) 0; }
 </style>
 
@@ -94,7 +101,16 @@
 
   <section class="sm-sec" id="channels-sec">
     <h2>채널 숫자 직접 입력</h2>
-    <p class="sm-note">인스타그램, 블로그, 틱톡, X처럼 자동으로 못 가져오는 숫자를 일주일에 한 번 적어 주세요. 같은 날짜와 채널로 다시 저장하면 덮어씁니다.</p>
+    <p class="sm-note">자동으로 못 가져오는 채널입니다. 버튼을 눌러 통계 화면에서 숫자를 확인한 뒤 아래 칸에 적어 주세요. 같은 날짜와 채널로 다시 저장하면 덮어씁니다.</p>
+    <div class="sm-links" id="stat-links">
+      <a class="sm-link" href="https://admin.blog.naver.com/salib_official/stat/today" target="_blank" rel="noopener"><b>네이버 블로그 통계</b><span>방문자 수, 이웃 수</span></a>
+      <a class="sm-link" href="https://www.instagram.com/salib__official/" target="_blank" rel="noopener"><b>인스타그램</b><span>팔로워, 게시물 조회수 (앱의 인사이트)</span></a>
+      <a class="sm-link" href="https://www.threads.com/@salib__official" target="_blank" rel="noopener"><b>스레드</b><span>팔로워, 조회수 (앱의 인사이트)</span></a>
+      <a class="sm-link" href="https://www.tiktok.com/tiktokstudio/analytics" target="_blank" rel="noopener"><b>틱톡 스튜디오</b><span>팔로워, 동영상 조회수</span></a>
+      <a class="sm-link" href="https://x.com/SALIB_X" target="_blank" rel="noopener"><b>X</b><span>팔로워, 게시물 조회수</span></a>
+      <a class="sm-link" href="https://studio.youtube.com/channel/UCpGgCiEk6ari9FepSPKOw5Q/analytics/tab-overview/period-default" target="_blank" rel="noopener"><b>유튜브 스튜디오</b><span>구독자, 시청 시간 (조회수는 자동)</span></a>
+      <a class="sm-link" href="https://drc-siljeok.vercel.app/#/mkt" target="_blank" rel="noopener"><b>실적센터 마케팅 상세</b><span>매출·광고 원본</span></a>
+    </div>
     <form class="sm-form" id="channel-form">
       <label for="f-date">날짜<input id="f-date" name="date" type="date" required></label>
       <label for="f-ch">채널
