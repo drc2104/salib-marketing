@@ -1,11 +1,13 @@
 """카드뉴스 카드.json → 인스타그램용 PNG(1080×1350). 표준 라이브러리 + 맥의 크롬만 쓴다.
 
-사용: python3 scripts/card_render.py 매일/2026-11-26/카드뉴스/카드.json
+사용: python3 scripts/card_render.py 매일/2026-11-26/카드뉴스2/카드.json
 결과: 같은 폴더에 01.png … 0N.png, 캡션.txt
-디자인: 인스타 피드 톤(크림 배경, 브라운 글씨, 명조 제목 + Pretendard 본문).
-글꼴은 데이터/카드뉴스/글꼴/ (나눔명조 OFL, Pretendard OFL), 사진은 데이터/카드뉴스/사진/.
+디자인 v2 (2026-11-26, salib__bside 카드뉴스): 흰 바탕, Pretendard 굵은 제목, 코럴 강조색 하나,
+대화(말풍선) 표지, 큰 숫자, 신호 체크 카드. 글꼴은 데이터/카드뉴스/글꼴/, 사진은 데이터/카드뉴스/사진/.
+카드 형: 대화표지 · 숫자 · 신호 · 대화마무리
 """
 import html
+import re
 import json
 import struct
 import subprocess
@@ -18,79 +20,105 @@ PHOTO = ROOT / "데이터" / "카드뉴스" / "사진"
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 W, H = 1080, 1350
 
+# 색 대비(흰 바탕 기준): ink 16:1, sub 6.8:1, acc 5.0:1 — ui-ux-pro-max 4.5:1 기준 통과
 CSS = """
-@font-face{font-family:Myeongjo;font-weight:400;src:url('{FONT}/NanumMyeongjo-Regular.ttf')}
-@font-face{font-family:Myeongjo;font-weight:700;src:url('{FONT}/NanumMyeongjo-Bold.ttf')}
-@font-face{font-family:Myeongjo;font-weight:800;src:url('{FONT}/NanumMyeongjo-ExtraBold.ttf')}
-@font-face{font-family:Pretendard;font-weight:400;src:url('{FONT}/Pretendard-Regular.woff2')}
-@font-face{font-family:Pretendard;font-weight:700;src:url('{FONT}/Pretendard-Bold.woff2')}
-:root{--cream:#F4EDE4;--sand:#E9DED1;--ink:#3A2A20;--sub:#76624F;--acc:#8E5530;--line:#D8C8B6}
+@font-face{font-family:P;font-weight:400;src:url('{FONT}/Pretendard-Regular.woff2')}
+@font-face{font-family:P;font-weight:700;src:url('{FONT}/Pretendard-Bold.woff2')}
+@font-face{font-family:P;font-weight:800;src:url('{FONT}/Pretendard-ExtraBold.woff2')}
+:root{--bg:#FFFFFF;--warm:#F5F1EB;--ink:#1F1D1B;--sub:#5E5A55;--acc:#C73E32;--accsoft:#FBEAE7;--line:#ECE6DE}
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:1080px;height:1350px;overflow:hidden}
-body{background:var(--cream);color:var(--ink);font-family:Pretendard,sans-serif;word-break:keep-all;position:relative}
-.c{position:absolute;inset:0;padding:92px 96px;display:flex;flex-direction:column}
-.top{display:flex;justify-content:space-between;align-items:center;font-size:26px;color:var(--sub);letter-spacing:.04em}
-.logo{font-family:Myeongjo;font-weight:700;font-size:32px;letter-spacing:.32em;color:var(--ink)}
-.kick{display:flex;align-items:center;gap:18px;margin-top:84px;font-size:30px;font-weight:700;color:var(--acc)}
-.kick:before{content:"";width:44px;height:3px;background:var(--acc)}
-h1{font-family:Myeongjo;font-weight:800;font-size:82px;line-height:1.36;letter-spacing:-.02em;margin-top:40px}
-.body{font-size:40px;line-height:1.62;color:var(--sub);margin-top:44px}
+body{background:var(--bg);color:var(--ink);font-family:P,sans-serif;word-break:keep-all;letter-spacing:-.02em}
+.c{position:absolute;inset:0;padding:80px 88px 72px;display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;align-items:center}
+.tag{background:var(--acc);color:#fff;font-weight:700;font-size:28px;padding:12px 26px;border-radius:999px;letter-spacing:-.01em}
+.pg{font-size:28px;color:var(--sub);font-weight:700}
+h1{font-weight:800;font-size:80px;line-height:1.24;letter-spacing:-.045em}
+h1 em{font-style:normal;color:var(--acc)}
+.body{font-size:40px;line-height:1.55;color:var(--sub);margin-top:32px}
+.src{font-size:24px;color:var(--sub);padding-top:28px}
+.foot{display:flex;justify-content:space-between;align-items:center;font-size:26px;color:var(--sub);font-weight:700;margin-top:28px}
 .mid{margin:auto 0}
-.mid>.kick{margin-top:0}
-.rule{width:100%;height:2px;background:var(--line);margin-top:56px}
-.foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;font-size:26px;color:var(--sub)}
-.big{position:absolute;right:64px;bottom:150px;font-family:Myeongjo;font-weight:800;font-size:330px;line-height:1;color:var(--acc);opacity:.13;letter-spacing:-.04em}
-/* 표지 */
-.cover h1{font-size:96px;margin-top:56px}
-.door{position:absolute;right:120px;bottom:210px;width:300px;height:420px;border-radius:150px 150px 0 0;background:var(--ink);overflow:hidden}
-.door:after{content:"";position:absolute;left:50px;right:50px;top:50px;bottom:0;border-radius:100px 100px 0 0;background:radial-gradient(circle at 50% 70%,#FFE3B0 0,#F2B872 45%,#C9834F 100%)}
-.moon{position:absolute;right:470px;bottom:560px;width:70px;height:70px;border-radius:50%;box-shadow:-18px 10px 0 0 var(--acc);opacity:.7}
-.floor{position:absolute;left:0;right:0;bottom:210px;height:2px;background:var(--ink);opacity:.85}
-/* 마무리 */
-.end .ph{position:absolute;left:0;right:0;top:0;height:680px;background:#fff center 58%/cover no-repeat}
-.end .c{padding-top:740px}
-.end h1{font-size:68px;margin-top:0}
-.end .body{font-size:32px;margin-top:26px;color:var(--ink);font-weight:700}
-.save{display:flex;align-items:center;gap:18px;margin-top:44px;padding:26px 34px;border:2px solid var(--acc);border-radius:18px;font-size:34px;font-weight:700;color:var(--acc)}
+/* 말풍선 */
+.chat{display:flex;flex-direction:column;gap:22px}
+.b{max-width:80%;font-size:40px;line-height:1.45;padding:26px 34px;border-radius:36px;font-weight:700}
+.b.me{align-self:flex-end;background:var(--acc);color:#fff;border-bottom-right-radius:10px}
+.b.mom{align-self:flex-start;background:#fff;color:var(--ink);border-bottom-left-radius:10px;box-shadow:0 2px 0 var(--line)}
+.who{font-size:26px;color:var(--sub);font-weight:700;margin-bottom:-10px}
+.who.me{align-self:flex-end}
+/* 대화표지 */
+.cover .stage{background:var(--warm);border-radius:44px;padding:56px 48px;margin-top:44px}
+.cover .b{font-size:46px;padding:30px 38px}
+.cover h1{font-size:88px}
+.cover .body{font-size:38px;margin-top:26px}
+/* 숫자 */
+.num{font-weight:800;font-size:200px;line-height:1;color:var(--acc);letter-spacing:-.06em}
+.stat h1{font-size:68px;margin-top:40px}
+/* 신호 */
+.sig .no{display:flex;align-items:baseline;gap:18px;color:var(--acc);font-weight:800}
+.sig .no b{font-size:170px;line-height:.9;letter-spacing:-.06em}
+.sig .no span{font-size:40px}
+.sig h1{font-size:82px;margin-top:36px}
+.why{background:var(--warm);border-radius:36px;padding:40px 44px;margin-top:56px}
+.why h2{font-size:30px;color:var(--acc);font-weight:800;letter-spacing:0}
+.why p{font-size:40px;line-height:1.55;color:var(--ink);margin-top:14px}
+/* 대화마무리 */
+.end h1{font-size:68px}
+.end .chat{margin-top:40px}
+.end .b{font-size:36px;padding:22px 30px}
+.prod{display:flex;gap:30px;align-items:center;margin-top:44px;padding-top:36px;border-top:2px solid var(--line)}
+.prod .ph{flex:none;width:170px;height:170px;border-radius:28px;background:#fff center/cover no-repeat;border:2px solid var(--line)}
+.prod p{font-size:32px;line-height:1.45;color:var(--sub)}
+.prod p b{color:var(--ink);font-size:36px}
+.save{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:36px;padding:28px;border-radius:999px;background:var(--ink);color:#fff;font-size:34px;font-weight:700}
 """
 
-BOOKMARK = '<svg width="34" height="40" viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M4 2h16v24l-8-6-8 6z"/></svg>'
+BOOKMARK = '<svg width="30" height="36" viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 2h16v24l-8-6-8 6z"/></svg>'
 
 
 def t(s):
-    """글자 이스케이프 + 줄바꿈."""
-    return html.escape(s or "").replace("\n", "<br>")
+    """글자 이스케이프 + 줄바꿈 + **강조**."""
+    # **강조** 는 강조색(<em>)으로
+    return re.sub(r"\*\*(.+?)\*\*", r"<em>\1</em>", html.escape(s or "")).replace("\n", "<br>")
 
 
-def card_html(card, i, n, kicker):
+def chat(lines):
+    out, prev = [], None
+    for who, msg in lines:
+        cls = "me" if who == "나" else "mom"
+        if who != prev:
+            out.append(f'<div class="who {cls}">{t(who)}</div>')
+        out.append(f'<div class="b {cls}">{t(msg)}</div>')
+        prev = who
+    return '<div class="chat">' + "".join(out) + "</div>"
+
+
+def card_html(card, i, n, series):
     kind = card["형"]
-    page = f"{i:02d} / {n:02d}"
-    top = f'<div class="top"><span class="logo">SALIB</span><span>{page}</span></div>'
-    foot_text = "넘겨서 보기 →" if kind == "표지" else ""
-    foot = f'<div class="foot"><span>@salib__official</span><span>{foot_text}</span></div>'
+    top = f'<div class="top"><span class="tag">{t(series)}</span><span class="pg">{i} / {n}</span></div>'
+    foot = f'<div class="foot"><span>@salib__bside</span><span>{"넘겨서 보기 →" if i == 1 else "SALIB"}</span></div>'
     title = f'<h1>{t(card.get("제목"))}</h1>'
     body = f'<p class="body">{t(card.get("본문"))}</p>' if card.get("본문") else ""
-    kick = f'<div class="kick">{t(kicker)}</div>'
-    cls, extra, inner = "", "", ""
-    if kind == "표지":
-        cls, extra = "cover", '<div class="moon"></div><div class="door"></div><div class="floor"></div>'
-        inner = kick + title + body
-    elif kind == "정보":
-        extra = f'<div class="big">{t(card.get("큰글자"))}</div>'
-        kick = f'<div class="kick">{t(card.get("머리") or kicker)}</div>'
-        inner = kick + title + '<div class="rule"></div>' + body
-    elif kind == "마무리":
-        cls = "end"
-        extra = f'<div class="ph" style="background-image:url(\'{(PHOTO / card["사진"]).as_uri()}\')"></div>'
-        top = ""
-        inner = title + body + f'<div class="save">{BOOKMARK}{t(card.get("저장"))}</div>'
+    src = f'<p class="src">출처: {t(card["출처"])}</p>' if card.get("출처") else ""
+    if kind == "대화표지":
+        cls, inner = "cover", f'<div class="stage">{chat(card["대화"])}</div><div class="mid"></div>{title}{body}'
+    elif kind == "숫자":
+        cls, inner = "stat", f'<div class="mid"><div class="num">{t(card["숫자"])}</div>{title}{body}</div>{src}'
+    elif kind == "신호":
+        no = f'<div class="no"><b>{card["번호"]:02d}</b><span>번째 신호</span></div>'
+        why = f'<div class="why"><h2>왜 그럴까요</h2><p>{t(card["이유"])}</p></div>'
+        cls, inner = "sig", f'<div class="mid">{no}{title}{why}</div>{src}'
+    elif kind == "대화마무리":
+        ph = f'<div class="ph" style="background-image:url(\'{(PHOTO / card["사진"]).as_uri()}\')"></div>' if card.get("사진") else ""
+        name, _, rest = (card.get("제품") or "").partition("\n")
+        prod = f'<div class="prod">{ph}<p><b>{t(name)}</b><br>{t(rest)}</p></div>' if card.get("제품") else ""
+        save = f'<div class="save">{BOOKMARK}{t(card["저장"])}</div>'
+        cls, inner = "end", f'<div class="mid">{title}{chat(card["대화"])}{prod}{save}</div>'
     else:
         raise SystemExit(f"모르는 카드 형: {kind}")
-    if kind not in ("표지", "마무리"):
-        inner = f'<div class="mid">{inner}</div>'
     css = CSS.replace("{FONT}", FONT.as_uri())
     return (f'<!doctype html><html><head><meta charset="utf-8"><style>{css}</style></head>'
-            f'<body class="{cls}">{extra}<div class="c">{top}{inner}{foot}</div></body></html>')
+            f'<body class="{cls}"><div class="c">{top}{inner}{foot}</div></body></html>')
 
 
 def png_size(p):
@@ -109,14 +137,15 @@ def render(json_path):
     work.mkdir(exist_ok=True)
     for i, card in enumerate(cards, 1):
         h = work / f"{i:02d}.html"
-        h.write_text(card_html(card, i, len(cards), data.get("머리말", "")), encoding="utf-8")
+        h.write_text(card_html(card, i, len(cards), data.get("시리즈", "")), encoding="utf-8")
         png = out / f"{i:02d}.png"
         subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",
                         f"--window-size={W},{H}", "--virtual-time-budget=3000", f"--screenshot={png}", h.as_uri()],
                        check=True, capture_output=True, timeout=60)
         assert png_size(png) == (W, H), f"{png.name} 크기가 {png_size(png)}"
-    alt = f"\n\n[대체 텍스트 — 인스타 고급 설정에 붙여넣기]\n{data['대체텍스트']}" if data.get("대체텍스트") else ""
-    (out / "캡션.txt").write_text(data["캡션"] + "\n\n" + data["해시태그"] + alt + "\n", encoding="utf-8")
+    alt = f"\n\n[대체 텍스트: 인스타 고급 설정에 붙여넣기]\n{data['대체텍스트']}" if data.get("대체텍스트") else ""
+    how = f"\n\n[게시 방법]\n{data['게시 방법']}" if data.get("게시 방법") else ""
+    (out / "캡션.txt").write_text(data["캡션"] + "\n\n" + data["해시태그"] + alt + how + "\n", encoding="utf-8")
     print(f"{data['주제']} → {out} ({len(cards)}장 + 캡션.txt)")
 
 
