@@ -34,6 +34,16 @@
   .sm-link b { font-weight: var(--cds-font-weight-medium); }
   .sm-link b::after { content: " ↗"; color: var(--color-fg-muted); }
   .sm-link span { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .sm-charts { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+  .sm-fig { margin: 0; }
+  .sm-chart { position: relative; min-height: 220px; }
+  .sm-chart svg { display: block; width: 100%; }
+  .sm-chart .tick text, .sm-chart .sm-axis-label { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+  .sm-chart .tick line, .sm-chart .domain { stroke: var(--cds-chart-grid); }
+  .sm-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; }
+  .sm-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: var(--cds-gap-xs); }
+  .sm-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+  .sm-details summary { cursor: pointer; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
   .sm-empty { color: var(--color-fg-muted); padding: var(--cds-pad-md) 0; }
 </style>
 
@@ -100,8 +110,26 @@
   </section>
 
   <section class="sm-sec" id="channels-sec">
-    <h2>채널 숫자</h2>
-    <p class="sm-note">매일 아침 8시·10시에 Claude가 각 사이트에 들어가 숫자를 가져와 아래 표에 넣습니다. '직접 입력'으로 표시된 채널만 버튼으로 확인해 아래 칸에 적어 주세요. 같은 날짜와 채널로 다시 저장하면 덮어씁니다.</p>
+    <h2>채널별 현황</h2>
+    <p class="sm-note">매일 아침 Claude가 인스타그램·스레드·유튜브·틱톡·X의 운영자 통계 화면에서 숫자를 가져옵니다. 채널마다 통계 기간이 달라서(7·28·30일) 조회수는 하루 평균으로 맞춰 비교합니다.</p>
+    <p class="sm-empty" id="ch-empty">아직 모은 숫자가 없습니다. 내일 아침 자동 수집 뒤에 채워집니다.</p>
+    <div class="sm-tablewrap">
+      <table class="sm-table" id="channel-latest" data-source="ch_latest" data-row-key="채널">
+        <thead><tr><th data-field="채널">채널</th><th class="sm-num" data-field="팔로워">팔로워</th><th class="sm-num" data-field="일평균조회수">하루 평균 조회수</th><th class="sm-num" data-field="도달">조회한 사람</th><th class="sm-num" data-field="반응">반응</th><th data-field="날짜">기준일</th><th data-field="메모">눈여겨볼 점</th></tr></thead>
+        <tbody data-draw="latest-body"></tbody>
+      </table>
+    </div>
+    <div class="sm-charts">
+      <figure class="sm-card sm-fig" id="chart-daily-views">
+        <figcaption class="sm-label">채널별 하루 평균 조회수 (가장 최근 기록)</figcaption>
+        <div class="sm-chart" data-draw="bar-views" data-source="ch_latest"></div>
+      </figure>
+      <figure class="sm-card sm-fig" id="chart-followers">
+        <figcaption class="sm-label">팔로워 추이</figcaption>
+        <div class="sm-chart" data-draw="line-followers" data-source="channels"></div>
+      </figure>
+    </div>
+    <h3 class="sm-label" id="manual-h">직접 입력 (자동으로 못 가져오는 네이버 블로그 등)</h3>
     <div class="sm-links" id="stat-links">
       <a class="sm-link" href="https://www.instagram.com/salib__official/" target="_blank" rel="noopener"><b>인스타그램</b><span>자동 · 팔로워</span></a>
       <a class="sm-link" href="https://www.threads.com/@salib__official" target="_blank" rel="noopener"><b>스레드</b><span>자동 · 팔로워</span></a>
@@ -120,6 +148,7 @@
           <option value="tiktok">틱톡</option>
           <option value="x">X</option>
           <option value="threads">스레드</option>
+          <option value="youtube">유튜브</option>
         </select>
       </label>
       <label for="f-fol">팔로워·이웃 수<input id="f-fol" name="fol" type="number" min="0" inputmode="numeric"></label>
@@ -129,13 +158,15 @@
     </form>
     <p class="sm-msg" id="saved-ok" hidden>저장했습니다.</p>
     <p class="sm-msg sm-bad" id="saved-fail" hidden>저장하지 못했습니다. 이 대시보드를 편집할 수 있는 사람만 저장할 수 있습니다.</p>
-    <div class="sm-tablewrap">
-      <table class="sm-table" id="channel-table" data-source="channels" data-row-key="id">
-        <thead><tr><th data-field="날짜">날짜</th><th data-field="채널">채널</th><th class="sm-num" data-field="팔로워">팔로워·이웃</th><th class="sm-num" data-field="조회수">조회수·방문자</th><th class="sm-num" data-field="댓글">댓글</th></tr></thead>
-        <tbody data-draw="ch-body"></tbody>
-      </table>
-    </div>
-    <p class="sm-empty" id="ch-empty">아직 입력한 숫자가 없습니다. 위 칸에 이번 주 숫자를 넣고 저장을 누르세요.</p>
+    <details class="sm-details" id="channel-history">
+      <summary>전체 기록 보기</summary>
+      <div class="sm-tablewrap">
+        <table class="sm-table" id="channel-table" data-source="channels" data-row-key="id">
+          <thead><tr><th data-field="날짜">날짜</th><th data-field="채널">채널</th><th class="sm-num" data-field="팔로워">팔로워·이웃</th><th class="sm-num" data-field="기간일수">기간(일)</th><th class="sm-num" data-field="조회수">조회수·방문자</th><th class="sm-num" data-field="도달">조회한 사람</th><th class="sm-num" data-field="반응">반응</th><th data-field="메모">메모</th></tr></thead>
+          <tbody data-draw="ch-body"></tbody>
+        </table>
+      </div>
+    </details>
   </section>
 </div>
 
@@ -256,17 +287,114 @@
     }));
   });
 
-  const CH = { instagram: '인스타그램', blog: '네이버 블로그', tiktok: '틱톡', x: 'X', threads: '스레드' };
+  const CH = { instagram: '인스타그램', blog: '네이버 블로그', tiktok: '틱톡', x: 'X', threads: '스레드', youtube: '유튜브' };
+  const f = (v) => (num(v) === null ? '—' : nf.format(num(v)));
+
+  dash.calc('ch_latest', {
+    title: '채널별 최신 현황',
+    description: '채널마다 가장 최근 날짜의 기록 한 줄. 하루 평균 조회수 = 조회수 ÷ 통계 기간(일)',
+    inputs: ['channels'],
+    fn: (channels) => {
+      const latest = new Map();
+      for (const r of channels) {
+        const cur = latest.get(r['채널']);
+        if (!cur || String(r['날짜']) > String(cur['날짜'])) latest.set(r['채널'], r);
+      }
+      return [...latest.values()].map((r) => {
+        const v = Number(r['조회수']), days = Number(r['기간일수']);
+        return {
+          '채널': r['채널'], '날짜': r['날짜'], '팔로워': r['팔로워'] ?? null,
+          '일평균조회수': r['조회수'] != null && days > 0 ? Math.round((v / days) * 10) / 10 : null,
+          '도달': r['도달'] ?? null, '반응': r['반응'] ?? null, '메모': r['메모'] ?? '',
+        };
+      }).sort((a, b) => (b['일평균조회수'] ?? -1) - (a['일평균조회수'] ?? -1));
+    },
+  });
+
+  dash.draw('latest-body', (el) => {
+    const d = dash.data('ch_latest');
+    if (d.status === 'error') return failRow(el, 7, '채널 숫자를 불러오지 못했습니다.');
+    if (d.status !== 'ok') return el.replaceChildren();
+    el.replaceChildren(...d.data.map((r) => {
+      const tr = document.createElement('tr');
+      tr.dataset.key = encodeURIComponent(r['채널']);
+      tr.append(td(r['채널']), td(f(r['팔로워']), 'sm-num'), td(f(r['일평균조회수']), 'sm-num'), td(f(r['도달']), 'sm-num'), td(f(r['반응']), 'sm-num'), td(r['날짜']), td(r['메모']));
+      return tr;
+    }));
+  });
+
+  function tooltip(box) {
+    let tip = box.querySelector('.sm-tip');
+    if (!tip) { tip = document.createElement('div'); tip.className = 'sm-tip'; tip.hidden = true; box.append(tip); }
+    return {
+      show(ev, text) { tip.textContent = text; tip.hidden = false; const b = box.getBoundingClientRect(); tip.style.left = `${Math.min(ev.clientX - b.left + 8, b.width - tip.offsetWidth)}px`; tip.style.top = `${ev.clientY - b.top - 30}px`; },
+      hide() { tip.hidden = true; },
+    };
+  }
+
+  dash.draw('bar-views', (el) => {
+    const d = dash.data('ch_latest');
+    el.replaceChildren();
+    if (d.status !== 'ok') { el.textContent = d.status === 'error' ? '불러오지 못했습니다.' : '—'; return; }
+    const rows = d.data.filter((r) => r['일평균조회수'] != null);
+    if (!rows.length) { el.textContent = '아직 조회수 기록이 없습니다.'; return; }
+    const W = el.clientWidth || 320, rowH = 30, m = { t: 4, r: 56, b: 4, l: 72 };
+    const H = m.t + m.b + rows.length * rowH;
+    const x = d3.scaleLinear().domain([0, d3.max(rows, (r) => r['일평균조회수'])]).nice().range([m.l, W - m.r]);
+    const y = d3.scaleBand().domain(rows.map((r) => r['채널'])).range([m.t, H - m.b]).padding(0.25);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', '채널별 하루 평균 조회수 막대 그래프');
+    const tip = tooltip(el);
+    svg.selectAll('rect').data(rows).join('rect')
+      .attr('x', m.l).attr('y', (r) => y(r['채널'])).attr('height', y.bandwidth())
+      .attr('width', (r) => Math.max(1, x(r['일평균조회수']) - m.l)).attr('rx', 2).style('fill', dash.colors[0])
+      .on('pointermove', (ev, r) => tip.show(ev, `${r['채널']} · 하루 평균 ${f(r['일평균조회수'])}회 (${r['날짜']})`))
+      .on('pointerleave', () => tip.hide());
+    svg.selectAll('.lab').data(rows).join('text').attr('class', 'sm-axis-label')
+      .attr('x', m.l - 8).attr('y', (r) => y(r['채널']) + y.bandwidth() / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text((r) => r['채널']);
+    svg.selectAll('.val').data(rows).join('text').attr('class', 'sm-axis-label')
+      .attr('x', (r) => x(r['일평균조회수']) + 6).attr('y', (r) => y(r['채널']) + y.bandwidth() / 2).attr('dy', '0.35em').text((r) => f(r['일평균조회수']));
+  });
+
+  dash.draw('line-followers', (el) => {
+    const d = dash.data('channels');
+    el.replaceChildren();
+    if (d.status !== 'ok') { el.textContent = d.status === 'error' ? '불러오지 못했습니다.' : '—'; return; }
+    const pts = d.data.filter((r) => num(r['팔로워']) !== null && /^\d{4}-\d{2}-\d{2}$/.test(String(r['날짜'])))
+      .map((r) => ({ ch: r['채널'], date: d3.utcParse('%Y-%m-%d')(r['날짜']), v: num(r['팔로워']) }));
+    if (!pts.length) { el.textContent = '아직 팔로워 기록이 없습니다.'; return; }
+    const series = d3.groups(pts, (p) => p.ch).map(([ch, ps]) => ({ ch, ps: ps.sort((a, b) => a.date - b.date) }));
+    const W = el.clientWidth || 320, H = 200, m = { t: 8, r: 16, b: 24, l: 48 };
+    const ext = d3.extent(pts, (p) => p.date);
+    if (+ext[0] === +ext[1]) { ext[0] = d3.utcDay.offset(ext[0], -3); ext[1] = d3.utcDay.offset(ext[1], 3); }
+    const x = d3.scaleUtc().domain(ext).range([m.l, W - m.r]);
+    const y = d3.scaleLinear().domain([0, d3.max(pts, (p) => p.v)]).nice().range([H - m.b, m.t]);
+    const color = (i) => dash.colors[i % dash.colors.length];
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', '채널별 팔로워 추이 꺾은선 그래프');
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor(W / 90))).tickFormat(d3.utcFormat('%m/%d')));
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickFormat((v) => nf.format(v)));
+    const tip = tooltip(el);
+    series.forEach((s, i) => {
+      svg.append('path').datum(s.ps).attr('fill', 'none').style('stroke', color(i)).attr('stroke-width', 2)
+        .attr('d', d3.line().x((p) => x(p.date)).y((p) => y(p.v)));
+      svg.append('g').selectAll('circle').data(s.ps).join('circle').attr('r', 4)
+        .attr('cx', (p) => x(p.date)).attr('cy', (p) => y(p.v)).style('fill', color(i))
+        .on('pointermove', (ev, p) => tip.show(ev, `${s.ch} · ${d3.utcFormat('%m/%d')(p.date)} · ${nf.format(p.v)}명`))
+        .on('pointerleave', () => tip.hide());
+    });
+    const lg = document.createElement('div'); lg.className = 'sm-legend';
+    series.forEach((s, i) => { const span = document.createElement('span'); const dot = document.createElement('i'); dot.style.background = color(i); span.append(dot, document.createTextNode(s.ch)); lg.append(span); });
+    el.append(lg);
+  });
+
   dash.draw('ch-body', (el) => {
     const d = dash.data('channels');
-    if (d.status === 'error') return failRow(el, 5, '입력한 숫자를 불러오지 못했습니다.');
+    if (d.status === 'error') return failRow(el, 8, '채널 숫자를 불러오지 못했습니다.');
     if (d.status !== 'ok') return el.replaceChildren();
-    const rows = [...d.data].sort((a, b) => String(b['날짜']).localeCompare(String(a['날짜'])));
+    const rows = [...d.data].sort((a, b) => String(b['날짜']).localeCompare(String(a['날짜'])) || String(a['채널']).localeCompare(String(b['채널'])));
     el.replaceChildren(...rows.map((r) => {
       const tr = document.createElement('tr');
       tr.dataset.key = encodeURIComponent(r.id);
-      const f = (v) => (num(v) === null ? '—' : nf.format(num(v)));
-      tr.append(td(r['날짜']), td(r['채널']), td(f(r['팔로워']), 'sm-num'), td(f(r['조회수']), 'sm-num'), td(f(r['댓글']), 'sm-num'));
+      tr.append(td(r['날짜']), td(r['채널']), td(f(r['팔로워']), 'sm-num'), td(f(r['기간일수']), 'sm-num'), td(f(r['조회수']), 'sm-num'), td(f(r['도달']), 'sm-num'), td(f(r['반응']), 'sm-num'), td(r['메모'] ?? ''));
       return tr;
     }));
   });
@@ -286,7 +414,7 @@
       const ch = String(fd.get('ch') || '');
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !CH[ch]) return;
       const val = (k) => { const v = fd.get(k); return v === '' || v === null ? null : Number(v); };
-      const row = { '날짜': date, '채널': CH[ch], '팔로워': val('fol'), '조회수': val('view'), '댓글': val('cmt') };
+      const row = { '날짜': date, '채널': CH[ch], '팔로워': val('fol'), '기간일수': 7, '조회수': val('view'), '반응': val('cmt'), '댓글': val('cmt'), '메모': '직접 입력' };
       let ok = true;
       try {
         const db = await claude.use('db');
