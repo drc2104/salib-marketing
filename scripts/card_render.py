@@ -161,7 +161,8 @@ def card_html(card, i, n, series):
             ppl = '<div class="ppl">' + "".join(f'<i class="{"on" if k < on else ""}"></i>' for k in range(total)) + "</div>"
         cls, inner = "stat", f'<div class="mid"><div class="num">{t(card["숫자"])}</div>{title}{body}{ppl}</div>{src}'
     elif kind == "신호" and card.get("그림"):
-        art = f'<div class="art" style="background-image:url(\'{art_uri(card["그림"])}\')"></div>'
+        pos = card.get("그림위치", "center 28%")  # 그림마다 중요한 부분(얼굴·발 등)이 보이게 세로 위치를 고른다
+        art = f'<div class="art" style="background-image:url(\'{art_uri(card["그림"])}\');background-position:{pos}"></div>'
         lab = f'<div class="lab"><b>{card["번호"]:02d}</b><span>{t(card.get("꼬리", "번째 신호"))}</span></div>'
         return page_html("pic", art, top + lab + title + f'<p class="why2">{t(card["이유"])}</p>' + src + foot)
     elif kind == "대화마무리" and card.get("그림"):
