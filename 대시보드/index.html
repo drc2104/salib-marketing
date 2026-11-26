@@ -1,439 +1,427 @@
 <meta name="dash-one-writer">
 <meta name="dash-form" content="dashboard">
 <style>
-  /* ui-ux-pro-max 디자인 시스템 "Data-Dense Dashboard" (밝은 테마 · 파랑 데이터 + 주황 강조 · Fira Sans).
-     구성: 상단 바(제목·갱신 시각) → 탭(한눈에 / 매출·광고 / 채널 / 유튜브 / 직접 입력). 한눈에 탭 하나로 아침 확인이 끝나게 */
-  @import url("https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700;800&display=swap");
+  /* 디자인: 부사장님 일일 리포트(daily-brief report_render.py)의 블랙 테마를 그대로 따른다.
+     머리(위쪽 굵은 선 + 큰 제목 + 구분선 KPI 줄) → 끈적이는 목차 탭 → 번호 동그라미 절 → 왼쪽 색 띠 현안 카드 · ▽ 접기 · 움직이는 그래프 */
   #dash-root { --dash-gutter: 0; }
+  @font-face { font-family: Pretendard; font-weight: 400; font-display: swap; src: url("/_blob/5deedaa4d35609cbcf27b477a2d480be") format("woff2"); }
+  @font-face { font-family: Pretendard; font-weight: 700; font-display: swap; src: url("/_blob/e3c5fa6a605b4e37240ef41f12143981") format("woff2"); }
+  @font-face { font-family: Pretendard; font-weight: 800; font-display: swap; src: url("/_blob/110ff45577284ab1446b211d082c9ff5") format("woff2"); }
   .sm {
-    --bg: #F8FAFC; --card: #FFFFFF; --ink: #0F172A; --head: #1E3A8A; --ink2: #475569; --ink3: #64748B; --line: #E2E8F0; --muted: #E9EEF6;
-    --accent: #1E40AF; --accent2: #3B82F6; --accent-soft: #DBEAFE; --hi: #D97706; --hi-soft: #FEF3C7;
-    --good: #047857; --good-soft: #D1FAE5; --bad: #DC2626; --bad-soft: #FEE2E2; --warn: #B45309; --warn-soft: #FEF3C7;
-    --font: "Fira Sans", "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
-    --ease: 200ms cubic-bezier(.2, .8, .2, 1);
-    color-scheme: light;
-    background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.55;
-    padding: 24px max(16px, 3vw) 40px; display: grid; gap: 20px; min-height: 100%;
+    --bg: #121417; --paper: #1a1d21; --ink: #eceef0; --sub: #a3aab2; --line: #2d3238; --soft: #22262b;
+    --up: #4fc483; --down: #ff6b6b; --warn: #f0a040; --acc: #ff8a45; --info: #6fa8e6; --bar: #7d8894;
+    --mark-r: #4a2224; --mark-g: #1d3b2a; --mark-o: #4a3317;
+    color-scheme: dark;
+    background: var(--bg); color: var(--ink); min-height: 100%;
+    font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; font-size: 16px; line-height: 1.65;
+    font-variant-numeric: tabular-nums; word-break: keep-all;
   }
-  .sm h1, .sm h2, .sm h3, .sm p, .sm ul, .sm figure { margin: 0; }
-  .sm a { color: var(--accent); }
-  .sm :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+  .sm *, .sm *::before, .sm *::after { box-sizing: border-box; }
+  .sm h1, .sm h2, .sm h3, .sm p, .sm ul, .sm ol, .sm figure { margin: 0; }
+  .sm a { color: var(--info); }
+  .sm :focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; border-radius: 3px; }
+  .sm .up, .sm .sm-pos { color: var(--up); } .sm .down, .sm .sm-neg { color: var(--down); } .sm .o { color: var(--warn); }
+  .sm mark { background: var(--mark-o); color: inherit; padding: 0 3px; border-radius: 3px; font-weight: 700; }
+  .sm mark.r { background: var(--mark-r); color: var(--down); } .sm mark.g { background: var(--mark-g); color: var(--up); }
 
-  .sm-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; }
-  .sm-title { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; color: var(--head); }
-  .sm-sub { color: var(--ink2); font-size: 16px; margin-top: 4px; }
-  .sm-sub b { color: var(--ink); }
-  .sm-fresh { display: flex; flex-wrap: wrap; gap: 8px; }
-  .sm-chip { font-size: 14px; color: var(--ink2); background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; white-space: nowrap; }
-  .sm-chip b { color: var(--ink); font-weight: 700; }
+  /* 머리 */
+  .hero { max-width: 1040px; margin: 0 auto; padding: 30px max(20px, env(safe-area-inset-right, 0px)) 16px max(20px, env(safe-area-inset-left, 0px)); }
+  .hero-top { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 13px; color: var(--sub); border-bottom: 2px solid var(--ink); padding-bottom: 8px; }
+  .brand { font-weight: 800; letter-spacing: .02em; color: var(--ink); }
+  .hero h1 { font-size: clamp(24px, 3.8vw, 36px); line-height: 1.3; margin: 18px 0 8px; letter-spacing: -.02em; font-weight: 800; text-wrap: balance; }
+  .hero .sub { color: var(--sub); font-size: 15px; margin-bottom: 18px; }
+  .hero .sub b { color: var(--ink); }
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .kpi { padding: 14px; display: flex; flex-direction: column; gap: 2px; border-right: 1px solid var(--line); min-width: 0; }
+  .kpi:first-child { padding-left: 0; } .kpi:last-child { border-right: 0; }
+  .k-l { font-size: 13px; color: var(--sub); } .k-v { font-size: clamp(22px, 3vw, 30px); font-weight: 800; letter-spacing: -.02em; line-height: 1.25; }
+  .k-v small { font-size: 15px; font-weight: 700; color: var(--sub); margin-left: 2px; }
+  .k-d { font-size: 15px; font-weight: 700; } .k-s { font-size: 12.5px; color: var(--sub); }
 
-  .sm-tabs { display: flex; gap: 4px; overflow-x: auto; border-bottom: 2px solid var(--line); }
-  .sm-tab { font: inherit; font-size: 16px; font-weight: 600; color: var(--ink3); background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -2px; padding: 12px 18px; min-height: 44px; cursor: pointer; white-space: nowrap; transition: color var(--ease), border-color var(--ease); }
-  .sm-tab:hover { color: var(--ink); }
-  .sm-tab[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  /* 목차 탭 (리포트의 .toc) */
+  .toc { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line);
+         display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; padding: 6px max(10px, env(safe-area-inset-right, 0px)) 6px max(10px, env(safe-area-inset-left, 0px)); }
+  .toc button { font: inherit; font-size: 14px; color: var(--sub); background: none; border: 0; padding: 6px 12px; border-radius: 4px; cursor: pointer; min-height: 36px; transition: color .15s, background .15s; }
+  .toc button:hover { color: var(--ink); background: var(--soft); }
+  .toc button[aria-selected="true"] { color: var(--ink); background: var(--soft); font-weight: 800; box-shadow: inset 0 -2px 0 var(--acc); }
 
-  .sm-panel { display: grid; gap: 20px; }
-  .sm-h2 { font-size: 20px; font-weight: 700; color: var(--head); }
-  .sm-h2 small { font-size: 14px; font-weight: 400; color: var(--ink3); margin-left: 8px; }
-  .sm-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; min-width: 0; box-shadow: 0 1px 3px rgba(15, 23, 42, .06); transition: box-shadow var(--ease), border-color var(--ease); }
-  .sm-card:hover { border-color: var(--accent-soft); box-shadow: 0 4px 14px rgba(30, 64, 175, .08); }
-  .sm-card-h { font-size: 15px; font-weight: 700; color: var(--ink2); margin-bottom: 12px; }
-  .sm-card-h small { font-weight: 400; color: var(--ink3); }
+  /* 본문 */
+  .sm-main { max-width: 1040px; margin: 0 auto; padding: 0 max(20px, env(safe-area-inset-right, 0px)) 60px max(20px, env(safe-area-inset-left, 0px)); }
+  .sm-panel > section { padding: 30px 0 14px; border-bottom: 1px solid var(--line); }
+  .sm-panel > section:last-child { border-bottom: 0; }
+  .sm h2 { font-size: 24px; margin: 0 0 12px; letter-spacing: -.02em; display: flex; align-items: center; gap: 12px; font-weight: 800; }
+  .sn { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--ink); color: var(--bg); font-size: 16px; flex: none; }
+  .sm h3 { font-size: 18px; margin: 26px 0 6px; letter-spacing: -.01em; font-weight: 800; }
+  .lead { margin: 4px 0 10px; } .note { font-size: 13.5px; color: var(--sub); margin: 4px 0 10px; }
+  .grid2 { display: grid; gap: 8px 28px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+  .grid2 > * { min-width: 0; }
 
-  .sm-alerts { list-style: none; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-  .sm-alert { border-radius: 12px; padding: 16px 18px; background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--ink3); display: grid; grid-template-columns: 28px 1fr; column-gap: 12px; row-gap: 4px; align-items: start; }
-  .sm-alert svg { grid-row: span 3; width: 24px; height: 24px; margin-top: 2px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .sm-alert[data-tone="bad"] svg { color: var(--bad); } .sm-alert[data-tone="warn"] svg { color: var(--warn); } .sm-alert[data-tone="ok"] svg { color: var(--good); }
-  .sm-alert[data-tone="bad"] { background: var(--bad-soft); border-color: #FECACA; border-left-color: var(--bad); }
-  .sm-alert[data-tone="warn"] { background: var(--warn-soft); border-color: #FDE68A; border-left-color: var(--warn); }
-  .sm-alert[data-tone="ok"] { background: var(--good-soft); border-color: #A7F3D0; border-left-color: var(--good); }
-  .sm-alert .k { font-size: 13px; font-weight: 700; letter-spacing: .02em; color: var(--ink2); }
-  .sm-alert .h { font-size: 17px; font-weight: 700; line-height: 1.4; }
-  .sm-alert .s { font-size: 14px; color: var(--ink2); }
+  /* 현안 카드 (리포트의 .issue) */
+  .issues { list-style: none; padding: 0; display: grid; gap: 8px; }
+  .issue { background: var(--paper); border: 1px solid var(--line); border-left: 5px solid var(--bar); border-radius: 4px; }
+  .issue.crit { border-left-color: var(--down); } .issue.warn { border-left-color: var(--warn); } .issue.info { border-left-color: var(--info); } .issue.good { border-left-color: var(--up); }
+  .issue summary, .issue > .row { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 12px 14px; }
+  .issue > .row { cursor: default; flex-wrap: wrap; }
+  .issue summary::-webkit-details-marker, .fold > summary::-webkit-details-marker { display: none; }
+  .issue .num { font-weight: 800; color: var(--sub); font-size: 14px; }
+  .issue .lv { font-size: 13px; font-weight: 800; min-width: 30px; }
+  .crit .lv { color: var(--down); } .warn .lv { color: var(--warn); } .info .lv { color: var(--info); } .good .lv { color: var(--up); }
+  .issue .it { flex: 1 1 240px; font-weight: 700; }
+  .tri { transition: transform .2s; color: var(--sub); font-size: 13px; } details[open] > summary .tri { transform: rotate(180deg); }
+  .issue-in { padding: 0 16px 14px 52px; } .issue-in p { margin: 6px 0; }
+  .who { font-size: 13.5px; color: var(--sub); }
+  .doneline { background: var(--soft); padding: 6px 10px; border-radius: 4px; }
+  .tag { font-size: 12px; font-weight: 700; padding: 2px 7px; border-radius: 3px; white-space: nowrap; background: var(--soft); color: var(--sub); }
+  .t-dec { background: var(--acc); color: #fff; } .t-crit { background: var(--mark-r); color: var(--down); } .t-warn { background: var(--mark-o); color: var(--warn); }
 
-  .sm-kpis { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
-  .sm-kpi { display: grid; gap: 6px; align-content: start; }
-  .sm-kpi .l { font-size: 15px; color: var(--ink2); font-weight: 600; }
-  .sm-big { font-size: 34px; font-weight: 800; color: var(--head); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
-  .sm-unit { font-size: 16px; font-weight: 600; color: var(--ink3); margin-left: 4px; }
-  .sm-pill { justify-self: start; font-size: 14px; font-weight: 700; border-radius: 999px; padding: 3px 10px; background: var(--muted); color: var(--ink2); font-variant-numeric: tabular-nums; }
-  .sm-pill.sm-good { background: var(--good-soft); color: var(--good); }
-  .sm-pill.sm-bad { background: var(--bad-soft); color: var(--bad); }
-  .sm-kpi .n { font-size: 14px; color: var(--ink3); }
-  .sm-pos { color: var(--good); font-weight: 700; } .sm-neg { color: var(--bad); font-weight: 700; }
-
-  .sm-grid2 { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
-  .sm-chart { position: relative; min-height: 180px; }
-  .sm-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
-  .sm-chart .tick text, .sm-chart .ax { fill: var(--ink2); font-size: 14px; font-family: var(--font); }
-  .sm-chart .val { fill: var(--ink); font-size: 14px; font-weight: 700; font-family: var(--font); }
-  .sm-chart .tick line { stroke: var(--line); } .sm-chart .domain { stroke: var(--line); }
-  .sm-tip { position: absolute; z-index: 3; pointer-events: none; background: #16202C; color: #fff; border-radius: 8px; padding: 6px 10px; font-size: 14px; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
-  .sm-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--ink2); margin-top: 8px; }
-  .sm-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
-  .sm-msg-empty { color: var(--ink3); font-size: 15px; padding: 24px 0; text-align: center; }
-
+  /* 접기 · 표 · 설명 상자 */
+  .fold { margin: 8px 0 14px; } .fold > summary { cursor: pointer; list-style: none; font-size: 14.5px; color: var(--sub); display: flex; gap: 6px; align-items: center; padding: 4px 0; }
+  .fold > summary:hover { color: var(--ink); } .fold > summary::before { content: "▽"; font-size: 12px; } .fold[open] > summary::before { content: "△"; }
   .sm-tablewrap { overflow-x: auto; }
-  .sm-table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
-  .sm-table th { text-align: left; font-size: 14px; font-weight: 700; color: var(--ink2); background: #F1F5F9; padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-  .sm-table td { padding: 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  .sm-table tbody tr { transition: background var(--ease); }
-  .sm-table tbody tr:hover { background: #EFF6FF; }
-  .sm-table .num { text-align: right; white-space: nowrap; }
-  .sm-table .strong { font-weight: 700; }
-  .sm-table .memo { color: var(--ink2); font-size: 14px; min-width: 220px; }
-  .sm-table a { color: var(--ink); text-decoration: none; font-weight: 600; }
-  .sm-table a:hover { color: var(--accent); text-decoration: underline; }
-  .sm-bar { position: relative; display: block; min-width: 120px; height: 24px; }
-  .sm-bar i { position: absolute; inset: 2px auto 2px 0; border-radius: 4px; background: var(--accent-soft); }
-  .sm-bar span { position: relative; line-height: 24px; padding-left: 8px; font-weight: 700; }
-  .sm-rank { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--muted); color: var(--ink2); font-size: 13px; font-weight: 700; margin-right: 10px; }
-  .sm-rank.top { background: var(--hi); color: #fff; }
+  .sm-table { border-collapse: collapse; width: 100%; font-size: 14.5px; margin: 4px 0 10px; }
+  .sm-table th, .sm-table td { padding: 7px 9px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .sm-table th { font-size: 13px; color: var(--sub); font-weight: 700; white-space: nowrap; }
+  .sm-table .num { text-align: right; white-space: nowrap; } .sm-table .strong { font-weight: 700; }
+  .sm-table .memo { color: var(--sub); font-size: 13.5px; min-width: 200px; }
+  .sm-table a { color: var(--ink); text-decoration: none; font-weight: 700; } .sm-table a:hover { color: var(--acc); }
+  .sm-table tbody tr { transition: background .15s; } .sm-table tbody tr:hover { background: var(--soft); }
+  .sm-bar { position: relative; display: block; min-width: 110px; height: 22px; }
+  .sm-bar i { position: absolute; inset: 3px auto 3px 0; border-radius: 3px; background: var(--bar); opacity: .55; transition: width .9s cubic-bezier(.2,.8,.2,1); }
+  .sm-bar span { position: relative; line-height: 22px; padding-left: 8px; font-weight: 700; }
+  .sm-rank { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--soft); color: var(--sub); font-size: 12.5px; font-weight: 800; margin-right: 10px; }
+  .sm-rank.top { background: var(--acc); color: #fff; }
+  .callout { border-left: 4px solid var(--info); background: var(--paper); padding: 10px 14px; margin: 14px 0; border-radius: 0 4px 4px 0; }
+  .callout.warn { border-left-color: var(--warn); } .callout.acc { border-left-color: var(--acc); }
+  .rep-text { white-space: pre-line; }
 
-  .sm-links { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
-  .sm-link { display: grid; gap: 2px; padding: 14px 16px; min-height: 44px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink) !important; text-decoration: none; cursor: pointer; transition: border-color var(--ease), transform var(--ease); }
-  .sm-link:hover { border-color: var(--accent2); transform: translateY(-1px); }
-  .sm-link b { font-size: 16px; }
-  .sm-link b::after { content: " ↗"; color: var(--ink3); }
-  .sm-link span { font-size: 14px; color: var(--ink3); }
-  .sm-link.manual { border-color: #FDE68A; background: var(--hi-soft); }
-  .sm-form { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); align-items: end; }
-  .sm-form label { display: grid; gap: 6px; font-size: 15px; font-weight: 600; color: var(--ink2); }
-  .sm-form input, .sm-form select { font: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid #CDD4DE; border-radius: 10px; background: #fff; color: var(--ink); min-width: 0; }
-  .sm-btn { font: inherit; font-size: 16px; font-weight: 700; padding: 11px 20px; min-height: 44px; border-radius: 10px; border: 0; background: var(--accent); color: #fff; cursor: pointer; transition: background var(--ease); }
-  .sm-btn:hover { background: var(--accent2); }
-  @media (prefers-reduced-motion: reduce) { .sm *, .sm *::before { transition: none !important; } }
-  .sm-ok { color: var(--good); font-weight: 700; } .sm-fail { color: var(--bad); font-weight: 700; }
-  .sm-steps { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 14px; }
-  .sm-recs { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
-  .sm-recs li { background: var(--muted); border-radius: 10px; padding: 8px 12px; font-size: 15px; }
-  .sm-recs span { display: block; font-size: 13px; color: var(--ink3); }
-  .sm-btn-line { display: inline-block; text-decoration: none; background: #fff; color: var(--accent) !important; border: 2px solid var(--accent); }
-  .sm-btn-line:hover { background: var(--accent-soft); }
-  .sm-drop { display: grid; gap: 10px; place-items: center; text-align: center; padding: 22px; border: 2px dashed #93C5FD; border-radius: 12px; background: #F8FBFF; font-weight: 700; color: var(--accent); cursor: pointer; transition: background var(--ease); }
-  .sm-drop:hover { background: var(--accent-soft); }
-  .sm-drop input { font: inherit; font-size: 15px; color: var(--ink2); }
-  .sm-diag { display: grid; gap: 14px; border-top: 4px solid var(--accent); }
-  .sm-diag-head .sm-card-h { margin-bottom: 4px; }
-  .sm-diag-sum { font-size: 19px; font-weight: 700; color: var(--head); line-height: 1.45; }
-  .sm-diag-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-  .sm-diag-item { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: #FBFCFE; }
-  .sm-diag-item .tag { grid-row: span 4; align-self: start; font-size: 13px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: var(--muted); color: var(--ink2); white-space: nowrap; }
-  .sm-diag-item[data-tone="나쁨"] .tag { background: var(--bad-soft); color: var(--bad); }
-  .sm-diag-item[data-tone="주의"] .tag { background: var(--warn-soft); color: var(--warn); }
-  .sm-diag-item[data-tone="좋음"] .tag { background: var(--good-soft); color: var(--good); }
-  .sm-diag-item .t { font-size: 17px; font-weight: 700; }
-  .sm-diag-item .why { font-size: 15px; color: var(--ink2); }
-  .sm-diag-item .todo { font-size: 15px; font-weight: 600; color: var(--ink); background: var(--accent-soft); border-radius: 8px; padding: 6px 10px; }
-  .sm-diag-item .todo b { color: var(--accent); }
-  .sm-diag-item .src { font-size: 13px; color: var(--ink3); }
-  .sm-rep-text { white-space: pre-line; font-size: 16px; line-height: 1.65; color: var(--ink); }
-  .sm-rep-issues { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-  .sm-rep-issues li { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #FBFCFE; }
-  .sm-rep-issues .g { font-size: 13px; font-weight: 800; border-radius: 999px; padding: 2px 9px; background: var(--muted); color: var(--ink2); }
-  .sm-rep-issues .g[data-g="긴급"] { background: var(--bad-soft); color: var(--bad); }
-  .sm-rep-issues .g[data-g="주의"] { background: var(--warn-soft); color: var(--warn); }
-  .sm-rep-issues .tt { font-weight: 700; flex: 1 1 260px; }
-  .sm-rep-issues .st { font-size: 13px; color: var(--ink3); }
-  .sm-funnel { display: grid; gap: 10px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .sm-funnel .f { background: var(--muted); border-radius: 10px; padding: 12px; display: grid; gap: 2px; }
-  .sm-funnel .f .l { font-size: 14px; color: var(--ink2); font-weight: 600; }
-  .sm-funnel .f .v { font-size: 26px; font-weight: 800; color: var(--head); font-variant-numeric: tabular-nums; }
-  .sm-funnel .f .p { font-size: 13px; color: var(--ink3); }
-  .sm-report-frame { padding: 0; overflow: hidden; }
-  details.sm-card > summary { cursor: pointer; font-size: 15px; font-weight: 700; color: var(--ink2); }
-  details.sm-card[open] > summary { margin-bottom: 12px; }
+  /* 그래프 (리포트의 .chart) */
+  .sm-chart { position: relative; width: 100%; margin: 8px 0 6px; min-height: 60px; }
+  .sm-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .sm-chart text { font-family: inherit; fill: var(--sub); font-size: 13px; }
+  .sm-chart .lbl, .sm-chart .ax { fill: var(--ink); font-size: 13.5px; } .sm-chart .val { fill: var(--ink); font-weight: 700; font-size: 13px; }
+  .sm-chart .grid, .sm-chart .tick line { stroke: var(--line); } .sm-chart .zero, .sm-chart .domain { stroke: var(--sub); stroke-width: 1; }
+  .sm-chart .tick text { fill: var(--sub); font-size: 12.5px; }
+  .sm-tip { position: absolute; z-index: 20; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 13px; padding: 5px 9px; border-radius: 4px; white-space: nowrap; }
+  .sm-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--sub); margin-top: 6px; }
+  .sm-legend i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+  .sm-msg-empty { color: var(--sub); font-size: 14.5px; padding: 18px 0; }
+
+  /* 방문 → 구매 */
+  .funnel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .funnel .f { padding: 12px 14px; border-right: 1px solid var(--line); display: grid; gap: 2px; } .funnel .f:first-child { padding-left: 0; } .funnel .f:last-child { border-right: 0; }
+  .funnel .l { font-size: 13px; color: var(--sub); } .funnel .v { font-size: 24px; font-weight: 800; } .funnel .p { font-size: 12.5px; color: var(--sub); }
+
+  /* 입력 */
+  .steps { margin: 0; padding-left: 22px; display: grid; gap: 14px; }
+  .recs { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+  .recs li { background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 8px 12px; font-size: 15px; }
+  .recs span { display: block; font-size: 13px; color: var(--sub); }
+  .btn { font: inherit; font-weight: 800; padding: 9px 16px; border: 0; border-radius: 4px; background: var(--acc); color: #fff !important; cursor: pointer; text-decoration: none; display: inline-block; min-height: 40px; }
+  .btn.line { background: none; color: var(--acc) !important; border: 1px solid var(--acc); }
+  .drop { display: grid; gap: 10px; place-items: center; text-align: center; padding: 22px; border: 1px dashed var(--sub); border-radius: 4px; background: var(--paper); font-weight: 700; cursor: pointer; transition: border-color .15s; }
+  .drop:hover { border-color: var(--acc); }
+  .drop input { font: inherit; font-size: 14px; color: var(--sub); }
+  .sm-form { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); align-items: end; }
+  .sm-form label { display: grid; gap: 4px; font-size: 13.5px; color: var(--sub); }
+  .sm-form input, .sm-form select { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); color: var(--ink); min-width: 0; }
+  .links { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+  .links a { display: grid; gap: 2px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); color: var(--ink); text-decoration: none; transition: border-color .15s; }
+  .links a:hover { border-color: var(--acc); } .links b::after { content: " ↗"; color: var(--sub); } .links span { font-size: 13px; color: var(--sub); }
+  .links a.manual { border-left: 4px solid var(--warn); }
+  .ok-msg { color: var(--up); font-weight: 700; } .fail-msg { color: var(--down); font-weight: 700; }
+
+  /* 실적 리포트 원본 틀: 바탕을 칠하지 않는다(원본 :host 색이 보이게) */
+  .report-frame { margin: 0 calc(-1 * max(20px, env(safe-area-inset-left, 0px))); }
+
+  @media (max-width: 720px) {
+    .kpis, .funnel { grid-template-columns: 1fr 1fr; }
+    .kpi, .funnel .f { border-right: 0; padding-left: 0; border-bottom: 1px solid var(--line); }
+    .issue-in { padding-left: 16px; } .sm h2 { font-size: 21px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .sm *, .sm *::before { transition: none !important; animation: none !important; } }
 </style>
 
 <div class="sm">
-  <header class="sm-top" id="top">
-    <div>
-      <h1 class="sm-title">샐리브 마케팅 대시보드</h1>
-      <p class="sm-sub" data-read lang="ko">이번 달 온라인 매출은 지난달보다 <b data-draw="lede-sales" data-source="sales" data-field="변화율" data-where="항목=온라인 매출&amp;기간=이번 달">—</b>, 가장 많이 닿는 채널은 <b data-draw="lede-top" data-source="ch_latest" data-field="채널" data-row="0">—</b>입니다.</p>
+  <header class="hero" id="top">
+    <div class="hero-top">
+      <span class="brand">샐리브 · 마케팅 대시보드</span>
+      <span>매출 기준일 2026-11-25 · 채널 수집 <b data-draw="fresh-ch" data-source="ch_latest" data-field="날짜" data-row="0">—</b> · 자동 갱신 매일 8시·10시</span>
     </div>
-    <div class="sm-fresh">
-      <span class="sm-chip">매출 기준일 <b>2026-11-25</b></span>
-      <span class="sm-chip">채널 수집 <b data-draw="fresh-ch" data-source="ch_latest" data-field="날짜" data-row="0">—</b></span>
-      <span class="sm-chip">자동 갱신 <b>매일 8시·10시</b></span>
+    <h1 data-draw="diag-sum" data-source="diag_today" data-field="요약" data-row="0">—</h1>
+    <p class="sub" data-read lang="ko">이번 달 온라인 매출은 지난달보다 <b data-draw="lede-sales" data-source="sales" data-field="변화율" data-where="항목=온라인 매출&amp;기간=이번 달">—</b>, 가장 많이 닿는 채널은 <b data-draw="lede-top" data-source="ch_latest" data-field="채널" data-row="0">—</b>입니다.</p>
+    <div class="kpis">
+      <div class="kpi" id="kpi-month">
+        <span class="k-l">온라인 이번 달</span>
+        <span class="k-v"><span data-draw="v-month" data-source="sales" data-field="값" data-where="항목=온라인 매출&amp;기간=이번 달">—</span><small>만</small></span>
+        <span class="k-d" data-draw="c-month" data-source="sales" data-field="변화율" data-where="항목=온라인 매출&amp;기간=이번 달">—</span>
+        <span class="k-s">지난달 같은 기간 대비</span>
+      </div>
+      <div class="kpi" id="kpi-week">
+        <span class="k-l">온라인 최근 7일</span>
+        <span class="k-v"><span data-draw="v-week" data-source="sales" data-field="값" data-where="항목=온라인 매출&amp;기간=최근 7일">—</span><small>만</small></span>
+        <span class="k-d" data-draw="c-week" data-source="sales" data-field="변화율" data-where="항목=온라인 매출&amp;기간=최근 7일">—</span>
+        <span class="k-s">이전 7일 대비</span>
+      </div>
+      <div class="kpi" id="kpi-profit">
+        <span class="k-l">광고 30일 남은 돈</span>
+        <span class="k-v"><span data-draw="v-profit" data-source="sales" data-field="값" data-where="항목=광고 뒤 남은 돈&amp;기간=합계 30일">—</span><small>만</small></span>
+        <span class="k-d o">[추정]</span>
+        <span class="k-s">네이버 <span data-draw="v-naver" data-source="sales" data-field="값" data-where="항목=광고 뒤 남은 돈&amp;기간=네이버 30일">—</span> · 쿠팡 <span data-draw="v-coupang" data-source="sales" data-field="값" data-where="항목=광고 뒤 남은 돈&amp;기간=쿠팡 30일">—</span></span>
+      </div>
+      <div class="kpi" id="kpi-reach">
+        <span class="k-l">전 채널 하루 조회</span>
+        <span class="k-v"><span data-draw="v-reach" data-source="ch_total" data-field="일평균조회수" data-row="0">—</span><small>회</small></span>
+        <span class="k-d">팔로워 <span data-draw="v-fol" data-source="ch_total" data-field="팔로워" data-row="0">—</span></span>
+        <span class="k-s">블로그·인스타·유튜브·틱톡·스레드·X</span>
+      </div>
     </div>
   </header>
 
-  <nav class="sm-tabs" role="tablist" aria-label="대시보드 화면">
-    <button class="sm-tab" role="tab" id="tab-overview" aria-controls="overview" aria-selected="true" data-panel="overview">한눈에</button>
+  <nav class="toc" role="tablist" aria-label="대시보드 화면">
+    <button class="sm-tab" role="tab" id="tab-overview" aria-controls="overview" aria-selected="true" data-panel="overview">오늘</button>
     <button class="sm-tab" role="tab" id="tab-sales" aria-controls="sales" aria-selected="false" data-panel="sales">매출·광고</button>
     <button class="sm-tab" role="tab" id="tab-report" aria-controls="report" aria-selected="false" data-panel="report">실적 리포트</button>
     <button class="sm-tab" role="tab" id="tab-channels" aria-controls="channels" aria-selected="false" data-panel="channels">채널</button>
     <button class="sm-tab" role="tab" id="tab-blog" aria-controls="blog" aria-selected="false" data-panel="blog">블로그</button>
-    <button class="sm-tab" role="tab" id="tab-youtube" aria-controls="youtube" aria-selected="false" data-panel="youtube">유튜브 영상</button>
-    <button class="sm-tab" role="tab" id="tab-input" aria-controls="input" aria-selected="false" data-panel="input">직접 입력</button>
+    <button class="sm-tab" role="tab" id="tab-youtube" aria-controls="youtube" aria-selected="false" data-panel="youtube">유튜브</button>
+    <button class="sm-tab" role="tab" id="tab-input" aria-controls="input" aria-selected="false" data-panel="input">올리기·입력</button>
   </nav>
 
-  <!-- 한눈에 -->
-  <section class="sm-panel" id="overview" role="tabpanel" aria-labelledby="tab-overview">
-    <div class="sm-card sm-diag" id="diagnosis">
-      <div class="sm-diag-head">
-        <p class="sm-card-h">Claude 오늘의 진단 <small>· 매일 아침 10시 · <span data-draw="diag-date" data-source="diag_today" data-field="날짜" data-row="0">—</span></small></p>
-        <p class="sm-diag-sum" data-draw="diag-sum" data-source="diag_today" data-field="요약" data-row="0">—</p>
-      </div>
-      <ol class="sm-diag-list" data-draw="diag-list" data-source="diag_today"></ol>
-    </div>
-    <ul class="sm-alerts" data-draw="alerts" data-source="sales ch_latest blog diag_today"></ul>
-    <div class="sm-kpis">
-      <div class="sm-card sm-kpi" id="kpi-month">
-        <span class="l">이번 달 온라인 매출</span>
-        <span class="sm-big"><span data-draw="v-month" data-source="sales" data-field="값" data-where="항목=온라인 매출&amp;기간=이번 달">—</span><span class="sm-unit">만 원</span></span>
-        <span class="sm-pill" data-draw="c-month" data-source="sales" data-field="변화율" data-where="항목=온라인 매출&amp;기간=이번 달">—</span>
-        <span class="n">지난달 같은 기간 대비</span>
-      </div>
-      <div class="sm-card sm-kpi" id="kpi-week">
-        <span class="l">최근 7일 온라인 매출</span>
-        <span class="sm-big"><span data-draw="v-week" data-source="sales" data-field="값" data-where="항목=온라인 매출&amp;기간=최근 7일">—</span><span class="sm-unit">만 원</span></span>
-        <span class="sm-pill" data-draw="c-week" data-source="sales" data-field="변화율" data-where="항목=온라인 매출&amp;기간=최근 7일">—</span>
-        <span class="n">이전 7일 대비</span>
-      </div>
-      <div class="sm-card sm-kpi" id="kpi-profit">
-        <span class="l">광고비 빼고 남은 돈 (30일)</span>
-        <span class="sm-big"><span data-draw="v-profit" data-source="sales" data-field="값" data-where="항목=광고 뒤 남은 돈&amp;기간=합계 30일">—</span><span class="sm-unit">만 원</span></span>
-        <span class="n">네이버 <span data-draw="v-naver" data-source="sales" data-field="값" data-where="항목=광고 뒤 남은 돈&amp;기간=네이버 30일">—</span> · 쿠팡 <span data-draw="v-coupang" data-source="sales" data-field="값" data-where="항목=광고 뒤 남은 돈&amp;기간=쿠팡 30일">—</span> (만 원)</span>
-      </div>
-      <div class="sm-card sm-kpi" id="kpi-reach">
-        <span class="l">전 채널 하루 평균 조회</span>
-        <span class="sm-big"><span data-draw="v-reach" data-source="ch_total" data-field="일평균조회수" data-row="0">—</span><span class="sm-unit">회</span></span>
-        <span class="n">팔로워·구독자 합계 <span data-draw="v-fol" data-source="ch_total" data-field="팔로워" data-row="0">—</span>명</span>
-      </div>
-    </div>
-    <div class="sm-grid2">
-      <figure class="sm-card" id="ov-views">
-        <figcaption class="sm-card-h">채널별 하루 평균 조회수</figcaption>
+  <main class="sm-main">
+    <!-- 오늘 -->
+    <div class="sm-panel" id="overview" role="tabpanel" aria-labelledby="tab-overview">
+      <section id="diagnosis">
+        <h2><span class="sn">1</span>오늘 할 일</h2>
+        <p class="note">Claude가 매일 아침 10시에 매출·광고·채널·블로그 숫자와 부사장님 리포트를 읽고 고른 진단입니다 · <span data-draw="diag-date" data-source="diag_today" data-field="날짜" data-row="0">—</span> · 줄을 누르면 원인과 근거가 펼쳐집니다.</p>
+        <ul class="issues" data-draw="diag-list" data-source="diag_today"></ul>
+        <ul class="issues" data-draw="alerts" data-source="sales ch_latest blog diag_today"></ul>
+      </section>
+      <section id="ov-channels">
+        <h2><span class="sn">2</span>어디서 가장 많이 보나</h2>
+        <p class="note">채널별 하루 평균 조회수 · 채널마다 통계 기간(7·28·30일)이 달라 하루 평균으로 맞췄습니다.</p>
         <div class="sm-chart" data-draw="bar-views" data-source="ch_latest"></div>
-      </figure>
-      <figure class="sm-card" id="ov-products">
-        <figcaption class="sm-card-h">많이 팔린 상품 <small>· 스마트스토어 30일 매출(만 원)</small></figcaption>
+      </section>
+      <section id="ov-products">
+        <h2><span class="sn">3</span>무엇이 팔리나</h2>
+        <p class="note">스마트스토어 최근 30일 매출(만 원) · 실적센터 기준.</p>
         <div class="sm-chart" data-draw="bar-products" data-source="products"></div>
-      </figure>
+      </section>
     </div>
-  </section>
 
-  <!-- 매출·광고 -->
-  <section class="sm-panel" id="sales" role="tabpanel" aria-labelledby="tab-sales" hidden>
-    <h2 class="sm-h2">부사장님 실적 분석<small>매일 09:45 만들어지는 실적센터 일일 리포트 · 10시에 가져옴</small></h2>
-    <div class="sm-card sm-report" id="report-summary">
-      <p class="sm-card-h"><span data-draw="rep-title" data-source="rep_summary" data-field="리포트" data-row="0">—</span> <small>· <a href="https://drc-siljeok.vercel.app/report/daily/" target="_blank" rel="noopener">원본 리포트 열기 ↗</a></small></p>
-      <div class="sm-rep-text" data-draw="rep-text" data-source="rep_summary" data-field="결론" data-row="0">—</div>
-      <p class="sm-card-h" style="margin-top:8px">마케팅 관련 현안</p>
-      <ul class="sm-rep-issues" data-draw="rep-issues" data-source="rep_issues"></ul>
-    </div>
-    <div class="sm-grid2">
-      <div class="sm-card" id="rep-funnel">
-        <p class="sm-card-h">스마트스토어 방문 → 구매 <small>· 최근 7일 vs 그 전 7일</small></p>
-        <div class="sm-funnel" data-draw="rep-funnel" data-source="rep_funnel"></div>
-      </div>
-      <figure class="sm-card" id="rep-products">
-        <figcaption class="sm-card-h">제품별 7일 매출 증감 <small>· 만 원</small></figcaption>
+    <!-- 매출·광고 -->
+    <div class="sm-panel" id="sales" role="tabpanel" aria-labelledby="tab-sales" hidden>
+      <section id="report-summary">
+        <h2><span class="sn">1</span>부사장님 리포트 결론</h2>
+        <p class="note"><span data-draw="rep-title" data-source="rep_summary" data-field="리포트" data-row="0">—</span> · 매일 09:45 생성, 10시에 가져옴 · 전체는 '실적 리포트' 탭</p>
+        <div class="callout acc rep-text" data-draw="rep-text" data-source="rep_summary" data-field="결론" data-row="0">—</div>
+        <h3>마케팅이 챙길 현안</h3>
+        <ul class="issues" data-draw="rep-issues" data-source="rep_issues"></ul>
+      </section>
+      <section id="rep-store">
+        <h2><span class="sn">2</span>손님이 줄었나, 사지 않나</h2>
+        <p class="note">스마트스토어 방문·주문·구매율 · 최근 7일 vs 그 전 7일.</p>
+        <div class="funnel" data-draw="rep-funnel" data-source="rep_funnel"></div>
+        <h3>제품별 7일 매출 증감</h3>
         <div class="sm-chart" data-draw="rep-products-chart" data-source="rep_products"></div>
-      </figure>
-    </div>
-    <div class="sm-grid2">
-      <div class="sm-card">
-        <p class="sm-card-h">본전 아래 광고 캠페인 <small>· 손해 큰 순</small></p>
+      </section>
+      <section id="rep-ads">
+        <h2><span class="sn">3</span>광고 — 남는 돈과 새는 돈</h2>
+        <div class="grid2">
+          <div>
+            <h3>본전 아래 캠페인</h3>
+            <div class="sm-tablewrap">
+              <table class="sm-table" id="rep-campaigns" data-source="rep_campaigns" data-row-key="캠페인">
+                <thead><tr><th data-field="채널">채널</th><th data-field="캠페인">캠페인</th><th class="num" data-field="ROAS">ROAS</th><th class="num" data-field="본전">본전</th><th class="num" data-field="본전 대비 손해">손해</th></tr></thead>
+                <tbody data-draw="rep-campaigns-body"></tbody>
+              </table>
+            </div>
+          </div>
+          <div>
+            <h3>검색어 — 손해와 수익</h3>
+            <div class="sm-tablewrap">
+              <table class="sm-table" id="rep-keywords" data-source="rep_keywords" data-row-key="채널,검색어">
+                <thead><tr><th data-field="채널">채널</th><th data-field="검색어">검색어</th><th class="num" data-field="주문">주문</th><th class="num" data-field="ROAS">ROAS</th><th class="num" data-field="본전 대비">본전 대비</th></tr></thead>
+                <tbody data-draw="rep-keywords-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="rep-stock-sec">
+        <h2><span class="sn">4</span>재고 — 광고 전에 확인</h2>
+        <p class="note">쿠팡 로켓 8주 안 품절 예상 옵션.</p>
         <div class="sm-tablewrap">
-          <table class="sm-table" id="rep-campaigns" data-source="rep_campaigns" data-row-key="캠페인">
-            <thead><tr><th data-field="채널">채널</th><th data-field="캠페인">캠페인</th><th class="num" data-field="ROAS">ROAS</th><th class="num" data-field="본전">본전</th><th class="num" data-field="본전 대비 손해">손해</th></tr></thead>
-            <tbody data-draw="rep-campaigns-body"></tbody>
+          <table class="sm-table" id="rep-stock" data-source="rep_stock" data-row-key="제품,옵션">
+            <thead><tr><th data-field="제품">제품</th><th data-field="옵션">옵션</th><th class="num" data-field="8주 남는 양">8주 남는 양</th><th data-field="신호">신호</th></tr></thead>
+            <tbody data-draw="rep-stock-body"></tbody>
           </table>
         </div>
-      </div>
-      <div class="sm-card">
-        <p class="sm-card-h">광고 검색어 <small>· 손해 큰 곳과 잘 버는 곳</small></p>
+        <details class="fold" id="sales-fold">
+          <summary>실적센터 수치 표 (어제 · 7일 · 이번 달)</summary>
+          <div class="sm-tablewrap">
+            <table class="sm-table" id="sales-table" data-source="sales" data-row-key="항목,기간">
+              <thead><tr><th data-field="항목">항목</th><th data-field="기간">기간</th><th class="num" data-field="값">값</th><th class="num" data-field="변화율">변화</th><th data-field="비교기준">비교 기준</th></tr></thead>
+              <tbody data-draw="sales-body"></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+    </div>
+
+    <!-- 실적 리포트 원본 -->
+    <div class="sm-panel" id="report" role="tabpanel" aria-labelledby="tab-report" hidden>
+      <p class="note" style="padding-top:14px">부사장님 일일 리포트를 매일 10시에 원본 그대로 옮겨 온 화면입니다 · <a href="https://drc-siljeok.vercel.app/report/daily/" target="_blank" rel="noopener">원본 열기 ↗</a></p>
+      <div class="report-frame" id="report-frame" data-draw="rep-page" data-source="rep_bundle"></div>
+    </div>
+
+    <!-- 채널 -->
+    <div class="sm-panel" id="channels" role="tabpanel" aria-labelledby="tab-channels" hidden>
+      <section id="ch-now">
+        <h2><span class="sn">1</span>채널별 현황</h2>
+        <p class="note">각 채널 운영자 통계 화면에서 매일 아침 수집 · 기간이 달라 하루 평균으로 비교.</p>
         <div class="sm-tablewrap">
-          <table class="sm-table" id="rep-keywords" data-source="rep_keywords" data-row-key="채널,검색어">
-            <thead><tr><th data-field="채널">채널</th><th data-field="검색어">검색어</th><th class="num" data-field="주문">주문</th><th class="num" data-field="ROAS">ROAS</th><th class="num" data-field="본전 대비">본전 대비</th></tr></thead>
-            <tbody data-draw="rep-keywords-body"></tbody>
+          <table class="sm-table" id="channel-latest" data-source="ch_latest" data-row-key="채널">
+            <thead><tr><th data-field="채널">채널</th><th class="num" data-field="팔로워">팔로워</th><th class="num" data-field="일평균조회수">하루 조회</th><th class="num" data-field="도달">조회한 사람</th><th class="num" data-field="반응">반응</th><th data-field="날짜">기준일</th><th data-field="메모">눈여겨볼 점</th></tr></thead>
+            <tbody data-draw="latest-body"></tbody>
           </table>
         </div>
-      </div>
+      </section>
+      <section id="chart-followers">
+        <h2><span class="sn">2</span>팔로워 추이</h2>
+        <p class="note">매일 쌓이면서 선이 됩니다.</p>
+        <div class="sm-chart" data-draw="line-followers" data-source="channels"></div>
+        <details class="fold" id="channel-history">
+          <summary>날짜별 전체 기록</summary>
+          <div class="sm-tablewrap">
+            <table class="sm-table" id="channel-table" data-source="channels" data-row-key="id">
+              <thead><tr><th data-field="날짜">날짜</th><th data-field="채널">채널</th><th class="num" data-field="팔로워">팔로워</th><th class="num" data-field="기간일수">기간(일)</th><th class="num" data-field="조회수">조회수</th><th class="num" data-field="도달">조회한 사람</th><th class="num" data-field="반응">반응</th><th data-field="메모">메모</th></tr></thead>
+              <tbody data-draw="ch-body"></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
     </div>
-    <div class="sm-card">
-      <p class="sm-card-h">품절 예상 옵션 <small>· 광고·프로모션 전에 확인</small></p>
-      <div class="sm-tablewrap">
-        <table class="sm-table" id="rep-stock" data-source="rep_stock" data-row-key="제품,옵션">
-          <thead><tr><th data-field="제품">제품</th><th data-field="옵션">옵션</th><th class="num" data-field="8주 남는 양">8주 남는 양</th><th data-field="신호">신호</th></tr></thead>
-          <tbody data-draw="rep-stock-body"></tbody>
-        </table>
-      </div>
-    </div>
-    <h2 class="sm-h2">매출과 광고 수치<small>실적센터 마케팅 상세 기준</small></h2>
-    <div class="sm-card sm-tablewrap">
-      <table class="sm-table" id="sales-table" data-source="sales" data-row-key="항목,기간">
-        <thead><tr><th data-field="항목">항목</th><th data-field="기간">기간</th><th class="num" data-field="값">값</th><th class="num" data-field="변화율">변화</th><th data-field="비교기준">비교 기준</th></tr></thead>
-        <tbody data-draw="sales-body"></tbody>
-      </table>
-    </div>
-    <p class="sm-sub">원본은 <a href="https://drc-siljeok.vercel.app/#/mkt" target="_blank" rel="noopener">실적센터 마케팅 상세 ↗</a>에서 확인할 수 있습니다.</p>
-  </section>
 
-  <!-- 실적 리포트 (부사장님 일일 리포트 원본 화면) -->
-  <section class="sm-panel" id="report" role="tabpanel" aria-labelledby="tab-report" hidden>
-    <h2 class="sm-h2">실적 리포트<small>부사장님 일일 리포트를 매일 10시에 그대로 옮겨 온 화면 · <a href="https://drc-siljeok.vercel.app/report/daily/" target="_blank" rel="noopener">원본 열기 ↗</a></small></h2>
-    <p class="sm-sub">▽ 를 누르면 펼쳐집니다. '결정 문장 복사' 같은 버튼은 원본 리포트에서만 동작합니다.</p>
-    <div class="sm-card sm-report-frame" id="report-frame" data-draw="rep-page" data-source="rep_page"></div>
-  </section>
-
-  <!-- 채널 -->
-  <section class="sm-panel" id="channels" role="tabpanel" aria-labelledby="tab-channels" hidden>
-    <h2 class="sm-h2">채널별 현황<small>각 채널 운영자 통계 화면에서 매일 아침 수집 · 기간이 달라 하루 평균으로 비교</small></h2>
-    <div class="sm-card sm-tablewrap">
-      <table class="sm-table" id="channel-latest" data-source="ch_latest" data-row-key="채널">
-        <thead><tr><th data-field="채널">채널</th><th class="num" data-field="팔로워">팔로워</th><th class="num" data-field="일평균조회수">하루 평균 조회</th><th class="num" data-field="도달">조회한 사람</th><th class="num" data-field="반응">반응</th><th data-field="날짜">기준일</th><th data-field="메모">눈여겨볼 점</th></tr></thead>
-        <tbody data-draw="latest-body"></tbody>
-      </table>
+    <!-- 블로그 -->
+    <div class="sm-panel" id="blog" role="tabpanel" aria-labelledby="tab-blog" hidden>
+      <section id="blog-kpi">
+        <h2><span class="sn">1</span>네이버 블로그 이번 주</h2>
+        <p class="note">매주 월요일 올린 통계 엑셀 기준.</p>
+        <div class="kpis">
+          <div class="kpi" id="kpi-blog-views"><span class="k-l">최근 7일 조회수</span><span class="k-v"><span data-draw="v-blog7" data-source="blog_week" data-field="최근7일" data-row="0">—</span><small>회</small></span><span class="k-d" data-draw="v-blog7c" data-source="blog_week" data-field="변화율" data-row="0">—</span><span class="k-s">이전 7일 대비</span></div>
+          <div class="kpi" id="kpi-blog-uv"><span class="k-l">최근 7일 순방문자</span><span class="k-v"><span data-draw="v-blog-uv" data-source="blog_week" data-field="순방문자7일" data-row="0">—</span><small>명</small></span><span class="k-s">한 사람이 평균 <span data-draw="v-blog-ppv" data-source="blog_week" data-field="1인조회" data-row="0">—</span>개 글</span></div>
+          <div class="kpi" id="kpi-blog-time"><span class="k-l">평균 사용 시간</span><span class="k-v" data-draw="v-blog-time" data-source="blog_week" data-field="평균사용초" data-row="0">—</span><span class="k-s">최근 7일 평균</span></div>
+          <div class="kpi" id="kpi-blog-search"><span class="k-l">검색으로 들어온 비율</span><span class="k-v"><span data-draw="v-blog-search" data-source="blog_sources" data-field="검색비율" data-row="0">—</span><small>%</small></span><span class="k-s">네이버·다음 검색 합계</span></div>
+        </div>
+      </section>
+      <section id="chart-blog">
+        <h2><span class="sn">2</span>일별 조회수</h2>
+        <p class="note">최근 90일 · 가는 선 = 하루, 굵은 선 = 7일 평균.</p>
+        <div class="sm-chart" data-draw="line-blog" data-source="blog"></div>
+      </section>
+      <section id="blog-rank-sec">
+        <h2><span class="sn">3</span>무엇이 읽히고, 어떻게 들어왔나</h2>
+        <div class="grid2">
+          <div>
+            <h3>많이 읽힌 글</h3>
+            <div class="sm-tablewrap">
+              <table class="sm-table" id="blog-rank" data-source="blog_rank" data-row-key="순위">
+                <thead><tr><th data-field="순위">순위</th><th data-field="제목">제목</th><th class="num" data-field="조회수">조회수</th></tr></thead>
+                <tbody data-draw="rank-body"></tbody>
+              </table>
+            </div>
+          </div>
+          <div>
+            <h3>들어온 검색어</h3>
+            <div class="sm-tablewrap">
+              <table class="sm-table" id="blog-keywords" data-source="blog_kw" data-row-key="검색어">
+                <thead><tr><th data-field="검색어">검색어</th><th class="num" data-field="비율">비율</th></tr></thead>
+                <tbody data-draw="kw-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <h3>들어온 경로</h3>
+        <div class="sm-chart" data-draw="bar-sources" data-source="blog_sources"></div>
+      </section>
     </div>
-    <figure class="sm-card" id="chart-followers">
-      <figcaption class="sm-card-h">팔로워·구독자 추이 <small>· 매일 쌓이면서 선이 됩니다</small></figcaption>
-      <div class="sm-chart" data-draw="line-followers" data-source="channels"></div>
-    </figure>
-    <details class="sm-card" id="channel-history">
-      <summary>날짜별 전체 기록 보기</summary>
-      <div class="sm-tablewrap">
-        <table class="sm-table" id="channel-table" data-source="channels" data-row-key="id">
-          <thead><tr><th data-field="날짜">날짜</th><th data-field="채널">채널</th><th class="num" data-field="팔로워">팔로워</th><th class="num" data-field="기간일수">기간(일)</th><th class="num" data-field="조회수">조회수</th><th class="num" data-field="도달">조회한 사람</th><th class="num" data-field="반응">반응</th><th data-field="메모">메모</th></tr></thead>
-          <tbody data-draw="ch-body"></tbody>
-        </table>
-      </div>
-    </details>
-  </section>
 
-  <!-- 블로그 -->
-  <section class="sm-panel" id="blog" role="tabpanel" aria-labelledby="tab-blog" hidden>
-    <h2 class="sm-h2">네이버 블로그<small>매주 월요일 올린 통계 엑셀 기준</small></h2>
-    <div class="sm-kpis">
-      <div class="sm-card sm-kpi" id="kpi-blog-views">
-        <span class="l">최근 7일 조회수</span>
-        <span class="sm-big"><span data-draw="v-blog7" data-source="blog_week" data-field="최근7일" data-row="0">—</span><span class="sm-unit">회</span></span>
-        <span class="sm-pill" data-draw="v-blog7c" data-source="blog_week" data-field="변화율" data-row="0">—</span>
-        <span class="n">이전 7일 대비</span>
-      </div>
-      <div class="sm-card sm-kpi" id="kpi-blog-uv">
-        <span class="l">최근 7일 순방문자</span>
-        <span class="sm-big"><span data-draw="v-blog-uv" data-source="blog_week" data-field="순방문자7일" data-row="0">—</span><span class="sm-unit">명</span></span>
-        <span class="n">한 사람이 평균 <span data-draw="v-blog-ppv" data-source="blog_week" data-field="1인조회" data-row="0">—</span>개 글을 읽음</span>
-      </div>
-      <div class="sm-card sm-kpi" id="kpi-blog-time">
-        <span class="l">평균 사용 시간 (최근 7일)</span>
-        <span class="sm-big" data-draw="v-blog-time" data-source="blog_week" data-field="평균사용초" data-row="0">—</span>
-        <span class="n">길수록 글을 끝까지 읽는다는 뜻</span>
-      </div>
-      <div class="sm-card sm-kpi" id="kpi-blog-search">
-        <span class="l">검색으로 들어온 비율</span>
-        <span class="sm-big"><span data-draw="v-blog-search" data-source="blog_sources" data-field="검색비율" data-row="0">—</span><span class="sm-unit">%</span></span>
-        <span class="n">네이버·다음 검색 합계 · 주간</span>
-      </div>
-    </div>
-    <figure class="sm-card" id="chart-blog">
-      <figcaption class="sm-card-h">일별 조회수 <small>· 최근 90일 · 연한 선 = 하루, 진한 선 = 7일 평균</small></figcaption>
-      <div class="sm-chart" data-draw="line-blog" data-source="blog"></div>
-    </figure>
-    <div class="sm-grid2">
-      <div class="sm-card">
-        <p class="sm-card-h">이번 주 많이 읽힌 글 <small>· 조회수 순위</small></p>
+    <!-- 유튜브 -->
+    <div class="sm-panel" id="youtube" role="tabpanel" aria-labelledby="tab-youtube" hidden>
+      <section id="yt-sec">
+        <h2><span class="sn">1</span>유튜브 영상별 반응</h2>
+        <p class="note">최근 영상 15개 · 조회수 순 · 합계 <b data-draw="v-yt-total" data-source="yt_total">—</b>회 · 1위 <b data-draw="v-yt-best" data-source="yt_best" data-field="제목" data-row="0">—</b></p>
         <div class="sm-tablewrap">
-          <table class="sm-table" id="blog-rank" data-source="blog_rank" data-row-key="순위">
-            <thead><tr><th data-field="순위">순위</th><th data-field="제목">제목</th><th class="num" data-field="조회수">조회수</th></tr></thead>
-            <tbody data-draw="rank-body"></tbody>
+          <table class="sm-table" id="youtube-table" data-source="youtube" data-row-key="영상ID">
+            <thead><tr><th data-field="제목">영상</th><th data-field="올린날">올린 날</th><th data-field="조회수">조회수</th><th class="num" data-field="좋아요">좋아요</th></tr></thead>
+            <tbody data-draw="yt-body"></tbody>
           </table>
         </div>
-      </div>
-      <div class="sm-card">
-        <p class="sm-card-h">어떤 검색어로 들어왔나 <small>· 상세 유입 경로 상위 15개(비율 %)</small></p>
-        <div class="sm-tablewrap">
-          <table class="sm-table" id="blog-keywords" data-source="blog_kw" data-row-key="검색어">
-            <thead><tr><th data-field="검색어">검색어</th><th class="num" data-field="비율">비율</th></tr></thead>
-            <tbody data-draw="kw-body"></tbody>
-          </table>
-        </div>
-      </div>
+      </section>
     </div>
-    <figure class="sm-card" id="chart-sources">
-      <figcaption class="sm-card-h">들어온 경로 <small>· 주간 비율(%)</small></figcaption>
-      <div class="sm-chart" data-draw="bar-sources" data-source="blog_sources"></div>
-    </figure>
-  </section>
 
-  <!-- 유튜브 -->
-  <section class="sm-panel" id="youtube" role="tabpanel" aria-labelledby="tab-youtube" hidden>
-    <h2 class="sm-h2">유튜브 영상별 반응<small>최근 영상 15개 · 조회수 순</small></h2>
-    <p class="sm-sub">15개 조회수 합계 <b data-draw="v-yt-total" data-source="yt_total">—</b>회 · 1위 <b data-draw="v-yt-best" data-source="yt_best" data-field="제목" data-row="0">—</b></p>
-    <div class="sm-card sm-tablewrap">
-      <table class="sm-table" id="youtube-table" data-source="youtube" data-row-key="영상ID">
-        <thead><tr><th data-field="제목">영상</th><th data-field="올린날">올린 날</th><th data-field="조회수">조회수</th><th class="num" data-field="좋아요">좋아요</th></tr></thead>
-        <tbody data-draw="yt-body"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <!-- 직접 입력 -->
-  <section class="sm-panel" id="input" role="tabpanel" aria-labelledby="tab-input" hidden>
-    <div class="sm-card sm-blog-up" id="blog-upload">
-      <p class="sm-card-h">네이버 블로그 통계 올리기 <small>· 매주 월요일 오전</small></p>
-      <ol class="sm-steps">
-        <li><a class="sm-btn sm-btn-line" href="https://admin.blog.naver.com/salib_official/stat/download" target="_blank" rel="noopener">① 블로그 지표 다운로드 열기 ↗</a></li>
-        <li>아래 5가지를 하나씩 골라 <b>지표 다운로드</b>를 누릅니다. 기간은 그대로(최근 90일) 둡니다.
-          <ul class="sm-recs">
-            <li><b>조회수</b> · 일간 <span>매일 얼마나 읽히는지</span></li>
-            <li><b>순방문자수</b> · 일간 <span>실제로 몇 명이 왔는지</span></li>
-            <li><b>평균 사용 시간</b> · 일간 <span>끝까지 읽는지</span></li>
-            <li><b>유입분석</b> · 주간 <span>어떤 검색어로 들어오는지</span></li>
-            <li><b>조회수 순위</b> · 주간 <span>어떤 글이 잘 되는지</span></li>
-          </ul>
-        </li>
-        <li>
-          <label class="sm-drop" for="blog-files">② 받은 엑셀 파일을 여기에 올리기 (여러 개 한 번에)
-            <input id="blog-files" type="file" accept=".xlsx" multiple>
+    <!-- 올리기·입력 -->
+    <div class="sm-panel" id="input" role="tabpanel" aria-labelledby="tab-input" hidden>
+      <section id="blog-upload">
+        <h2><span class="sn">1</span>블로그 통계 올리기 <span class="tag t-warn">매주 월요일 8:30</span></h2>
+        <ol class="steps">
+          <li><a class="btn line" href="https://admin.blog.naver.com/salib_official/stat/download" target="_blank" rel="noopener">블로그 지표 다운로드 열기 ↗</a></li>
+          <li>아래 5가지를 하나씩 골라 <b>지표 다운로드</b>를 누릅니다. 기간은 그대로(최근 90일).
+            <ul class="recs">
+              <li><b>조회수</b> · 일간 <span>매일 얼마나 읽히는지</span></li>
+              <li><b>순방문자수</b> · 일간 <span>실제로 몇 명이 왔는지</span></li>
+              <li><b>평균 사용 시간</b> · 일간 <span>끝까지 읽는지</span></li>
+              <li><b>유입분석</b> · 주간 <span>어떤 검색어로 들어오는지</span></li>
+              <li><b>조회수 순위</b> · 주간 <span>어떤 글이 잘 되는지</span></li>
+            </ul>
+          </li>
+          <li><label class="drop" for="blog-files">받은 엑셀 파일을 여기에 올리기 (여러 개 한 번에)<input id="blog-files" type="file" accept=".xlsx" multiple></label></li>
+        </ol>
+        <p class="note" id="up-status" data-draw="up-status" aria-live="polite"></p>
+        <p class="note">올린 파일은 다음 아침 작업(8시·10시)에 자동으로 반영됩니다.</p>
+        <details class="fold" id="upload-history">
+          <summary>올린 기록</summary>
+          <div class="sm-tablewrap">
+            <table class="sm-table" id="upload-table" data-source="blog_uploads" data-row-key="id">
+              <thead><tr><th data-field="올린시각">올린 시각</th><th data-field="파일명">파일</th><th data-field="상태">상태</th></tr></thead>
+              <tbody data-draw="uploads-body"></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+      <section id="manual">
+        <h2><span class="sn">2</span>직접 입력</h2>
+        <p class="note">자동으로 못 가져온 날만 적어 주세요. 같은 날짜·채널로 다시 저장하면 덮어씁니다.</p>
+        <form class="sm-form" id="channel-form">
+          <label for="f-date">날짜<input id="f-date" name="date" type="date" required></label>
+          <label for="f-ch">채널
+            <select id="f-ch" name="ch" required>
+              <option value="blog">네이버 블로그</option><option value="instagram">인스타그램</option><option value="threads">스레드</option>
+              <option value="youtube">유튜브</option><option value="tiktok">틱톡</option><option value="x">X</option>
+            </select>
           </label>
-        </li>
-      </ol>
-      <p class="sm-msg" id="up-status" data-draw="up-status" aria-live="polite"></p>
-      <p class="sm-sub">올린 파일은 다음 아침 작업(8시·10시)에 자동으로 대시보드에 반영됩니다. 맥 '다운로드' 폴더에 받은 파일도 자동으로 찾아 읽습니다.</p>
-      <div class="sm-tablewrap">
-        <table class="sm-table" id="upload-table" data-source="blog_uploads" data-row-key="id">
-          <thead><tr><th data-field="올린시각">올린 시각</th><th data-field="파일명">파일</th><th data-field="상태">상태</th></tr></thead>
-          <tbody data-draw="uploads-body"></tbody>
-        </table>
-      </div>
+          <label for="f-fol">이웃·팔로워 수<input id="f-fol" name="fol" type="number" min="0" inputmode="numeric"></label>
+          <label for="f-view">최근 7일 조회수<input id="f-view" name="view" type="number" min="0" inputmode="numeric"></label>
+          <label for="f-cmt">최근 7일 반응<input id="f-cmt" name="cmt" type="number" min="0" inputmode="numeric"></label>
+          <button class="btn" type="submit" id="f-save">저장</button>
+        </form>
+        <p class="ok-msg" id="saved-ok" hidden>저장했습니다.</p>
+        <p class="fail-msg" id="saved-fail" hidden>저장하지 못했습니다. 이 대시보드를 편집할 수 있는 사람만 저장할 수 있습니다.</p>
+      </section>
+      <section id="stat-links-sec">
+        <h2><span class="sn">3</span>통계 바로가기</h2>
+        <div class="links" id="stat-links">
+          <a class="manual" href="https://admin.blog.naver.com/salib_official/stat/download" target="_blank" rel="noopener"><b>네이버 블로그</b><span>매주 엑셀 올리기</span></a>
+          <a href="https://www.instagram.com/accounts/insights/?timeframe=30" target="_blank" rel="noopener"><b>인스타그램 인사이트</b><span>자동 수집</span></a>
+          <a href="https://www.threads.com/insights" target="_blank" rel="noopener"><b>스레드 인사이트</b><span>자동 수집</span></a>
+          <a href="https://studio.youtube.com/channel/UCpGgCiEk6ari9FepSPKOw5Q/analytics/tab-overview/period-default" target="_blank" rel="noopener"><b>유튜브 스튜디오</b><span>자동 수집</span></a>
+          <a href="https://www.tiktok.com/tiktokstudio/analytics" target="_blank" rel="noopener"><b>틱톡 스튜디오</b><span>자동 수집</span></a>
+          <a href="https://x.com/SALIB_X" target="_blank" rel="noopener"><b>X</b><span>자동 수집</span></a>
+          <a href="https://drc-siljeok.vercel.app/report/daily/" target="_blank" rel="noopener"><b>실적 리포트 원본</b><span>부사장님 리포트</span></a>
+        </div>
+      </section>
     </div>
-    <h2 class="sm-h2">직접 입력<small>필요할 때만 쓰세요</small></h2>
-    <div class="sm-card">
-      <form class="sm-form" id="channel-form">
-        <label for="f-date">날짜<input id="f-date" name="date" type="date" required></label>
-        <label for="f-ch">채널
-          <select id="f-ch" name="ch" required>
-            <option value="blog">네이버 블로그</option>
-            <option value="instagram">인스타그램</option>
-            <option value="threads">스레드</option>
-            <option value="youtube">유튜브</option>
-            <option value="tiktok">틱톡</option>
-            <option value="x">X</option>
-          </select>
-        </label>
-        <label for="f-fol">이웃·팔로워 수<input id="f-fol" name="fol" type="number" min="0" inputmode="numeric"></label>
-        <label for="f-view">최근 7일 방문자·조회수<input id="f-view" name="view" type="number" min="0" inputmode="numeric"></label>
-        <label for="f-cmt">최근 7일 댓글·반응<input id="f-cmt" name="cmt" type="number" min="0" inputmode="numeric"></label>
-        <button class="sm-btn" type="submit" id="f-save">저장</button>
-      </form>
-      <p class="sm-ok" id="saved-ok" hidden>저장했습니다.</p>
-      <p class="sm-fail" id="saved-fail" hidden>저장하지 못했습니다. 이 대시보드를 편집할 수 있는 사람만 저장할 수 있습니다.</p>
-    </div>
-    <h2 class="sm-h2">통계 바로가기</h2>
-    <div class="sm-links" id="stat-links">
-      <a class="sm-link manual" href="https://blog.naver.com/salib_official" target="_blank" rel="noopener"><b>네이버 블로그</b><span>직접 입력 · 관리 → 통계</span></a>
-      <a class="sm-link" href="https://www.instagram.com/accounts/insights/?timeframe=30" target="_blank" rel="noopener"><b>인스타그램 인사이트</b><span>자동 수집</span></a>
-      <a class="sm-link" href="https://www.threads.com/insights" target="_blank" rel="noopener"><b>스레드 인사이트</b><span>자동 수집</span></a>
-      <a class="sm-link" href="https://studio.youtube.com/channel/UCpGgCiEk6ari9FepSPKOw5Q/analytics/tab-overview/period-default" target="_blank" rel="noopener"><b>유튜브 스튜디오</b><span>자동 수집</span></a>
-      <a class="sm-link" href="https://www.tiktok.com/tiktokstudio/analytics" target="_blank" rel="noopener"><b>틱톡 스튜디오</b><span>자동 수집</span></a>
-      <a class="sm-link" href="https://x.com/SALIB_X" target="_blank" rel="noopener"><b>X</b><span>자동 수집</span></a>
-      <a class="sm-link" href="https://drc-siljeok.vercel.app/#/mkt" target="_blank" rel="noopener"><b>실적센터</b><span>자동 수집 · 원본</span></a>
-    </div>
-  </section>
+  </main>
 </div>
 
 <script>
@@ -443,7 +431,12 @@
   const signed = (v) => { const n = num(v); return n === null ? '—' : (n > 0 ? '+' : '') + nf.format(n); };
   const pick = (rows, item, period) => rows.find((r) => r['항목'] === item && r['기간'] === period);
   const CH = { instagram: '인스타그램', blog: '네이버 블로그', tiktok: '틱톡', x: 'X', threads: '스레드', youtube: '유튜브' };
-  const PALETTE = ['#1E40AF', '#D97706', '#047857', '#7C3AED', '#DC2626', '#0891B2'];
+  const PALETTE = ['var(--acc)', 'var(--info)', 'var(--up)', '#c08cff', 'var(--down)', 'var(--warn)'];
+  // 움직임: 부사장님 리포트와 같은 이징·시간
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ease = (t) => 1 - Math.pow(1 - t, 3);
+  function tween(ms, fn, delay = 0) { const t0 = performance.now() + delay; const step = (now) => { const k = Math.min(1, Math.max(0, (now - t0) / ms)); fn(ease(k)); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
+  function countUp(el, target, fmtFn) { if (target === null || target === undefined || Number.isNaN(target)) { el.textContent = '—'; return; } tween(RM ? 1 : 1200, (k) => { el.textContent = fmtFn(target * k); }); }
 
   // 탭
   function showTab(id) {
@@ -494,7 +487,7 @@
     dash.draw(name, (el) => {
       const d = dash.data('sales');
       const r = d.status === 'ok' ? pick(d.data, item, period) : null;
-      el.textContent = r ? fmt(r['값']) : '—';
+      if (r) countUp(el, num(r['값']), (v) => fmt(Math.round(v))); else el.textContent = '—';
       el.classList.remove('sm-pos', 'sm-neg');
       if (r && colorSign && num(r['값']) !== null) el.classList.add(num(r['값']) >= 0 ? 'sm-pos' : 'sm-neg');
     });
@@ -511,9 +504,9 @@
       const d = dash.data('sales');
       const r = d.status === 'ok' ? pick(d.data, '온라인 매출', period) : null;
       const n = r ? num(r['변화율']) : null;
-      el.classList.remove('sm-good', 'sm-bad');
+      el.classList.remove('up', 'down');
       if (n === null) { el.textContent = '—'; return; }
-      if (n !== 0) el.classList.add(n > 0 ? 'sm-good' : 'sm-bad');
+      if (n !== 0) el.classList.add(n > 0 ? 'up' : 'down');
       el.textContent = pct(n);
     });
   }
@@ -528,8 +521,8 @@
   });
   dash.draw('lede-top', (el) => { const d = dash.data('ch_latest'); el.textContent = d.status === 'ok' && d.data[0] ? d.data[0]['채널'] : '—'; });
   dash.draw('fresh-ch', (el) => { const d = dash.data('ch_latest'); el.textContent = d.status === 'ok' && d.data.length ? d3.max(d.data, (r) => r['날짜']) : '—'; });
-  dash.draw('v-reach', (el) => { const d = dash.data('ch_total'); el.textContent = d.status === 'ok' ? f(d.data[0]['일평균조회수']) : '—'; });
-  dash.draw('v-fol', (el) => { const d = dash.data('ch_total'); el.textContent = d.status === 'ok' ? f(d.data[0]['팔로워']) : '—'; });
+  dash.draw('v-reach', (el) => { const d = dash.data('ch_total'); if (d.status === 'ok') countUp(el, num(d.data[0]['일평균조회수']), (v) => f(Math.round(v))); else el.textContent = '—'; });
+  dash.draw('v-fol', (el) => { const d = dash.data('ch_total'); if (d.status === 'ok') countUp(el, num(d.data[0]['팔로워']), (v) => f(Math.round(v))); else el.textContent = '—'; });
 
   // 아이콘 (Lucide 모양: 하락 추세 / 경고 / 확인)
   const ICONS = {
@@ -537,6 +530,22 @@
     warn: ['M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z', 'M12 9v4', 'M12 17h.01'],
     ok: ['M22 11.1V12a10 10 0 1 1-5.9-9.1', 'M22 4L12 14l-3-3'],
   };
+
+  // 현안 카드(리포트의 .issue). tone: crit | warn | info | good
+  const TONE = { '나쁨': 'crit', '주의': 'warn', '좋음': 'good', bad: 'crit', warn: 'warn', ok: 'good', '긴급': 'crit', '참고': 'info' };
+  function el_(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }
+  function issueRow({ no, tone, lv, title, right, body }) {
+    const li = el_('li', `issue ${tone || ''}`);
+    const head = [el_('span', 'num', no || ''), el_('span', 'lv', lv || ''), el_('span', 'it', title || '')];
+    if (right) head.push(right);
+    if (body && body.length) {
+      const det = el_('details'); const sum = el_('summary'); sum.append(...head, el_('span', 'tri', '▽'));
+      const inner = el_('div', 'issue-in'); inner.append(...body); det.append(sum, inner);
+      li.append(det); return li;
+    }
+    const row = el_('div', 'row'); row.append(...head); li.append(row); return li;
+  }
+  function labeled(label, text, cls) { const p = el_('p', cls); const b = el_('b', '', `${label} `); p.append(b, document.createTextNode(text)); return p; }
 
   // Claude 진단: 가장 최근 날짜의 문서 하나를 항목별 줄로
   dash.calc('diag_today', {
@@ -559,16 +568,13 @@
     const d = dash.data('diag_today');
     if (d.status !== 'ok') return el.replaceChildren();
     el.replaceChildren(...d.data.map((r) => {
-      const li = document.createElement('li'); li.className = 'sm-diag-item'; li.dataset.tone = r['상태'];
-      const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = r['상태'] || '참고';
-      const tt = document.createElement('span'); tt.className = 't'; tt.textContent = `${r['순서']}. ${r['제목']}`;
-      const why = document.createElement('span'); why.className = 'why'; why.textContent = [r['문제'], r['원인'] && `원인: ${r['원인']}`].filter(Boolean).join(' · ');
-      const todo = document.createElement('span'); todo.className = 'todo';
-      const tb = document.createElement('b'); tb.textContent = `할 일${r['담당'] ? ` (${r['담당']})` : ''}: `;
-      todo.append(tb, document.createTextNode(r['할일']));
-      const src = document.createElement('span'); src.className = 'src'; src.textContent = r['근거'] ? `근거: ${r['근거']}` : '';
-      li.append(tag, tt, why, todo, src);
-      return li;
+      const body = [];
+      if (r['문제']) body.push(labeled('문제', r['문제']));
+      if (r['원인']) body.push(labeled('원인', r['원인']));
+      if (r['할일']) { const p = labeled('할 일', r['할일'], 'doneline'); body.push(p); }
+      if (r['담당']) body.push(el_('p', 'who', `담당: ${r['담당']}`));
+      if (r['근거']) body.push(el_('p', 'who', `근거: ${r['근거']}`));
+      return issueRow({ no: String(r['순서']).padStart(2, '0'), tone: TONE[r['상태']] || 'info', lv: r['상태'] || '참고', title: r['제목'], body });
     }));
   });
 
@@ -595,18 +601,9 @@
     const low = c.data.find((r) => num(r['팔로워']) !== null && num(r['팔로워']) < 50 && r['채널'] !== 'X');
     if (items.length < 3 && low) items.push(['warn', '키울 채널', `${low['채널']} 팔로워 ${f(low['팔로워'])}명`, low['메모'] || '']);
     if (!items.length) items.push(['ok', '오늘', '크게 눈에 띄는 변화가 없습니다', '']);
-    el.replaceChildren(...items.slice(0, 3).map(([tone, k, h, sub]) => {
-      const li = document.createElement('li'); li.className = 'sm-alert'; li.dataset.tone = tone;
-      const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      icon.setAttribute('viewBox', '0 0 24 24'); icon.setAttribute('aria-hidden', 'true');
-      ICONS[tone].forEach((d) => { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); icon.append(p); });
-      li.append(icon);
-      const a = document.createElement('span'); a.className = 'k'; a.textContent = k;
-      const b = document.createElement('span'); b.className = 'h'; b.textContent = h;
-      li.append(a, b);
-      if (sub) { const c2 = document.createElement('span'); c2.className = 's'; c2.textContent = sub; li.append(c2); }
-      return li;
-    }));
+    el.replaceChildren(...items.slice(0, 3).map(([tone, k, h, sub], i) => issueRow({
+      no: String(i + 1).padStart(2, '0'), tone: TONE[tone], lv: k, title: h, body: sub ? [el_('p', '', sub)] : [],
+    })));
   });
 
   function td(text, cls) { const c = document.createElement('td'); c.textContent = text; if (cls) c.className = cls; return c; }
@@ -628,14 +625,10 @@
   dash.draw('rep-issues', (el) => {
     const d = dash.data('rep_issues');
     if (d.status !== 'ok') return el.replaceChildren();
-    const rows = d.data.filter((r) => r['마케팅'] === 'Y');
-    el.replaceChildren(...rows.map((r) => {
-      const li = document.createElement('li');
-      const g = document.createElement('span'); g.className = 'g'; g.dataset.g = r['등급']; g.textContent = r['등급'];
-      const tt = document.createElement('span'); tt.className = 'tt'; tt.textContent = r['제목'];
-      const st = document.createElement('span'); st.className = 'st'; st.textContent = r['상태'];
-      li.append(g, tt, st); return li;
-    }));
+    el.replaceChildren(...d.data.filter((r) => r['마케팅'] === 'Y').map((r) => issueRow({
+      no: r['번호'], tone: r['등급'] === '긴급' ? 'crit' : r['등급'] === '주의' ? 'warn' : 'info', lv: r['등급'], title: r['제목'],
+      right: el_('span', /결정 대기/.test(r['상태']) ? 'tag t-dec' : 'tag', r['상태']),
+    })));
   });
   dash.draw('rep-funnel', (el) => {
     const d = dash.data('rep_funnel');
@@ -653,27 +646,31 @@
     };
     el.replaceChildren(box('방문', '방문'), box('주문', '주문'), box('구매율', '구매율'));
   });
+  // 증감 막대 — 리포트 divBars 와 같은 모양(가운데 0선, 늘어남 초록·줄어듦 빨강, 자라며 그려짐)
+  function divBars(el, data, unit) {
+    el.replaceChildren();
+    const W = Math.max(320, el.clientWidth || 900), rh = 34, lw = Math.min(230, Math.round(W * 0.34)), vw = Math.min(110, Math.round(W * 0.16)), H = data.length * rh + 10;
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', '증감 막대 그래프');
+    const mx = Math.max(1, ...data.map((d) => Math.abs(d[1])));
+    const hasNeg = data.some((d) => d[1] < 0), hasPos = data.some((d) => d[1] > 0); const pw = W - lw - vw;
+    const x0 = lw + (hasNeg && hasPos ? pw / 2 : (hasNeg ? pw : 0)); const sc = (hasNeg && hasPos ? pw / 2 : pw) / mx;
+    svg.append('line').attr('x1', x0).attr('x2', x0).attr('y1', 0).attr('y2', H).attr('class', 'zero');
+    const tip = tooltip(el);
+    data.forEach((d, i) => {
+      const y = i * rh + 6, v = d[1];
+      svg.append('text').attr('x', lw - 10).attr('y', y + 18).attr('text-anchor', 'end').attr('class', 'lbl').text(d[0]);
+      const r = svg.append('rect').attr('x', x0).attr('y', y + 4).attr('width', 0).attr('height', rh - 14).attr('rx', 3).style('fill', v >= 0 ? 'var(--up)' : 'var(--down)');
+      const vt = svg.append('text').attr('x', W - 4).attr('y', y + 18).attr('class', 'val').attr('text-anchor', 'end');
+      svg.append('rect').attr('x', 0).attr('y', y).attr('width', W).attr('height', rh).style('fill', 'transparent')
+        .on('pointermove', (ev) => tip.show(ev, `${d[0]}: ${v > 0 ? '+' : ''}${f(v)}${unit}`)).on('pointerleave', () => tip.hide());
+      const len = Math.abs(v) * sc;
+      tween(RM ? 1 : 900, (k) => { const L = Math.max(1.5, len * k); r.attr('width', L).attr('x', v >= 0 ? x0 : x0 - L); vt.text(`${v > 0 ? '+' : ''}${f(Math.round(v * k * 10) / 10)}${unit}`); }, i * 90);
+    });
+  }
   dash.draw('rep-products-chart', (el) => {
     const d = dash.data('rep_products');
     if (d.status !== 'ok') return emptyMsg(el, d.status === 'error' ? '불러오지 못했습니다.' : '불러오는 중…');
-    const rows = d.data.map((r) => ({ name: `${r['제품']} · ${r['채널']}`, v: Number(r['증감_만원']) || 0 })).sort((a, b) => a.v - b.v);
-    el.replaceChildren();
-    const W = el.clientWidth || 340, rowH = 30, m = { t: 4, r: 56, b: 4, l: 0 };
-    const probeSvg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} 10`); const probe = probeSvg.append('text').attr('class', 'ax');
-    m.l = Math.min(W * 0.48, d3.max(rows, (r) => { probe.text(r.name); return probe.node().getComputedTextLength(); }) + 14); probeSvg.remove();
-    m.r = 64;
-    const H = m.t + m.b + rows.length * rowH;
-    const ext = d3.max(rows, (r) => Math.abs(r.v)) || 1;
-    const x = d3.scaleLinear().domain([-ext, ext]).range([m.l, W - m.r]);
-    const y = d3.scaleBand().domain(rows.map((r) => r.name)).range([m.t, H - m.b]).padding(0.25);
-    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', '제품별 7일 매출 증감 막대 그래프');
-    svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', '#CBD5E1');
-    const tip = tooltip(el);
-    svg.selectAll('rect').data(rows).join('rect').attr('x', (r) => x(Math.min(0, r.v))).attr('y', (r) => y(r.name)).attr('height', y.bandwidth())
-      .attr('width', (r) => Math.max(2, Math.abs(x(r.v) - x(0)))).attr('rx', 4).style('fill', (r) => (r.v < 0 ? '#DC2626' : '#047857'))
-      .on('pointermove', (ev, r) => tip.show(ev, `${r.name} · ${r.v > 0 ? '+' : ''}${r.v}만 원`)).on('pointerleave', () => tip.hide());
-    svg.selectAll('.lab').data(rows).join('text').attr('class', 'ax').attr('x', m.l - 10).attr('y', (r) => y(r.name) + y.bandwidth() / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text((r) => r.name);
-    svg.selectAll('.v').data(rows).join('text').attr('class', 'val').attr('x', W - m.r + 8).attr('y', (r) => y(r.name) + y.bandwidth() / 2).attr('dy', '0.35em').text((r) => `${r.v > 0 ? '+' : ''}${r.v}`);
+    divBars(el, d.data.map((r) => [`${r['채널']} · ${r['제품']}`, Number(r['증감_만원']) || 0]), '만');
   });
   function tableDraw(name, src, cols, keyFn, decorate) {
     dash.draw(name, (el) => {
@@ -692,20 +689,110 @@
   tableDraw('rep-keywords-body', 'rep_keywords', [['채널'], ['검색어', 'strong'], ['주문', 'num'], ['ROAS', 'num'], ['본전 대비', 'num strong']], (r) => `${encodeURIComponent(r['채널'])},${encodeURIComponent(r['검색어'])}`, signColor);
   tableDraw('rep-stock-body', 'rep_stock', [['제품', 'strong'], ['옵션'], ['8주 남는 양', 'num'], ['신호', 'memo']], (r) => `${encodeURIComponent(r['제품'])},${encodeURIComponent(r['옵션'])}`);
 
-  // 실적 리포트 원본 화면: 정리된 HTML 을 그림자 영역(shadow root)에 넣어 대시보드 스타일과 섞이지 않게
+  // 실적 리포트 원본 화면: 원본 HTML·CSS 를 그림자 영역(shadow root)에 넣고,
+  // 그래프는 원본 생성기(drc2104/daily-brief report_render.py)의 그리기 코드를 그대로 옮겨 실행한다(document 대신 그림자 영역에서 찾도록만 바꿈).
+  function runReport(host, root, CH, PLAN) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const css = (v) => getComputedStyle(host).getPropertyValue(v).trim();
+    const fmt = (v) => { const a = Math.abs(v), s = v < 0 ? '-' : ''; if (a >= 1e8) { const e = Math.floor(a / 1e8), r = Math.round((a - e * 1e8) / 1e4); return s + e + '억' + (r ? ' ' + r.toLocaleString() + '만' : ''); } if (a >= 1e4) return s + (a / 1e4).toLocaleString(undefined, { maximumFractionDigits: a >= 1e6 ? 0 : 1 }) + '만'; return s + Math.round(a).toLocaleString(); };
+    const sfmt = (v) => (v > 0 ? '+' : '') + fmt(v);
+    const tip = root.getElementById('tip');
+    function hover(el, text) { el.addEventListener('mousemove', (ev) => { if (!tip) return; tip.textContent = text; tip.style.opacity = 1; tip.style.left = (ev.clientX + 12) + 'px'; tip.style.top = (ev.clientY - 30) + 'px'; }); el.addEventListener('mouseleave', () => { if (tip) tip.style.opacity = 0; }); }
+    function S(tag, at, parent) { const n = document.createElementNS(NS, tag); for (const k in at) n.setAttribute(k, at[k]); if (parent) parent.appendChild(n); return n; }
+    function svg(el, w, h) { el.replaceChildren(); return S('svg', { viewBox: `0 0 ${w} ${h}`, role: 'img' }, el); }
+    const ease = (t) => 1 - Math.pow(1 - t, 3);
+    function tween(ms, fn, delay = 0) { const t0 = performance.now() + delay; const step = (now) => { const t = Math.min(1, Math.max(0, (now - t0) / ms)); fn(ease(t)); if (t < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
+    const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function divBars(el, data) { const W = 900, rh = 34, lw = 230, vw = 110, H = data.length * rh + 10; const s = svg(el, W, H); const mx = Math.max(1, ...data.map((d) => Math.abs(d[1])));
+      const hasNeg = data.some((d) => d[1] < 0), hasPos = data.some((d) => d[1] > 0); const pw = W - lw - vw; const x0 = lw + (hasNeg && hasPos ? pw / 2 : (hasNeg ? pw : 0)); const sc = (hasNeg && hasPos ? pw / 2 : pw) / mx;
+      S('line', { x1: x0, x2: x0, y1: 0, y2: H, class: 'zero' }, s);
+      data.forEach((d, i) => { const y = i * rh + 6, v = d[1], col = v >= 0 ? css('--up') : css('--down');
+        const t = S('text', { x: lw - 10, y: y + 18, 'text-anchor': 'end', class: 'lbl' }, s); t.textContent = d[0];
+        const r = S('rect', { x: x0, y: y + 4, width: 0, height: rh - 14, rx: 3, fill: col }, s); const len = Math.abs(v) * sc;
+        const vt = S('text', { x: W - 4, y: y + 18, class: 'val', 'text-anchor': 'end' }, s);
+        const hit = S('rect', { x: 0, y: y, width: W, height: rh, fill: 'transparent' }, s); hover(hit, `${d[0]}: ${sfmt(v)}원`);
+        tween(RM ? 1 : 900, (k) => { const L = Math.max(1.5, len * k); r.setAttribute('width', L); r.setAttribute('x', v >= 0 ? x0 : x0 - L); vt.textContent = sfmt(v * k) + '원'; }, i * 90); }); }
+    function line(el, data) { const W = 900, H = 240, pl = 56, pr = 16, pt = 16, pb = 30; const s = svg(el, W, H); const mx = Math.max(1, ...data.map((d) => d[1])) * 1.1;
+      const X = (i) => pl + i * (W - pl - pr) / (data.length - 1), Y = (v) => pt + (H - pt - pb) * (1 - v / mx);
+      [0, 0.5, 1].forEach((f) => { const y = Y(mx * f / 1.1); S('line', { x1: pl, x2: W - pr, y1: y, y2: y, class: 'grid' }, s); const t = S('text', { x: pl - 8, y: y + 4, 'text-anchor': 'end' }, s); t.textContent = fmt(mx * f / 1.1); });
+      data.forEach((d, i) => { if (i % 4 === 0 || i === data.length - 1) { const t = S('text', { x: X(i), y: H - 8, 'text-anchor': 'middle' }, s); t.textContent = d[0]; } });
+      const area = S('path', { d: 'M' + data.map((d, i) => X(i) + ',' + Y(d[1])).join(' L') + ` L${X(data.length - 1)},${Y(0)} L${X(0)},${Y(0)}Z`, fill: css('--acc'), opacity: 0 }, s);
+      const p = S('path', { d: 'M' + data.map((d, i) => X(i) + ',' + Y(d[1])).join(' L'), fill: 'none', stroke: css('--acc'), 'stroke-width': 2.5, 'stroke-linejoin': 'round' }, s);
+      const L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L;
+      const half = data.length - 7; S('rect', { x: X(half) - 6, y: pt, width: X(data.length - 1) - X(half) + 12, height: H - pt - pb, fill: css('--down'), opacity: 0.07 }, s);
+      const tt = S('text', { x: X(data.length - 1), y: pt + 12, 'text-anchor': 'end', class: 'val' }, s); tt.textContent = '최근 7일';
+      data.forEach((d, i) => { S('circle', { cx: X(i), cy: Y(d[1]), r: i === data.length - 1 ? 5 : 0, fill: css('--acc') }, s); const hit = S('rect', { x: X(i) - 12, y: pt, width: 24, height: H - pt - pb, fill: 'transparent' }, s); hover(hit, `${d[0]}: ${Math.round(d[1]).toLocaleString()}원`); });
+      tween(RM ? 1 : 1500, (k) => { p.style.strokeDashoffset = L * (1 - k); area.setAttribute('opacity', 0.10 * k); }); }
+    function stop(el, d) { const W = 900, H = 300, pl = 56, pr = 16, top1 = 14, h1 = 110, top2 = 170, h2 = 100; const s = svg(el, W, H); const n = d.labels.length; const X = (i) => pl + (i + 0.5) * (W - pl - pr) / n, bw = (W - pl - pr) / n * 0.62;
+      const mo = Math.max(1, ...d.orders), mv = Math.max(1, ...d.visits.filter((v) => v != null)); const si = d.labels.indexOf(d.stop);
+      const t1 = S('text', { x: pl, y: top1 - 2, class: 'lbl' }, s); t1.textContent = '하루 방문(명)'; const t2 = S('text', { x: pl, y: top2 - 6, class: 'lbl' }, s); t2.textContent = '하루 주문(건)';
+      if (si >= 0) { S('rect', { x: X(si) - bw, y: 0, width: W - pr - X(si) + bw, height: H - 20, fill: css('--down'), opacity: 0.07 }, s); const st = S('text', { x: X(si) - bw + 6, y: top2 - 6, class: 'val' }, s); st.textContent = d.stop + '부터 주문 0'; st.style.fill = css('--down'); }
+      const pts = d.visits.map((v, i) => (v == null ? null : [X(i), top1 + 8 + h1 * (1 - v / mv)])).filter(Boolean);
+      const p = S('path', { d: 'M' + pts.map((q) => q.join(',')).join(' L'), fill: 'none', stroke: css('--info'), 'stroke-width': 2.5 }, s); const L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L;
+      d.visits.forEach((v, i) => { if (v != null) { const hit = S('rect', { x: X(i) - bw / 2, y: top1, width: bw, height: h1 + 10, fill: 'transparent' }, s); hover(hit, `${d.labels[i]} 방문 ${v}명`); } });
+      const base = top2 + h2; S('line', { x1: pl, x2: W - pr, y1: base, y2: base, class: 'zero' }, s);
+      const bars = d.orders.map((o, i) => { const r = S('rect', { x: X(i) - bw / 2, y: base, width: bw, height: 0, rx: 2, fill: i >= si && si >= 0 ? css('--down') : css('--bar') }, s); hover(r, `${d.labels[i]} 주문 ${o}건`); return [r, o]; });
+      d.labels.forEach((l, i) => { if (i % 4 === 0 || i === n - 1) { const t = S('text', { x: X(i), y: H - 4, 'text-anchor': 'middle' }, s); t.textContent = l; } });
+      tween(RM ? 1 : 1400, (k) => { p.style.strokeDashoffset = L * (1 - k); bars.forEach(([r, o], i) => { const h = Math.max(o ? 2 : 0, h2 * o / mo * Math.min(1, k * 1.6 - i * 0.015)); r.setAttribute('y', base - h); r.setAttribute('height', h); }); }); }
+    function fc(el, d) { const W = 900, H = 150, pl = 20, pr = 20; const s = svg(el, W, H); const mx = Math.max(d.naive, d.hi, d.last) * 1.05; const X = (v) => pl + (W - pl - pr) * v / mx;
+      S('rect', { x: X(0), y: 48, width: X(d.mtd) - X(0), height: 26, fill: css('--bar'), rx: 3 }, s);
+      const band = S('rect', { x: X(d.mtd), y: 48, width: 0, height: 26, fill: css('--acc'), opacity: 0.35, rx: 3 }, s);
+      const mk = (v, lab, col, y, anchor) => { S('line', { x1: X(v), x2: X(v), y1: 40, y2: 84, stroke: col, 'stroke-width': 2.5 }, s); const t = S('text', { x: X(v), y: y, 'text-anchor': anchor, class: 'val' }, s); t.textContent = lab + ' ' + fmt(v); t.style.fill = col; };
+      const t0 = S('text', { x: X(0), y: 100, class: 'lbl' }, s); t0.textContent = '지금까지 ' + fmt(d.mtd);
+      tween(RM ? 1 : 1100, (k) => band.setAttribute('width', (X(d.hi) - X(d.mtd)) * k));
+      setTimeout(() => { mk(d.lo, '보수', css('--ink'), 30, 'end'); mk(d.mid, '기준', css('--acc'), 122, 'middle'); mk(d.hi, '공격', css('--ink'), 30, 'start'); mk(d.naive, '단순 연장', css('--down'), 142, 'middle'); }, RM ? 0 : 900);
+      S('line', { x1: X(d.last), x2: X(d.last), y1: 44, y2: 78, stroke: css('--sub'), 'stroke-dasharray': '3 3' }, s); }
+    function roas(el, data) { const W = 900, rh = 58, lw = 90, H = data.length * rh + 20; const s = svg(el, W, H); const mx = Math.max(...data.map((d) => Math.max(d.v, d.be))) * 1.15; const X = (v) => lw + (W - lw - 80) * v / mx;
+      data.forEach((d, i) => { const y = i * rh + 10; const t = S('text', { x: lw - 10, y: y + 22, 'text-anchor': 'end', class: 'lbl' }, s); t.textContent = d.ch;
+        const ok = d.v >= d.be; const r = S('rect', { x: X(0), y: y + 8, width: 0, height: 22, rx: 3, fill: ok ? css('--up') : css('--down') }, s); hover(r, `${d.ch} ROAS ${d.v.toFixed(0)}% · 본전 ${d.be}%`);
+        const vt = S('text', { y: y + 24, class: 'val' }, s);
+        S('line', { x1: X(d.be), x2: X(d.be), y1: y + 2, y2: y + 36, stroke: css('--ink'), 'stroke-width': 2.5 }, s); const bt = S('text', { x: X(d.be), y: y + 50, 'text-anchor': 'middle' }, s); bt.textContent = '본전 ' + d.be + '%';
+        tween(RM ? 1 : 1000, (k) => { r.setAttribute('width', (X(d.v) - X(0)) * k); vt.setAttribute('x', X(d.v * k) + 8); vt.textContent = (d.v * k).toFixed(0) + '%'; }, i * 150); }); }
+    function col(el, data) { const W = 900, H = 200, pl = 40, pb = 28, pt = 14; const s = svg(el, W, H); const mx = Math.max(1, ...data.map((d) => d[1])); const n = data.length; const bw = (W - pl) / n * 0.6; const X = (i) => pl + (i + 0.5) * (W - pl) / n;
+      const cap = Math.min(mx, Math.max(...data.slice(1).map((d) => d[1])) * 1.6); const Y = (v) => pt + (H - pt - pb) * (1 - Math.min(v, cap) / cap);
+      data.forEach((d, i) => { const last = i === n - 1; const r = S('rect', { x: X(i) - bw / 2, y: H - pb, width: bw, height: 0, rx: 3, fill: last && d[1] === 0 ? css('--down') : css('--bar') }, s); hover(r, `${d[0]} 주 입고 ${d[1]}개`);
+        const t = S('text', { x: X(i), y: H - 8, 'text-anchor': 'middle' }, s); t.textContent = d[0]; const v = S('text', { x: X(i), 'text-anchor': 'middle', class: 'val' }, s);
+        tween(RM ? 1 : 800, (k) => { const y = Y(d[1] * k); r.setAttribute('y', y); r.setAttribute('height', H - pb - y); v.setAttribute('y', y - 5); v.textContent = Math.round(d[1] * k) + (d[1] > cap ? '↑' : ''); }, i * 60);
+        if (last && d[1] === 0) v.style.fill = css('--down'); }); }
+    function thk(el, data) { const W = 900, rh = 40, lw = 130, H = data.length * rh + 30; const s = svg(el, W, H); const mx = Math.max(...data.map((d) => Math.max(d.a, d.need))) * 1.05; const X = (v) => lw + (W - lw - 150) * Math.min(v, mx) / mx;
+      const lg = S('text', { x: lw, y: 12 }, s); lg.textContent = '막대 = 출고 가능 재고 · 검은 선 = 다음 달 말까지 필요량';
+      data.forEach((d, i) => { const y = i * rh + 24; const t = S('text', { x: lw - 10, y: y + 19, 'text-anchor': 'end', class: 'lbl' }, s); t.textContent = d.n + (d.disc ? ' (단종)' : '');
+        const short = d.a < d.need && !d.disc; const r = S('rect', { x: X(0), y: y + 6, width: 0, height: 18, rx: 3, fill: d.disc ? css('--line') : (short ? css('--down') : css('--up')), opacity: d.disc ? 1 : 0.85 }, s);
+        hover(r, `${d.n}: 재고 ${Math.round(d.a).toLocaleString()} · 필요 ${Math.round(d.need).toLocaleString()}`);
+        S('line', { x1: X(d.need), x2: X(d.need), y1: y + 1, y2: y + 29, stroke: css('--ink'), 'stroke-width': 2.5 }, s);
+        const v = S('text', { x: W - 140, y: y + 20, class: 'val' }, s); v.textContent = d.disc ? '대체품으로 전환' : (d.a >= d.need ? '충분 ' + (d.need ? (d.a / d.need).toFixed(1) + '배' : '') : '부족 ' + Math.round(d.need - d.a).toLocaleString() + '개'); v.style.fill = d.disc ? css('--sub') : (short ? css('--down') : css('--up'));
+        tween(RM ? 1 : 900, (k) => r.setAttribute('width', (X(d.a) - X(0)) * k), i * 80); }); }
+    const R = { div: (el) => divBars(el, CH[el.dataset.src]), line: (el) => line(el, CH[el.dataset.src]), stop: (el) => CH.stop && stop(el, CH.stop), fc: (el) => fc(el, CH.fc), roas: (el) => roas(el, CH.roas), col: (el) => col(el, CH[el.dataset.src]), thk: (el) => thk(el, CH.thk) };
+    const io = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { io.unobserve(en.target); const f = R[en.target.dataset.chart]; if (f) f(en.target); } }), { threshold: 0.25 });
+    root.querySelectorAll('[data-chart]').forEach((el) => io.observe(el));
+    root.querySelectorAll('[data-count]').forEach((el, i) => { const v = +el.dataset.count; tween(RM ? 1 : 1200, (k) => { el.textContent = fmt(v * k); }, i * 120); });
+    const sb = root.getElementById('sendBtn');
+    if (sb) sb.onclick = async () => { const f = new FormData(root.getElementById('decForm')); const parts = []; for (const [k, v] of f.entries()) parts.push(k + '=' + v);
+      const memo = (root.getElementById('memo')?.value || '').trim(); const lineTxt = `[${PLAN} 결정] ${parts.join(' / ')}${memo ? ' / 덧붙임: ' + memo : ''}`; const log = root.getElementById('sendLog');
+      try { await navigator.clipboard.writeText(lineTxt); if (log) { log.replaceChildren(); const b = document.createElement('b'); b.textContent = '복사했습니다.'; log.append(b, document.createTextNode(' 카톡방이나 대화창에 붙여 넣어 주세요.'), document.createElement('br'), document.createTextNode(lineTxt)); } }
+      catch (e) { if (log) log.textContent = '복사가 막혀 있습니다. 아래 문장을 길게 눌러 복사하세요: ' + lineTxt; } };
+    const df = root.getElementById('decForm'); if (df) df.addEventListener('submit', (e) => e.preventDefault());
+    return io;
+  }
   dash.draw('rep-page', {
-    mount: (el) => el.attachShadow ? (el.shadowRoot || el.attachShadow({ mode: 'open' })) : el,
-    update: (el, root) => {
-      const d = dash.data('rep_page');
-      const raw = d.status === 'ok' ? (typeof d.data === 'string' ? d.data : Array.isArray(d.data) ? d.data.join('\n') : '') : '';
-      if (!raw) { root.textContent = d.status === 'error' ? '리포트를 불러오지 못했습니다.' : '불러오는 중…'; return; }
-      const doc = new DOMParser().parseFromString(`<!doctype html><body>${raw}</body>`, 'text/html');
-      doc.querySelectorAll('script,iframe,object,embed,video,audio,form,link,meta,base').forEach((n) => n.remove());
-      doc.querySelectorAll('*').forEach((n) => [...n.attributes].forEach((a) => {
-        if (/^on/i.test(a.name) || (/^(href|src|xlink:href)$/i.test(a.name) && !/^(https:\/\/|#)/.test(a.value.trim()))) n.removeAttribute(a.name);
+    mount: (el) => ({ root: el.shadowRoot || el.attachShadow({ mode: 'open' }), key: null, io: null }),
+    update: (el, st) => {
+      const d = dash.data('rep_bundle');
+      if (d.status !== 'ok' || !d.data || typeof d.data !== 'object') { st.root.textContent = d.status === 'error' ? '리포트를 불러오지 못했습니다.' : '불러오는 중…'; st.key = null; return; }
+      const b = d.data; const key = `${b['제목']}|${(b.body || '').length}|${b.video || ''}`;
+      if (st.key === key) return;  // 같은 리포트면 다시 그리지 않음(움직임이 다시 시작되지 않게)
+      st.key = key; if (st.io) st.io.disconnect();
+      const tpl = document.createElement('template'); tpl.innerHTML = b.body || '';
+      tpl.content.querySelectorAll('script,iframe,object,embed,link,meta,base').forEach((n) => n.remove());
+      tpl.content.querySelectorAll('*').forEach((n) => [...n.attributes].forEach((a) => {
+        if (/^on/i.test(a.name)) n.removeAttribute(a.name);
+        else if (/^(href|src|xlink:href)$/i.test(a.name) && !/^(https:\/\/|#|\/_blob\/[0-9a-f]{32}$)/.test(a.value.trim())) n.removeAttribute(a.name);
       }));
-      root.replaceChildren(...doc.body.childNodes);
+      const style = document.createElement('style'); style.textContent = b.css || '';
+      st.root.replaceChildren(style, tpl.content);
+      st.io = runReport(el, st.root, b.CH || {}, b.PLAN || '');
     },
+    unmount: (el, st) => { if (st && st.io) st.io.disconnect(); },
   });
 
   dash.draw('sales-body', (el) => {
@@ -728,24 +815,24 @@
     }));
   });
 
+  // 가로 막대 — 리포트 막대 모양. 1위만 주황, 나머지 회색. 자라며 그려짐
   function hbar(el, rows, label, value, aria, fmtTip, unitText) {
     el.replaceChildren();
-    const W = el.clientWidth || 340, rowH = 40, m = { t: 2, r: 64, b: 2, l: 0 };
-    const probeSvg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} 10`);
-    const probe = probeSvg.append('text').attr('class', 'ax');
-    m.l = Math.min(W * 0.42, d3.max(rows, (r) => { probe.text(label(r)); return probe.node().getComputedTextLength(); }) + 14);
-    probeSvg.remove();
-    const H = m.t + m.b + rows.length * rowH;
-    const x = d3.scaleLinear().domain([0, d3.max(rows, value) || 1]).range([m.l, W - m.r]);
-    const y = d3.scaleBand().domain(rows.map(label)).range([m.t, H - m.b]).padding(0.3);
+    const W = Math.max(320, el.clientWidth || 900), rh = 34, lw = Math.min(200, Math.round(W * 0.3)), vw = Math.min(110, Math.round(W * 0.16)), H = rows.length * rh + 10;
+    const mx = Math.max(1e-9, d3.max(rows, value) || 1);
     const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', aria);
+    svg.append('line').attr('x1', lw).attr('x2', lw).attr('y1', 0).attr('y2', H).attr('class', 'zero');
     const tip = tooltip(el);
-    svg.selectAll('rect.bg').data(rows).join('rect').attr('class', 'bg').attr('x', m.l).attr('y', (r) => y(label(r))).attr('height', y.bandwidth()).attr('width', W - m.r - m.l).attr('rx', 6).style('fill', '#F1F5F9');
-    svg.selectAll('rect.fg').data(rows).join('rect').attr('class', 'fg').attr('x', m.l).attr('y', (r) => y(label(r))).attr('height', y.bandwidth())
-      .attr('width', (r) => Math.max(3, x(value(r)) - m.l)).attr('rx', 6).style('fill', (r, i) => (i === 0 ? '#D97706' : '#3B82F6'))
-      .on('pointermove', (ev, r) => tip.show(ev, fmtTip(r))).on('pointerleave', () => tip.hide());
-    svg.selectAll('.lab').data(rows).join('text').attr('class', 'ax').attr('x', m.l - 10).attr('y', (r) => y(label(r)) + y.bandwidth() / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text(label);
-    svg.selectAll('.v').data(rows).join('text').attr('class', 'val').attr('x', W - m.r + 8).attr('y', (r) => y(label(r)) + y.bandwidth() / 2).attr('dy', '0.35em').text((r) => f(value(r)) + (unitText || ''));
+    rows.forEach((r, i) => {
+      const y = i * rh + 6, v = value(r);
+      svg.append('text').attr('x', lw - 10).attr('y', y + 18).attr('text-anchor', 'end').attr('class', 'lbl').text(label(r));
+      const b = svg.append('rect').attr('x', lw).attr('y', y + 4).attr('width', 0).attr('height', rh - 14).attr('rx', 3).style('fill', i === 0 ? 'var(--acc)' : 'var(--bar)');
+      const vt = svg.append('text').attr('x', W - 4).attr('y', y + 18).attr('class', 'val').attr('text-anchor', 'end');
+      svg.append('rect').attr('x', 0).attr('y', y).attr('width', W).attr('height', rh).style('fill', 'transparent')
+        .on('pointermove', (ev) => tip.show(ev, fmtTip(r))).on('pointerleave', () => tip.hide());
+      const len = (W - lw - vw) * v / mx;
+      tween(RM ? 1 : 900, (k) => { b.attr('width', Math.max(1.5, len * k)); vt.text(f(Math.round(v * k * 10) / 10) + (unitText || '')); }, i * 90);
+    });
   }
   dash.draw('bar-products', (el) => {
     const d = dash.data('products');
@@ -779,8 +866,9 @@
     const tip = tooltip(el);
     series.forEach((s, i) => {
       const col = PALETTE[i % PALETTE.length];
-      svg.append('path').datum(s.ps).attr('fill', 'none').style('stroke', col).attr('stroke-width', 3).attr('d', d3.line().x((p) => x(p.date)).y((p) => y(p.v)));
-      svg.append('g').selectAll('circle').data(s.ps).join('circle').attr('r', 5).attr('cx', (p) => x(p.date)).attr('cy', (p) => y(p.v)).style('fill', col).style('stroke', '#fff').attr('stroke-width', 2)
+      const pth = svg.append('path').datum(s.ps).attr('fill', 'none').style('stroke', col).attr('stroke-width', 2.5).attr('stroke-linejoin', 'round').attr('d', d3.line().x((p) => x(p.date)).y((p) => y(p.v)));
+      const L = pth.node().getTotalLength(); pth.style('stroke-dasharray', L).style('stroke-dashoffset', L); tween(RM ? 1 : 1500, (k) => pth.style('stroke-dashoffset', L * (1 - k)));
+      svg.append('g').selectAll('circle').data(s.ps).join('circle').attr('r', 4.5).attr('cx', (p) => x(p.date)).attr('cy', (p) => y(p.v)).style('fill', col).style('stroke', 'var(--bg)').attr('stroke-width', 2)
         .on('pointermove', (ev, p) => tip.show(ev, `${s.ch} · ${d3.utcFormat('%m/%d')(p.date)} · ${nf.format(p.v)}명`)).on('pointerleave', () => tip.hide());
     });
     const lg = document.createElement('div'); lg.className = 'sm-legend';
@@ -805,8 +893,8 @@
     },
   });
   dash.calc('blog_kw', {
-    title: '블로그 검색 유입어 상위 15', description: '유입분석(주간)의 상세 유입 경로를 비율 순으로 15개', inputs: ['blog_inflow'],
-    fn: (rows) => rows.map((r) => ({ '검색어': r['상세유입경로'], '비율': Number(r['상세유입경로_비율']) })).filter((r) => r['검색어']).sort((a, b) => b['비율'] - a['비율']).slice(0, 15),
+    title: '블로그 검색 유입어 상위 15', description: '유입분석(주간)의 상세 유입 경로(검색어)를 비율 순으로 15개. \'기타\'는 검색어가 아니라서 뺀다', inputs: ['blog_inflow'],
+    fn: (rows) => rows.map((r) => ({ '검색어': r['상세유입경로'], '비율': Number(r['상세유입경로_비율']) })).filter((r) => r['검색어'] && r['검색어'] !== '기타').sort((a, b) => b['비율'] - a['비율']).slice(0, 15),
   });
   dash.calc('blog_sources', {
     title: '블로그 유입 경로', description: '유입분석(주간)의 유입 경로별 비율. 검색비율 = 이름에 "검색"이 들어간 경로의 합', inputs: ['blog_inflow'],
@@ -854,12 +942,12 @@
     if (d.status !== 'ok') return emptyMsg(el, d.status === 'error' ? '불러오지 못했습니다.' : '불러오는 중…');
     hbar(el, d.data.slice(0, 6), (r) => r['경로'], (r) => r['비율'], '블로그 유입 경로 비율 막대 그래프', (r) => `${r['경로']} · ${r['비율']}%`, '%');
   });
-  dash.draw('v-blog7', (el) => { const d = dash.data('blog_week'); el.textContent = d.status === 'ok' ? f(d.data[0]['최근7일']) : '—'; });
+  dash.draw('v-blog7', (el) => { const d = dash.data('blog_week'); if (d.status === 'ok') countUp(el, num(d.data[0]['최근7일']), (v) => f(Math.round(v))); else el.textContent = '—'; });
   dash.draw('v-blog7c', (el) => {
     const d = dash.data('blog_week'); const n = d.status === 'ok' ? d.data[0]['변화율'] : null;
-    el.classList.remove('sm-pos', 'sm-neg');
+    el.classList.remove('up', 'down');
     if (n === null) { el.textContent = '—'; return; }
-    el.classList.add(n >= 0 ? 'sm-pos' : 'sm-neg'); el.textContent = pct(n);
+    el.classList.add(n >= 0 ? 'up' : 'down'); el.textContent = pct(n);
   });
   dash.draw('line-blog', (el) => {
     const d = dash.data('blog');
@@ -875,17 +963,20 @@
     const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', '네이버 블로그 일별 조회수와 7일 평균 그래프');
     svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor(W / 110))).tickFormat(d3.utcFormat('%m/%d')));
     svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r)).tickFormat((v) => nf.format(v))).call((g) => g.select('.domain').remove());
-    svg.append('path').datum(pts).attr('fill', 'none').style('stroke', '#93C5FD').attr('stroke-width', 1.5).attr('d', d3.line().x((p) => x(p.date)).y((p) => y(p.v)));
-    svg.append('path').datum(avg).attr('fill', 'none').style('stroke', PALETTE[0]).attr('stroke-width', 3).attr('d', d3.line().x((p) => x(p.date)).y((p) => y(p.v)));
+    const area = svg.append('path').datum(avg).attr('d', d3.area().x((p) => x(p.date)).y0(y(0)).y1((p) => y(p.v))).style('fill', 'var(--acc)').attr('opacity', 0);
+    svg.append('path').datum(pts).attr('fill', 'none').style('stroke', 'var(--bar)').attr('stroke-width', 1.2).attr('opacity', 0.8).attr('d', d3.line().x((p) => x(p.date)).y((p) => y(p.v)));
+    const pth = svg.append('path').datum(avg).attr('fill', 'none').style('stroke', 'var(--acc)').attr('stroke-width', 2.5).attr('stroke-linejoin', 'round').attr('d', d3.line().x((p) => x(p.date)).y((p) => y(p.v)));
+    const L = pth.node().getTotalLength(); pth.style('stroke-dasharray', L).style('stroke-dashoffset', L);
+    tween(RM ? 1 : 1500, (k) => { pth.style('stroke-dashoffset', L * (1 - k)); area.attr('opacity', 0.1 * k); });
     const last = pts[pts.length - 1];
-    svg.append('circle').attr('cx', x(last.date)).attr('cy', y(last.v)).attr('r', 5).style('fill', '#D97706').style('stroke', '#fff').attr('stroke-width', 2);
+    svg.append('circle').attr('cx', x(last.date)).attr('cy', y(last.v)).attr('r', 5).style('fill', 'var(--acc)');
     const tip = tooltip(el);
     const bis = d3.bisector((p) => p.date).center;
     svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill', 'transparent')
       .on('pointermove', (ev) => { const [mx] = d3.pointer(ev); const i = bis(pts, x.invert(mx)); tip.show(ev, `${d3.utcFormat('%m/%d')(pts[i].date)} · ${nf.format(pts[i].v)}회 · 7일 평균 ${nf.format(Math.round(avg[i].v))}회`); })
       .on('pointerleave', () => tip.hide());
     const lg = document.createElement('div'); lg.className = 'sm-legend';
-    [['#93C5FD', '하루 조회수'], [PALETTE[0], '7일 평균']].forEach(([c, t]) => { const s = document.createElement('span'); const i = document.createElement('i'); i.style.background = c; s.append(i, document.createTextNode(t)); lg.append(s); });
+    [['var(--bar)', '하루 조회수'], ['var(--acc)', '7일 평균']].forEach(([c, t]) => { const s = document.createElement('span'); const i = document.createElement('i'); i.style.background = c; s.append(i, document.createTextNode(t)); lg.append(s); });
     el.append(lg);
   });
 
