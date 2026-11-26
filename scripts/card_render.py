@@ -17,6 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 FONT = ROOT / "데이터" / "카드뉴스" / "글꼴"
 PHOTO = ROOT / "데이터" / "카드뉴스" / "사진"
+ART = ROOT / "데이터" / "카드뉴스" / "그림"  # ChatGPT로 만든 그림(인물 설정: 인물설정.png)
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 W, H = 1080, 1350
 
@@ -52,6 +53,17 @@ h1 em{font-style:normal;color:var(--acc)}
 .cover .b{font-size:50px;padding:30px 38px}
 .cover h1{font-size:88px}
 .cover .body{font-size:44px;margin-top:26px}
+/* 그림 표지: 위는 그림(좌우 두 장면), 아래 말풍선이 각 장면 밑에 하나씩 */
+.cover2 .art{position:absolute;left:0;right:0;top:0;height:690px;background:#fff center 35%/cover no-repeat}
+.cover2 .c{padding-top:48px}
+.cover2 .top .pg{background:#fff;border-radius:999px;padding:8px 20px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:600px;position:relative}
+.duo .b{max-width:none;font-size:40px;padding:24px 28px;box-shadow:0 6px 18px rgba(0,0,0,.10)}
+.duo .b.mom{background:#fff;border:2px solid var(--line)}
+.duo .b.me{border-bottom-right-radius:36px;border-bottom-left-radius:10px}
+.duo .b.mom{border-bottom-left-radius:36px;border-bottom-right-radius:10px}
+.cover2 h1{font-size:80px;margin-top:48px}
+.cover2 .body{font-size:44px;margin-top:18px}
 /* 숫자 */
 .num{font-weight:800;font-size:200px;line-height:1;color:var(--acc);letter-spacing:-.06em}
 .stat h1{font-size:74px;margin-top:40px}
@@ -101,6 +113,11 @@ def card_html(card, i, n, series):
     title = f'<h1>{t(card.get("제목"))}</h1>'
     body = f'<p class="body">{t(card.get("본문"))}</p>' if card.get("본문") else ""
     src = f'<p class="src">출처: {t(card["출처"])}</p>' if card.get("출처") else ""
+    if kind == "대화표지" and card.get("그림"):
+        art = f'<div class="art" style="background-image:url(\'{(ART / card["그림"]).as_uri()}\')"></div>'
+        (w1, m1), (w2, m2) = card["대화"][:2]
+        duo = f'<div class="duo"><div class="b {"me" if w1 == "나" else "mom"}">{t(m1)}</div><div class="b {"me" if w2 == "나" else "mom"}">{t(m2)}</div></div>'
+        return page_html("cover2", art, top + duo + title + body + '<div class="mid"></div>' + foot)
     if kind == "대화표지":
         cls, inner = "cover", f'<div class="stage">{chat(card["대화"])}</div><div class="mid"></div>{title}{body}'
     elif kind == "숫자":
@@ -117,9 +134,13 @@ def card_html(card, i, n, series):
         cls, inner = "end", f'<div class="mid">{title}{chat(card["대화"])}{prod}{save}</div>'
     else:
         raise SystemExit(f"모르는 카드 형: {kind}")
+    return page_html(cls, "", top + inner + foot)
+
+
+def page_html(cls, extra, content):
     css = CSS.replace("{FONT}", FONT.as_uri())
     return (f'<!doctype html><html><head><meta charset="utf-8"><style>{css}</style></head>'
-            f'<body class="{cls}"><div class="c">{top}{inner}{foot}</div></body></html>')
+            f'<body class="{cls}">{extra}<div class="c">{content}</div></body></html>')
 
 
 def png_size(p):
