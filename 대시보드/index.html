@@ -1,0 +1,283 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+  .sm-wrap { display: grid; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+  .sm-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; text-wrap: balance; }
+  .sm-lede { margin: var(--cds-gap-xs) 0 0; color: var(--color-fg-muted); max-width: 65ch; }
+  .sm-sec { display: grid; gap: var(--cds-gap-md); }
+  .sm-sec > h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
+  .sm-note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; }
+  .sm-tiles { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+  .sm-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: grid; gap: var(--cds-gap-xs); min-width: 0; }
+  .sm-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .sm-big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; }
+  .sm-chg { font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+  .sm-good { color: var(--color-ok); } .sm-bad { color: var(--color-bad); } .sm-flat { color: var(--color-fg-muted); }
+  .sm-tablewrap { overflow-x: auto; }
+  .sm-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .sm-table th, .sm-table td { text-align: left; padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+  .sm-table th { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); }
+  .sm-table .sm-num { text-align: right; white-space: nowrap; }
+  .sm-bar { position: relative; display: block; min-width: 120px; }
+  .sm-bar i { position: absolute; inset: 2px auto 2px 0; border-radius: 2px; opacity: .35; }
+  .sm-bar span { position: relative; padding-left: var(--cds-pad-xs); }
+  .sm-form { display: grid; gap: var(--cds-gap-sm); grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); align-items: end; }
+  .sm-form label { display: grid; gap: var(--cds-gap-xs); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .sm-form input { font: inherit; padding: var(--cds-pad-xs) var(--cds-pad-sm); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-bg); color: var(--color-fg); min-width: 0; }
+  .sm-btn { font: inherit; padding: var(--cds-pad-sm) var(--cds-pad-md); border-radius: var(--cds-radius); border: 1px solid var(--color-fg); background: var(--color-fg); color: var(--color-bg); cursor: pointer; }
+  .sm-btn:focus-visible, .sm-form input:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+  .sm-msg { margin: 0; font-size: var(--cds-font-size-caption); }
+  .sm-empty { color: var(--color-fg-muted); padding: var(--cds-pad-md) 0; }
+</style>
+
+<div class="sm-wrap">
+  <header id="top">
+    <h1 class="sm-title">샐리브 마케팅 대시보드</h1>
+    <p class="sm-lede" data-read lang="ko">이번 달 온라인 매출은 지난달 같은 기간보다 <b data-draw="lede-sales" data-source="sales" data-field="변화율" data-where="항목=온라인 매출&amp;기간=이번 달">—</b>, 유튜브 최근 영상 15개의 조회수는 모두 <b data-draw="lede-yt" data-source="yt_total">—</b>회입니다.</p>
+  </header>
+
+  <section class="sm-sec" id="sales-sec">
+    <h2>매출과 광고</h2>
+    <p class="sm-note">실적센터 마케팅 상세 화면 기준 (기준일 2026-11-25). 자동 갱신은 아직 연결 전입니다.</p>
+    <div class="sm-tiles">
+      <div class="sm-card" id="tile-month">
+        <span class="sm-label">이번 달 온라인 매출 (25일째)</span>
+        <span class="sm-big"><span data-draw="v-month" data-source="sales" data-field="값" data-where="항목=온라인 매출&amp;기간=이번 달">—</span>만 원</span>
+        <span class="sm-chg" data-draw="c-month" data-source="sales" data-field="변화율" data-where="항목=온라인 매출&amp;기간=이번 달">—</span>
+      </div>
+      <div class="sm-card" id="tile-week">
+        <span class="sm-label">최근 7일 온라인 매출</span>
+        <span class="sm-big"><span data-draw="v-week" data-source="sales" data-field="값" data-where="항목=온라인 매출&amp;기간=최근 7일">—</span>만 원</span>
+        <span class="sm-chg" data-draw="c-week" data-source="sales" data-field="변화율" data-where="항목=온라인 매출&amp;기간=최근 7일">—</span>
+      </div>
+      <div class="sm-card" id="tile-profit">
+        <span class="sm-label">광고비를 빼고 남은 돈 (최근 30일 추정)</span>
+        <span class="sm-big"><span data-draw="v-profit" data-source="sales" data-field="값" data-where="항목=광고 뒤 남은 돈&amp;기간=합계 30일">—</span>만 원</span>
+        <span class="sm-chg">네이버 <span data-draw="v-naver" data-source="sales" data-field="값" data-where="항목=광고 뒤 남은 돈&amp;기간=네이버 30일">—</span>만 · 쿠팡 <span data-draw="v-coupang" data-source="sales" data-field="값" data-where="항목=광고 뒤 남은 돈&amp;기간=쿠팡 30일">—</span>만</span>
+      </div>
+      <div class="sm-card" id="tile-roas">
+        <span class="sm-label">이번 달 ROAS (광고비 대비 광고 매출)</span>
+        <span class="sm-big"><span data-draw="v-roas" data-source="sales" data-field="값" data-where="항목=ROAS&amp;기간=이번 달">—</span>%</span>
+        <span class="sm-chg sm-flat">최근 7일 <span data-draw="v-roas7" data-source="sales" data-field="값" data-where="항목=ROAS&amp;기간=최근 7일">—</span>%</span>
+      </div>
+    </div>
+    <h3 class="sm-label" id="products-h">스마트스토어에서 많이 팔린 상품 (최근 30일)</h3>
+    <div class="sm-tablewrap">
+      <table class="sm-table" id="products" data-source="products" data-row-key="상품">
+        <thead><tr><th data-field="상품">상품</th><th class="sm-num" data-field="결제건수">결제 건수</th><th class="sm-num" data-field="매출_만원">매출 (만 원)</th></tr></thead>
+        <tbody data-draw="products-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="sm-sec" id="youtube-sec">
+    <h2>유튜브 영상 반응</h2>
+    <p class="sm-note">공개 정보에서 매일 모으는 최근 영상 15개의 조회수와 좋아요입니다.</p>
+    <div class="sm-tiles">
+      <div class="sm-card" id="tile-yt-total">
+        <span class="sm-label">최근 영상 15개 조회수 합계</span>
+        <span class="sm-big"><span data-draw="v-yt-total" data-source="yt_total">—</span>회</span>
+      </div>
+      <div class="sm-card" id="tile-yt-best">
+        <span class="sm-label">가장 많이 본 영상</span>
+        <span data-draw="v-yt-best" data-source="yt_best" data-field="제목" data-row="0">—</span>
+        <span class="sm-chg sm-flat"><span data-draw="v-yt-best-n" data-source="yt_best" data-field="조회수" data-row="0">—</span>회</span>
+      </div>
+    </div>
+    <div class="sm-tablewrap">
+      <table class="sm-table" id="youtube-table" data-source="youtube" data-row-key="영상ID">
+        <thead><tr><th data-field="제목">영상</th><th data-field="올린날">올린 날</th><th data-field="조회수">조회수</th><th class="sm-num" data-field="좋아요">좋아요</th></tr></thead>
+        <tbody data-draw="yt-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="sm-sec" id="channels-sec">
+    <h2>채널 숫자 직접 입력</h2>
+    <p class="sm-note">인스타그램, 블로그, 틱톡, X처럼 자동으로 못 가져오는 숫자를 일주일에 한 번 적어 주세요. 같은 날짜와 채널로 다시 저장하면 덮어씁니다.</p>
+    <form class="sm-form" id="channel-form">
+      <label for="f-date">날짜<input id="f-date" name="date" type="date" required></label>
+      <label for="f-ch">채널
+        <select id="f-ch" name="ch" class="dash-select" required>
+          <option value="instagram">인스타그램</option>
+          <option value="blog">네이버 블로그</option>
+          <option value="tiktok">틱톡</option>
+          <option value="x">X</option>
+          <option value="threads">스레드</option>
+        </select>
+      </label>
+      <label for="f-fol">팔로워·이웃 수<input id="f-fol" name="fol" type="number" min="0" inputmode="numeric"></label>
+      <label for="f-view">이번 주 조회수·방문자<input id="f-view" name="view" type="number" min="0" inputmode="numeric"></label>
+      <label for="f-cmt">이번 주 댓글<input id="f-cmt" name="cmt" type="number" min="0" inputmode="numeric"></label>
+      <button class="sm-btn" type="submit" id="f-save">저장</button>
+    </form>
+    <p class="sm-msg" id="saved-ok" hidden>저장했습니다.</p>
+    <p class="sm-msg sm-bad" id="saved-fail" hidden>저장하지 못했습니다. 이 대시보드를 편집할 수 있는 사람만 저장할 수 있습니다.</p>
+    <div class="sm-tablewrap">
+      <table class="sm-table" id="channel-table" data-source="channels" data-row-key="id">
+        <thead><tr><th data-field="날짜">날짜</th><th data-field="채널">채널</th><th class="sm-num" data-field="팔로워">팔로워·이웃</th><th class="sm-num" data-field="조회수">조회수·방문자</th><th class="sm-num" data-field="댓글">댓글</th></tr></thead>
+        <tbody data-draw="ch-body"></tbody>
+      </table>
+    </div>
+    <p class="sm-empty" id="ch-empty">아직 입력한 숫자가 없습니다. 위 칸에 이번 주 숫자를 넣고 저장을 누르세요.</p>
+  </section>
+</div>
+
+<script>
+  const nf = new Intl.NumberFormat('ko-KR');
+  const num = (v) => (v === null || v === undefined || v === '' ? null : Number(v));
+  const pick = (rows, item, period) => rows.find((r) => r['항목'] === item && r['기간'] === period);
+
+  dash.calc('yt_total', {
+    title: '유튜브 최근 영상 조회수 합계',
+    description: '최근 영상 15개의 조회수를 더한 값',
+    inputs: ['youtube'],
+    fn: (youtube) => youtube.reduce((s, r) => s + Number(r['조회수'] || 0), 0),
+  });
+  dash.calc('yt_best', {
+    title: '가장 많이 본 영상',
+    description: '최근 영상 15개 중 조회수가 가장 높은 영상',
+    inputs: ['youtube'],
+    fn: (youtube) => [...youtube].sort((a, b) => Number(b['조회수']) - Number(a['조회수'])).slice(0, 1),
+  });
+
+  // 값 하나를 그리는 공통 함수
+  function drawValue(name, src, item, period, field, fmt) {
+    dash.draw(name, (el) => {
+      const d = dash.data(src);
+      if (d.status !== 'ok') { el.textContent = '—'; return; }
+      const r = pick(d.data, item, period);
+      el.textContent = r ? fmt(r[field]) : '—';
+    });
+  }
+  const asNum = (v) => nf.format(num(v));
+  const signed = (v) => { const n = num(v); return n === null ? '—' : (n > 0 ? '+' : '') + nf.format(n); };
+  drawValue('v-month', 'sales', '온라인 매출', '이번 달', '값', asNum);
+  drawValue('v-week', 'sales', '온라인 매출', '최근 7일', '값', asNum);
+  drawValue('v-profit', 'sales', '광고 뒤 남은 돈', '합계 30일', '값', signed);
+  drawValue('v-naver', 'sales', '광고 뒤 남은 돈', '네이버 30일', '값', signed);
+  drawValue('v-coupang', 'sales', '광고 뒤 남은 돈', '쿠팡 30일', '값', signed);
+  drawValue('v-roas', 'sales', 'ROAS', '이번 달', '값', asNum);
+  drawValue('v-roas7', 'sales', 'ROAS', '최근 7일', '값', asNum);
+
+  // 변화율: 매출은 오르면 좋음
+  function drawChange(name, period, label) {
+    dash.draw(name, (el) => {
+      const d = dash.data('sales');
+      el.classList.remove('sm-good', 'sm-bad', 'sm-flat');
+      if (d.status !== 'ok') { el.textContent = '—'; return; }
+      const r = pick(d.data, '온라인 매출', period);
+      const n = r ? num(r['변화율']) : null;
+      if (n === null) { el.textContent = '—'; return; }
+      el.classList.add(n > 0 ? 'sm-good' : n < 0 ? 'sm-bad' : 'sm-flat');
+      el.textContent = `${n > 0 ? '▲' : n < 0 ? '▼' : ''}${Math.abs(n).toFixed(1)}% · ${label}`;
+    });
+  }
+  drawChange('c-month', '이번 달', '지난달 같은 기간 대비');
+  drawChange('c-week', '최근 7일', '이전 7일 대비');
+
+  dash.draw('lede-sales', (el) => {
+    const d = dash.data('sales');
+    if (d.status !== 'ok') { el.textContent = '—'; return; }
+    const r = pick(d.data, '온라인 매출', '이번 달');
+    const n = r ? num(r['변화율']) : null;
+    el.textContent = n === null ? '—' : `${Math.abs(n).toFixed(1)}% ${n < 0 ? '줄었고' : '늘었고'}`;
+  });
+  dash.draw('lede-yt', (el) => {
+    const d = dash.data('yt_total');
+    el.textContent = d.status === 'ok' ? nf.format(d.data) : '—';
+  });
+  dash.draw('v-yt-total', (el) => {
+    const d = dash.data('yt_total');
+    el.textContent = d.status === 'ok' ? nf.format(d.data) : '—';
+  });
+  dash.draw('v-yt-best', (el) => {
+    const d = dash.data('yt_best');
+    el.textContent = d.status === 'ok' && d.data[0] ? d.data[0]['제목'] : '—';
+  });
+  dash.draw('v-yt-best-n', (el) => {
+    const d = dash.data('yt_best');
+    el.textContent = d.status === 'ok' && d.data[0] ? nf.format(num(d.data[0]['조회수'])) : '—';
+  });
+
+  function td(text, cls) { const c = document.createElement('td'); c.textContent = text; if (cls) c.className = cls; return c; }
+  function failRow(el, cols, msg) { const tr = document.createElement('tr'); const c = td(msg); c.colSpan = cols; tr.append(c); el.replaceChildren(tr); }
+
+  dash.draw('products-body', (el) => {
+    const d = dash.data('products');
+    if (d.status === 'error') return failRow(el, 3, '상품 자료를 불러오지 못했습니다.');
+    if (d.status !== 'ok') return el.replaceChildren();
+    el.replaceChildren(...d.data.map((r) => {
+      const tr = document.createElement('tr');
+      tr.append(td(r['상품']), td(nf.format(num(r['결제건수'])), 'sm-num'), td(nf.format(num(r['매출_만원'])), 'sm-num'));
+      return tr;
+    }));
+  });
+
+  dash.draw('yt-body', (el) => {
+    const d = dash.data('youtube');
+    if (d.status === 'error') return failRow(el, 4, '유튜브 자료를 불러오지 못했습니다.');
+    if (d.status !== 'ok') return el.replaceChildren();
+    const max = d3.max(d.data, (r) => num(r['조회수'])) || 1;
+    el.replaceChildren(...d.data.map((r) => {
+      const tr = document.createElement('tr');
+      tr.dataset.key = encodeURIComponent(r['영상ID']);
+      const title = document.createElement('td');
+      const a = document.createElement('a');
+      const id = String(r['영상ID'] || '');
+      if (/^[A-Za-z0-9_-]+$/.test(id)) { a.href = `https://www.youtube.com/watch?v=${id}`; a.target = '_blank'; a.rel = 'noopener'; }
+      a.textContent = r['제목'];
+      title.append(a);
+      const views = document.createElement('td');
+      const bar = document.createElement('span'); bar.className = 'sm-bar';
+      const fill = document.createElement('i');
+      fill.style.width = `${(num(r['조회수']) / max) * 100}%`;
+      fill.style.background = dash.colors[0];
+      const n = document.createElement('span'); n.textContent = nf.format(num(r['조회수']));
+      bar.append(fill, n); views.append(bar);
+      tr.append(title, td(r['올린날']), views, td(nf.format(num(r['좋아요'])), 'sm-num'));
+      return tr;
+    }));
+  });
+
+  const CH = { instagram: '인스타그램', blog: '네이버 블로그', tiktok: '틱톡', x: 'X', threads: '스레드' };
+  dash.draw('ch-body', (el) => {
+    const d = dash.data('channels');
+    if (d.status === 'error') return failRow(el, 5, '입력한 숫자를 불러오지 못했습니다.');
+    if (d.status !== 'ok') return el.replaceChildren();
+    const rows = [...d.data].sort((a, b) => String(b['날짜']).localeCompare(String(a['날짜'])));
+    el.replaceChildren(...rows.map((r) => {
+      const tr = document.createElement('tr');
+      tr.dataset.key = encodeURIComponent(r.id);
+      const f = (v) => (num(v) === null ? '—' : nf.format(num(v)));
+      tr.append(td(r['날짜']), td(r['채널']), td(f(r['팔로워']), 'sm-num'), td(f(r['조회수']), 'sm-num'), td(f(r['댓글']), 'sm-num'));
+      return tr;
+    }));
+  });
+  dash.onData(() => {
+    const d = dash.data('channels');
+    const empty = d.status === 'ok' && d.data.length === 0;
+    document.querySelectorAll('#ch-empty').forEach((p) => { p.hidden = !empty; });
+  });
+
+  // 입력 칸: 오늘 날짜를 기본값으로
+  document.querySelectorAll('#f-date').forEach((i) => { if (!i.value) i.value = d3.timeFormat('%Y-%m-%d')(new Date()); });
+  document.querySelectorAll('#channel-form').forEach((form) => {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const date = String(fd.get('date') || '');
+      const ch = String(fd.get('ch') || '');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !CH[ch]) return;
+      const val = (k) => { const v = fd.get(k); return v === '' || v === null ? null : Number(v); };
+      const row = { '날짜': date, '채널': CH[ch], '팔로워': val('fol'), '조회수': val('view'), '댓글': val('cmt') };
+      let ok = true;
+      try {
+        const db = await claude.use('db');
+        await db.doc(`data/team/channels/${date}_${ch}`).set(row);
+      } catch { ok = false; }
+      document.querySelectorAll('#saved-ok').forEach((p) => { p.hidden = !ok; });
+      document.querySelectorAll('#saved-fail').forEach((p) => { p.hidden = ok; });
+    });
+  });
+</script>
