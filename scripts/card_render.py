@@ -24,7 +24,7 @@ CSS = """
 @font-face{font-family:Myeongjo;font-weight:800;src:url('{FONT}/NanumMyeongjo-ExtraBold.ttf')}
 @font-face{font-family:Pretendard;font-weight:400;src:url('{FONT}/Pretendard-Regular.woff2')}
 @font-face{font-family:Pretendard;font-weight:700;src:url('{FONT}/Pretendard-Bold.woff2')}
-:root{--cream:#F4EDE4;--sand:#E9DED1;--ink:#3A2A20;--sub:#76624F;--acc:#A9683F;--line:#D8C8B6}
+:root{--cream:#F4EDE4;--sand:#E9DED1;--ink:#3A2A20;--sub:#76624F;--acc:#8E5530;--line:#D8C8B6}
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:1080px;height:1350px;overflow:hidden}
 body{background:var(--cream);color:var(--ink);font-family:Pretendard,sans-serif;word-break:keep-all;position:relative}
@@ -46,22 +46,6 @@ h1{font-family:Myeongjo;font-weight:800;font-size:82px;line-height:1.36;letter-s
 .door:after{content:"";position:absolute;left:50px;right:50px;top:50px;bottom:0;border-radius:100px 100px 0 0;background:radial-gradient(circle at 50% 70%,#FFE3B0 0,#F2B872 45%,#C9834F 100%)}
 .moon{position:absolute;right:470px;bottom:560px;width:70px;height:70px;border-radius:50%;box-shadow:-18px 10px 0 0 var(--acc);opacity:.7}
 .floor{position:absolute;left:0;right:0;bottom:210px;height:2px;background:var(--ink);opacity:.85}
-/* 장면 */
-.scene{background:var(--sand)}
-.scene h1{font-size:76px}
-.scene .q{font-family:Myeongjo;font-weight:800;font-size:160px;line-height:.6;color:var(--acc);height:70px}
-/* 할 일 */
-.item{display:flex;gap:34px;margin-top:64px}
-.num{flex:none;width:92px;height:92px;border-radius:50%;border:2px solid var(--acc);display:flex;align-items:center;justify-content:center;font-family:Myeongjo;font-weight:800;font-size:40px;color:var(--acc)}
-.it{font-size:42px;font-weight:700;line-height:1.4;padding-top:16px}
-.id{font-size:34px;line-height:1.55;color:var(--sub);margin-top:12px}
-/* 말 */
-.talk{background:var(--ink);color:var(--cream)}
-.talk .top,.talk .foot,.talk .body{color:#CDBBA8}.talk .logo{color:var(--cream)}
-.talk h1{font-size:92px;margin-top:0}
-.talk .mid{margin:auto 0}
-.mid>.kick{margin-top:0}
-.rule{background:#5A4535}
 /* 마무리 */
 .end .ph{position:absolute;left:0;right:0;top:0;height:680px;background:#fff center 58%/cover no-repeat}
 .end .c{padding-top:740px}
@@ -91,18 +75,10 @@ def card_html(card, i, n, kicker):
     if kind == "표지":
         cls, extra = "cover", '<div class="moon"></div><div class="door"></div><div class="floor"></div>'
         inner = kick + title + body
-    elif kind == "장면":
-        cls, inner = "scene", '<div class="q">“</div>' + title + '<div class="rule"></div>' + body
     elif kind == "정보":
         extra = f'<div class="big">{t(card.get("큰글자"))}</div>'
+        kick = f'<div class="kick">{t(card.get("머리") or kicker)}</div>'
         inner = kick + title + '<div class="rule"></div>' + body
-    elif kind == "할일":
-        items = "".join(
-            f'<div class="item"><div class="num">{k:02d}</div><div><p class="it">{t(a)}</p><p class="id">{t(b)}</p></div></div>'
-            for k, (a, b) in enumerate(card["항목"], 1))
-        inner = kick + title + items
-    elif kind == "말":
-        cls, inner = "talk", title + '<div class="rule"></div>' + body
     elif kind == "마무리":
         cls = "end"
         extra = f'<div class="ph" style="background-image:url(\'{(PHOTO / card["사진"]).as_uri()}\')"></div>'
@@ -139,7 +115,8 @@ def render(json_path):
                         f"--window-size={W},{H}", "--virtual-time-budget=3000", f"--screenshot={png}", h.as_uri()],
                        check=True, capture_output=True, timeout=60)
         assert png_size(png) == (W, H), f"{png.name} 크기가 {png_size(png)}"
-    (out / "캡션.txt").write_text(data["캡션"] + "\n\n" + data["해시태그"] + "\n", encoding="utf-8")
+    alt = f"\n\n[대체 텍스트 — 인스타 고급 설정에 붙여넣기]\n{data['대체텍스트']}" if data.get("대체텍스트") else ""
+    (out / "캡션.txt").write_text(data["캡션"] + "\n\n" + data["해시태그"] + alt + "\n", encoding="utf-8")
     print(f"{data['주제']} → {out} ({len(cards)}장 + 캡션.txt)")
 
 
