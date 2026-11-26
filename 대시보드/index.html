@@ -193,6 +193,10 @@
       <figcaption class="sm-card-h">팔로워·구독자 추이 <small>· 매일 쌓이면서 선이 됩니다</small></figcaption>
       <div class="sm-chart" data-draw="line-followers" data-source="channels"></div>
     </figure>
+    <figure class="sm-card" id="chart-blog">
+      <figcaption class="sm-card-h">네이버 블로그 일별 조회수 <small>· 통계 '지표 다운로드' 엑셀 · 최근 7일 <b data-draw="v-blog7" data-source="blog_week" data-field="최근7일" data-row="0">—</b>회 (이전 7일 대비 <b data-draw="v-blog7c" data-source="blog_week" data-field="변화율" data-row="0">—</b>)</small></figcaption>
+      <div class="sm-chart" data-draw="line-blog" data-source="blog"></div>
+    </figure>
     <details class="sm-card" id="channel-history">
       <summary>날짜별 전체 기록 보기</summary>
       <div class="sm-tablewrap">
@@ -218,7 +222,12 @@
 
   <!-- 직접 입력 -->
   <section class="sm-panel" id="input" role="tabpanel" aria-labelledby="tab-input" hidden>
-    <h2 class="sm-h2">직접 입력<small>Claude가 들어갈 수 없는 채널(네이버 블로그)만 적어 주세요</small></h2>
+    <div class="sm-card">
+      <p class="sm-card-h">네이버 블로그는 일주일에 한 번, 버튼 하나면 됩니다</p>
+      <p class="sm-sub">블로그 <b>관리 → 통계</b>에서 <b>지표 다운로드</b>를 누르면 '다운로드' 폴더에 엑셀이 저장됩니다. 매일 아침 8시·10시 작업이 그 파일을 찾아 자동으로 대시보드에 넣습니다. 한 번 받으면 90일치가 들어 있어서 일주일에 한 번이면 충분합니다.</p>
+      <p class="sm-sub" style="margin-top:8px"><a href="https://admin.blog.naver.com/salib_official/stat/today" target="_blank" rel="noopener">블로그 통계 열기 ↗</a></p>
+    </div>
+    <h2 class="sm-h2">직접 입력<small>필요할 때만 쓰세요</small></h2>
     <div class="sm-card">
       <form class="sm-form" id="channel-form">
         <label for="f-date">날짜<input id="f-date" name="date" type="date" required></label>
@@ -472,6 +481,51 @@
     });
     const lg = document.createElement('div'); lg.className = 'sm-legend';
     series.forEach((s, i) => { const span = document.createElement('span'); const dot = document.createElement('i'); dot.style.background = PALETTE[i % PALETTE.length]; span.append(dot, document.createTextNode(`${s.ch} ${nf.format(s.ps[s.ps.length - 1].v)}명`)); lg.append(span); });
+    el.append(lg);
+  });
+
+  dash.calc('blog_week', {
+    title: '블로그 최근 7일 조회수',
+    description: '블로그 일별 조회수(전체)의 마지막 7일 합과, 그 전 7일 대비 변화율(%)',
+    inputs: ['blog'],
+    fn: (blog) => {
+      const v = blog.filter((r) => r['지표'] === '조회수_일간').sort((a, b) => String(a['날짜']).localeCompare(String(b['날짜']))).map((r) => Number(r['전체']) || 0);
+      const last = v.slice(-7).reduce((s, x) => s + x, 0), prev = v.slice(-14, -7).reduce((s, x) => s + x, 0);
+      return [{ '최근7일': last, '변화율': prev ? Math.round(((last - prev) / prev) * 1000) / 10 : null }];
+    },
+  });
+  dash.draw('v-blog7', (el) => { const d = dash.data('blog_week'); el.textContent = d.status === 'ok' ? f(d.data[0]['최근7일']) : '—'; });
+  dash.draw('v-blog7c', (el) => {
+    const d = dash.data('blog_week'); const n = d.status === 'ok' ? d.data[0]['변화율'] : null;
+    el.classList.remove('sm-pos', 'sm-neg');
+    if (n === null) { el.textContent = '—'; return; }
+    el.classList.add(n >= 0 ? 'sm-pos' : 'sm-neg'); el.textContent = pct(n);
+  });
+  dash.draw('line-blog', (el) => {
+    const d = dash.data('blog');
+    if (d.status !== 'ok') return emptyMsg(el, d.status === 'error' ? '불러오지 못했습니다.' : '불러오는 중…');
+    const pts = d.data.filter((r) => r['지표'] === '조회수_일간' && /^\d{4}-\d{2}-\d{2}$/.test(String(r['날짜'])))
+      .map((r) => ({ date: d3.utcParse('%Y-%m-%d')(r['날짜']), v: Number(r['전체']) || 0 })).sort((a, b) => a.date - b.date);
+    if (!pts.length) return emptyMsg(el, '아직 블로그 자료가 없습니다. 통계에서 지표 다운로드를 받아 주세요.');
+    el.replaceChildren();
+    const avg = pts.map((p, i) => ({ date: p.date, v: d3.mean(pts.slice(Math.max(0, i - 6), i + 1), (q) => q.v) }));
+    const W = el.clientWidth || 340, H = 240, m = { t: 12, r: 20, b: 30, l: 48 };
+    const x = d3.scaleUtc().domain(d3.extent(pts, (p) => p.date)).range([m.l, W - m.r]);
+    const y = d3.scaleLinear().domain([0, d3.max(pts, (p) => p.v)]).nice().range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', '네이버 블로그 일별 조회수와 7일 평균 그래프');
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor(W / 110))).tickFormat(d3.utcFormat('%m/%d')));
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r)).tickFormat((v) => nf.format(v))).call((g) => g.select('.domain').remove());
+    svg.append('path').datum(pts).attr('fill', 'none').style('stroke', '#93C5FD').attr('stroke-width', 1.5).attr('d', d3.line().x((p) => x(p.date)).y((p) => y(p.v)));
+    svg.append('path').datum(avg).attr('fill', 'none').style('stroke', PALETTE[0]).attr('stroke-width', 3).attr('d', d3.line().x((p) => x(p.date)).y((p) => y(p.v)));
+    const last = pts[pts.length - 1];
+    svg.append('circle').attr('cx', x(last.date)).attr('cy', y(last.v)).attr('r', 5).style('fill', '#D97706').style('stroke', '#fff').attr('stroke-width', 2);
+    const tip = tooltip(el);
+    const bis = d3.bisector((p) => p.date).center;
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill', 'transparent')
+      .on('pointermove', (ev) => { const [mx] = d3.pointer(ev); const i = bis(pts, x.invert(mx)); tip.show(ev, `${d3.utcFormat('%m/%d')(pts[i].date)} · ${nf.format(pts[i].v)}회 · 7일 평균 ${nf.format(Math.round(avg[i].v))}회`); })
+      .on('pointerleave', () => tip.hide());
+    const lg = document.createElement('div'); lg.className = 'sm-legend';
+    [['#93C5FD', '하루 조회수'], [PALETTE[0], '7일 평균']].forEach(([c, t]) => { const s = document.createElement('span'); const i = document.createElement('i'); i.style.background = c; s.append(i, document.createTextNode(t)); lg.append(s); });
     el.append(lg);
   });
 
