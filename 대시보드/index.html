@@ -113,6 +113,20 @@
   .sm-drop { display: grid; gap: 10px; place-items: center; text-align: center; padding: 22px; border: 2px dashed #93C5FD; border-radius: 12px; background: #F8FBFF; font-weight: 700; color: var(--accent); cursor: pointer; transition: background var(--ease); }
   .sm-drop:hover { background: var(--accent-soft); }
   .sm-drop input { font: inherit; font-size: 15px; color: var(--ink2); }
+  .sm-diag { display: grid; gap: 14px; border-top: 4px solid var(--accent); }
+  .sm-diag-head .sm-card-h { margin-bottom: 4px; }
+  .sm-diag-sum { font-size: 19px; font-weight: 700; color: var(--head); line-height: 1.45; }
+  .sm-diag-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .sm-diag-item { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: #FBFCFE; }
+  .sm-diag-item .tag { grid-row: span 4; align-self: start; font-size: 13px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: var(--muted); color: var(--ink2); white-space: nowrap; }
+  .sm-diag-item[data-tone="나쁨"] .tag { background: var(--bad-soft); color: var(--bad); }
+  .sm-diag-item[data-tone="주의"] .tag { background: var(--warn-soft); color: var(--warn); }
+  .sm-diag-item[data-tone="좋음"] .tag { background: var(--good-soft); color: var(--good); }
+  .sm-diag-item .t { font-size: 17px; font-weight: 700; }
+  .sm-diag-item .why { font-size: 15px; color: var(--ink2); }
+  .sm-diag-item .todo { font-size: 15px; font-weight: 600; color: var(--ink); background: var(--accent-soft); border-radius: 8px; padding: 6px 10px; }
+  .sm-diag-item .todo b { color: var(--accent); }
+  .sm-diag-item .src { font-size: 13px; color: var(--ink3); }
   details.sm-card > summary { cursor: pointer; font-size: 15px; font-weight: 700; color: var(--ink2); }
   details.sm-card[open] > summary { margin-bottom: 12px; }
 </style>
@@ -141,7 +155,14 @@
 
   <!-- 한눈에 -->
   <section class="sm-panel" id="overview" role="tabpanel" aria-labelledby="tab-overview">
-    <ul class="sm-alerts" data-draw="alerts" data-source="sales ch_latest blog"></ul>
+    <div class="sm-card sm-diag" id="diagnosis">
+      <div class="sm-diag-head">
+        <p class="sm-card-h">Claude 오늘의 진단 <small>· 매일 아침 10시 · <span data-draw="diag-date" data-source="diag_today" data-field="날짜" data-row="0">—</span></small></p>
+        <p class="sm-diag-sum" data-draw="diag-sum" data-source="diag_today" data-field="요약" data-row="0">—</p>
+      </div>
+      <ol class="sm-diag-list" data-draw="diag-list" data-source="diag_today"></ol>
+    </div>
+    <ul class="sm-alerts" data-draw="alerts" data-source="sales ch_latest blog diag_today"></ul>
     <div class="sm-kpis">
       <div class="sm-card sm-kpi" id="kpi-month">
         <span class="l">이번 달 온라인 매출</span>
@@ -449,10 +470,46 @@
     ok: ['M22 11.1V12a10 10 0 1 1-5.9-9.1', 'M22 4L12 14l-3-3'],
   };
 
+  // Claude 진단: 가장 최근 날짜의 문서 하나를 항목별 줄로
+  dash.calc('diag_today', {
+    title: 'Claude 오늘의 진단', description: '아침 10시 작업이 쓴 진단 중 가장 최근 날짜 것. 항목마다 한 줄',
+    inputs: ['diagnosis'],
+    fn: (docs) => {
+      const last = [...docs].sort((a, b) => String(b['날짜']).localeCompare(String(a['날짜'])))[0];
+      if (!last) return [];
+      let items = last['항목'];
+      if (typeof items === 'string') { try { items = JSON.parse(items); } catch { items = []; } }
+      return (Array.isArray(items) ? items : []).map((it, i) => ({
+        '날짜': last['날짜'], '요약': last['요약'] || '', '순서': it['순서'] ?? i + 1, '상태': it['상태'] || '', '제목': it['제목'] || '',
+        '문제': it['문제'] || '', '원인': it['원인'] || '', '할일': it['할일'] || '', '담당': it['담당'] || '', '근거': it['근거'] || '',
+      })).sort((a, b) => a['순서'] - b['순서']);
+    },
+  });
+  dash.draw('diag-date', (el) => { const d = dash.data('diag_today'); el.textContent = d.status === 'ok' && d.data[0] ? d.data[0]['날짜'] : '아직 없음'; });
+  dash.draw('diag-sum', (el) => { const d = dash.data('diag_today'); el.textContent = d.status === 'ok' && d.data[0] ? d.data[0]['요약'] : '아직 진단이 없습니다. 내일 아침 10시 작업 뒤에 채워집니다.'; });
+  dash.draw('diag-list', (el) => {
+    const d = dash.data('diag_today');
+    if (d.status !== 'ok') return el.replaceChildren();
+    el.replaceChildren(...d.data.map((r) => {
+      const li = document.createElement('li'); li.className = 'sm-diag-item'; li.dataset.tone = r['상태'];
+      const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = r['상태'] || '참고';
+      const tt = document.createElement('span'); tt.className = 't'; tt.textContent = `${r['순서']}. ${r['제목']}`;
+      const why = document.createElement('span'); why.className = 'why'; why.textContent = [r['문제'], r['원인'] && `원인: ${r['원인']}`].filter(Boolean).join(' · ');
+      const todo = document.createElement('span'); todo.className = 'todo';
+      const tb = document.createElement('b'); tb.textContent = `할 일${r['담당'] ? ` (${r['담당']})` : ''}: `;
+      todo.append(tb, document.createTextNode(r['할일']));
+      const src = document.createElement('span'); src.className = 'src'; src.textContent = r['근거'] ? `근거: ${r['근거']}` : '';
+      li.append(tag, tt, why, todo, src);
+      return li;
+    }));
+  });
+
   // 오늘 할 일: 숫자에서 규칙으로 고른 3가지
   dash.draw('alerts', (el) => {
-    const s = dash.data('sales'), c = dash.data('ch_latest');
+    const s = dash.data('sales'), c = dash.data('ch_latest'), dg = dash.data('diag_today');
     if (s.status !== 'ok' || c.status !== 'ok') { el.replaceChildren(); return; }
+    const diagAge = dg.status === 'ok' && dg.data[0] ? (Date.now() - Date.parse(`${dg.data[0]['날짜']}T00:00:00+09:00`)) / 864e5 : 99;
+    if (diagAge < 2) { el.replaceChildren(); return; }  // 오늘·어제 진단이 있으면 진단 카드만 보여 준다
     const items = [];
     const month = pick(s.data, '온라인 매출', '이번 달'), week = pick(s.data, '온라인 매출', '최근 7일');
     const coupang = pick(s.data, '광고 뒤 남은 돈', '쿠팡 30일'), naver = pick(s.data, '광고 뒤 남은 돈', '네이버 30일');
