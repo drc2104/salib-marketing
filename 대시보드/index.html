@@ -134,6 +134,7 @@
     <button class="sm-tab" role="tab" id="tab-overview" aria-controls="overview" aria-selected="true" data-panel="overview">한눈에</button>
     <button class="sm-tab" role="tab" id="tab-sales" aria-controls="sales" aria-selected="false" data-panel="sales">매출·광고</button>
     <button class="sm-tab" role="tab" id="tab-channels" aria-controls="channels" aria-selected="false" data-panel="channels">채널</button>
+    <button class="sm-tab" role="tab" id="tab-blog" aria-controls="blog" aria-selected="false" data-panel="blog">블로그</button>
     <button class="sm-tab" role="tab" id="tab-youtube" aria-controls="youtube" aria-selected="false" data-panel="youtube">유튜브 영상</button>
     <button class="sm-tab" role="tab" id="tab-input" aria-controls="input" aria-selected="false" data-panel="input">직접 입력</button>
   </nav>
@@ -202,10 +203,6 @@
       <figcaption class="sm-card-h">팔로워·구독자 추이 <small>· 매일 쌓이면서 선이 됩니다</small></figcaption>
       <div class="sm-chart" data-draw="line-followers" data-source="channels"></div>
     </figure>
-    <figure class="sm-card" id="chart-blog">
-      <figcaption class="sm-card-h">네이버 블로그 일별 조회수 <small>· 통계 '지표 다운로드' 엑셀 · 최근 7일 <b data-draw="v-blog7" data-source="blog_week" data-field="최근7일" data-row="0">—</b>회 (이전 7일 대비 <b data-draw="v-blog7c" data-source="blog_week" data-field="변화율" data-row="0">—</b>)</small></figcaption>
-      <div class="sm-chart" data-draw="line-blog" data-source="blog"></div>
-    </figure>
     <details class="sm-card" id="channel-history">
       <summary>날짜별 전체 기록 보기</summary>
       <div class="sm-tablewrap">
@@ -215,6 +212,62 @@
         </table>
       </div>
     </details>
+  </section>
+
+  <!-- 블로그 -->
+  <section class="sm-panel" id="blog" role="tabpanel" aria-labelledby="tab-blog" hidden>
+    <h2 class="sm-h2">네이버 블로그<small>매주 월요일 올린 통계 엑셀 기준</small></h2>
+    <div class="sm-kpis">
+      <div class="sm-card sm-kpi" id="kpi-blog-views">
+        <span class="l">최근 7일 조회수</span>
+        <span class="sm-big"><span data-draw="v-blog7" data-source="blog_week" data-field="최근7일" data-row="0">—</span><span class="sm-unit">회</span></span>
+        <span class="sm-pill" data-draw="v-blog7c" data-source="blog_week" data-field="변화율" data-row="0">—</span>
+        <span class="n">이전 7일 대비</span>
+      </div>
+      <div class="sm-card sm-kpi" id="kpi-blog-uv">
+        <span class="l">최근 7일 순방문자</span>
+        <span class="sm-big"><span data-draw="v-blog-uv" data-source="blog_week" data-field="순방문자7일" data-row="0">—</span><span class="sm-unit">명</span></span>
+        <span class="n">한 사람이 평균 <span data-draw="v-blog-ppv" data-source="blog_week" data-field="1인조회" data-row="0">—</span>개 글을 읽음</span>
+      </div>
+      <div class="sm-card sm-kpi" id="kpi-blog-time">
+        <span class="l">평균 사용 시간 (최근 7일)</span>
+        <span class="sm-big" data-draw="v-blog-time" data-source="blog_week" data-field="평균사용초" data-row="0">—</span>
+        <span class="n">길수록 글을 끝까지 읽는다는 뜻</span>
+      </div>
+      <div class="sm-card sm-kpi" id="kpi-blog-search">
+        <span class="l">검색으로 들어온 비율</span>
+        <span class="sm-big"><span data-draw="v-blog-search" data-source="blog_sources" data-field="검색비율" data-row="0">—</span><span class="sm-unit">%</span></span>
+        <span class="n">네이버·다음 검색 합계 · 주간</span>
+      </div>
+    </div>
+    <figure class="sm-card" id="chart-blog">
+      <figcaption class="sm-card-h">일별 조회수 <small>· 최근 90일 · 연한 선 = 하루, 진한 선 = 7일 평균</small></figcaption>
+      <div class="sm-chart" data-draw="line-blog" data-source="blog"></div>
+    </figure>
+    <div class="sm-grid2">
+      <div class="sm-card">
+        <p class="sm-card-h">이번 주 많이 읽힌 글 <small>· 조회수 순위</small></p>
+        <div class="sm-tablewrap">
+          <table class="sm-table" id="blog-rank" data-source="blog_rank" data-row-key="순위">
+            <thead><tr><th data-field="순위">순위</th><th data-field="제목">제목</th><th class="num" data-field="조회수">조회수</th></tr></thead>
+            <tbody data-draw="rank-body"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="sm-card">
+        <p class="sm-card-h">어떤 검색어로 들어왔나 <small>· 상세 유입 경로 상위 15개(비율 %)</small></p>
+        <div class="sm-tablewrap">
+          <table class="sm-table" id="blog-keywords" data-source="blog_kw" data-row-key="검색어">
+            <thead><tr><th data-field="검색어">검색어</th><th class="num" data-field="비율">비율</th></tr></thead>
+            <tbody data-draw="kw-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <figure class="sm-card" id="chart-sources">
+      <figcaption class="sm-card-h">들어온 경로 <small>· 주간 비율(%)</small></figcaption>
+      <div class="sm-chart" data-draw="bar-sources" data-source="blog_sources"></div>
+    </figure>
   </section>
 
   <!-- 유튜브 -->
@@ -310,7 +363,7 @@
   }
   document.querySelectorAll('.sm-tab').forEach((b) => b.addEventListener('click', () => { showTab(b.dataset.panel); dash.setLink(b.dataset.panel); }));
   const startTab = (location.hash || '').slice(1);
-  if (['overview', 'sales', 'channels', 'youtube', 'input'].includes(startTab)) showTab(startTab);
+  if (['overview', 'sales', 'channels', 'blog', 'youtube', 'input'].includes(startTab)) showTab(startTab);
 
   dash.calc('yt_total', {
     title: '유튜브 최근 영상 조회수 합계', description: '최근 영상 15개의 조회수를 더한 값', inputs: ['youtube'],
@@ -524,14 +577,70 @@
   });
 
   dash.calc('blog_week', {
-    title: '블로그 최근 7일 조회수',
-    description: '블로그 일별 조회수(전체)의 마지막 7일 합과, 그 전 7일 대비 변화율(%)',
+    title: '블로그 최근 7일 요약',
+    description: '조회수·순방문자수는 마지막 7일 합, 변화율은 그 전 7일 대비(%), 1인조회 = 조회수 ÷ 순방문자, 평균사용초 = 평균 사용 시간(초)의 7일 평균',
     inputs: ['blog'],
     fn: (blog) => {
-      const v = blog.filter((r) => r['지표'] === '조회수_일간').sort((a, b) => String(a['날짜']).localeCompare(String(b['날짜']))).map((r) => Number(r['전체']) || 0);
-      const last = v.slice(-7).reduce((s, x) => s + x, 0), prev = v.slice(-14, -7).reduce((s, x) => s + x, 0);
-      return [{ '최근7일': last, '변화율': prev ? Math.round(((last - prev) / prev) * 1000) / 10 : null }];
+      const series = (k) => blog.filter((r) => r['지표'] === k && r['전체'] !== '' && r['전체'] != null).sort((a, b) => String(a['날짜']).localeCompare(String(b['날짜']))).map((r) => Number(r['전체']) || 0);
+      const sum = (a) => a.reduce((s, x) => s + x, 0);
+      const v = series('조회수_일간'), u = series('순방문자수_일간'), tm = series('평균사용시간_일간');
+      const last = sum(v.slice(-7)), prev = sum(v.slice(-14, -7)), uv = sum(u.slice(-7));
+      return [{
+        '최근7일': last, '변화율': prev ? Math.round(((last - prev) / prev) * 1000) / 10 : null,
+        '순방문자7일': u.length ? uv : null, '1인조회': uv ? Math.round((last / uv) * 10) / 10 : null,
+        '평균사용초': tm.length ? Math.round(sum(tm.slice(-7)) / Math.min(7, tm.length)) : null,
+      }];
     },
+  });
+  dash.calc('blog_kw', {
+    title: '블로그 검색 유입어 상위 15', description: '유입분석(주간)의 상세 유입 경로를 비율 순으로 15개', inputs: ['blog_inflow'],
+    fn: (rows) => rows.map((r) => ({ '검색어': r['상세유입경로'], '비율': Number(r['상세유입경로_비율']) })).filter((r) => r['검색어']).sort((a, b) => b['비율'] - a['비율']).slice(0, 15),
+  });
+  dash.calc('blog_sources', {
+    title: '블로그 유입 경로', description: '유입분석(주간)의 유입 경로별 비율. 검색비율 = 이름에 "검색"이 들어간 경로의 합', inputs: ['blog_inflow'],
+    fn: (rows) => {
+      const m = new Map(); rows.forEach((r) => { if (r['유입경로']) m.set(r['유입경로'], Number(r['비율'])); });
+      const list = [...m].map(([k, v]) => ({ '경로': k, '비율': v })).sort((a, b) => b['비율'] - a['비율']);
+      const search = Math.round(list.filter((r) => r['경로'].includes('검색')).reduce((s, r) => s + r['비율'], 0) * 10) / 10;
+      return list.map((r, i) => ({ ...r, '검색비율': i === 0 ? search : null }));
+    },
+  });
+  const mmss = (s) => (s == null ? '—' : `${Math.floor(s / 60)}분 ${String(s % 60).padStart(2, '0')}초`);
+  dash.draw('v-blog-uv', (el) => { const d = dash.data('blog_week'); el.textContent = d.status === 'ok' ? f(d.data[0]['순방문자7일']) : '—'; });
+  dash.draw('v-blog-ppv', (el) => { const d = dash.data('blog_week'); el.textContent = d.status === 'ok' ? f(d.data[0]['1인조회']) : '—'; });
+  dash.draw('v-blog-time', (el) => { const d = dash.data('blog_week'); el.textContent = d.status === 'ok' ? mmss(d.data[0]['평균사용초']) : '—'; });
+  dash.draw('v-blog-search', (el) => { const d = dash.data('blog_sources'); el.textContent = d.status === 'ok' && d.data[0] ? f(d.data[0]['검색비율']) : '—'; });
+  dash.draw('rank-body', (el) => {
+    const d = dash.data('blog_rank');
+    if (d.status === 'error') return failRow(el, 3, '순위 자료를 불러오지 못했습니다.');
+    if (d.status !== 'ok') return el.replaceChildren();
+    el.replaceChildren(...d.data.slice(0, 10).map((r, i) => {
+      const tr = document.createElement('tr'); tr.dataset.key = encodeURIComponent(r['순위']);
+      const rk = document.createElement('td'); const b = document.createElement('span'); b.className = i < 3 ? 'sm-rank top' : 'sm-rank'; b.textContent = r['순위']; rk.append(b);
+      tr.append(rk, td(r['제목'], 'strong'), td(f(r['조회수']), 'num'));
+      return tr;
+    }));
+  });
+  dash.draw('kw-body', (el) => {
+    const d = dash.data('blog_kw');
+    if (d.status === 'error') return failRow(el, 2, '유입 자료를 불러오지 못했습니다.');
+    if (d.status !== 'ok') return el.replaceChildren();
+    const max = d.data[0]?.['비율'] || 1;
+    el.replaceChildren(...d.data.map((r) => {
+      const tr = document.createElement('tr'); tr.dataset.key = encodeURIComponent(r['검색어']);
+      const c = document.createElement('td'); c.className = 'num';
+      const bar = document.createElement('span'); bar.className = 'sm-bar';
+      const fill = document.createElement('i'); fill.style.width = `${(r['비율'] / max) * 100}%`;
+      const n = document.createElement('span'); n.textContent = `${r['비율'].toFixed(2)}%`;
+      bar.append(fill, n); c.append(bar);
+      tr.append(td(r['검색어'], 'strong'), c);
+      return tr;
+    }));
+  });
+  dash.draw('bar-sources', (el) => {
+    const d = dash.data('blog_sources');
+    if (d.status !== 'ok') return emptyMsg(el, d.status === 'error' ? '불러오지 못했습니다.' : '불러오는 중…');
+    hbar(el, d.data.slice(0, 6), (r) => r['경로'], (r) => r['비율'], '블로그 유입 경로 비율 막대 그래프', (r) => `${r['경로']} · ${r['비율']}%`, '%');
   });
   dash.draw('v-blog7', (el) => { const d = dash.data('blog_week'); el.textContent = d.status === 'ok' ? f(d.data[0]['최근7일']) : '—'; });
   dash.draw('v-blog7c', (el) => {

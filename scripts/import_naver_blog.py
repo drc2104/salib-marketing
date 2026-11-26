@@ -52,6 +52,17 @@ def read_rows(path):
     return out
 
 
+def to_seconds(s):
+    """'4m 40s' / '1h 2m' / '35s' → 초(정수). 못 읽으면 None."""
+    import re
+    if not s:
+        return None
+    parts = dict((u, int(n)) for n, u in re.findall(r"(\d+)\s*([hms])", str(s)))
+    if not parts:
+        return None
+    return parts.get("h", 0) * 3600 + parts.get("m", 0) * 60 + parts.get("s", 0)
+
+
 def parse(path):
     """→ (지표 이름, 날짜별 행 목록, 그 밖의 표(머리줄, 행들) 또는 None). 블로그 통계 파일이 아니면 (None, [], None)."""
     rows = read_rows(path)
@@ -59,19 +70,25 @@ def parse(path):
     if meta.get("서비스명") != "블로그 통계":
         return None, [], None
     name = f"{meta.get('데이터명', '')}_{meta.get('데이터 단위', '')}".strip("_")
-    meta_keys = ("서비스명", "데이터명", "데이터 단위", "데이터 기간", "다운로드 날짜")
-    head = next((i for i, r in enumerate(rows) if r and r[0] == "날짜"), None)
-    if head is None:
-        head = next((i for i, r in enumerate(rows) if r and any(r) and r[0] not in meta_keys), None)
+    # 위쪽은 '항목, 값' 정보 줄, 빈 줄 하나 뒤가 표의 머리줄
+    blank = next((i for i, r in enumerate(rows) if not r or not any(r)), None)
+    start = blank + 1 if blank is not None else 0
+    head = next((i for i, r in enumerate(rows[start:], start) if r and any(r)), None)
     if head is None:
         return name, [], None
-    keys = [k or f"열{j + 1}" for j, k in enumerate(rows[head])]
+    keys, seen = [], {}
+    for j, k in enumerate(rows[head]):
+        k = k or f"열{j + 1}"
+        seen[k] = seen.get(k, 0) + 1
+        keys.append(k if seen[k] == 1 else f"{keys[-1]}_{k}" if keys else f"{k}{seen[k]}")  # 같은 이름이면 앞 열 이름을 붙임
     body = [r for r in rows[head + 1:] if r and any(v not in (None, "") for v in r)]
     if keys[0] != "날짜":
         return name, [], (["데이터 기간"] + keys, [[meta.get("데이터 기간", "")] + r for r in body])
     data = []
     for r in body:
         row = dict(zip(keys, r))
+        if "사용시간" in row and "전체" not in row:  # 평균사용시간: "4m 40s" → 초
+            row["전체"] = to_seconds(row["사용시간"])
         data.append({k: row.get(k) for k in COLS if k in row} | {"지표": name})
     return name, data, None
 
@@ -116,6 +133,7 @@ def selftest():
              '<row><c t="inlineStr"><is><t>서비스명</t></is></c><c t="inlineStr"><is><t>블로그 통계</t></is></c></row>'
              '<row><c t="inlineStr"><is><t>데이터명</t></is></c><c t="inlineStr"><is><t>조회수</t></is></c></row>'
              '<row><c t="inlineStr"><is><t>데이터 단위</t></is></c><c t="inlineStr"><is><t>일간</t></is></c></row>'
+             '<row></row>'
              '<row><c t="inlineStr"><is><t>날짜</t></is></c><c t="inlineStr"><is><t>전체</t></is></c></row>'
              '<row><c t="inlineStr"><is><t>2026-11-25</t></is></c><c><v>157</v></c></row>'
              '</sheetData></worksheet>')
@@ -128,6 +146,7 @@ def selftest():
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as j:
         json.dump({"name": "x.xlsx", "b64": base64.b64encode(raw).decode()}, j)
     assert parse(j.name)[0] == "조회수_일간"
+    assert to_seconds("4m 40s") == 280 and to_seconds("35s") == 35 and to_seconds("") is None
     print("selftest ok")
 
 
