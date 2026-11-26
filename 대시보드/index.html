@@ -140,6 +140,7 @@
   .sm-funnel .f .l { font-size: 14px; color: var(--ink2); font-weight: 600; }
   .sm-funnel .f .v { font-size: 26px; font-weight: 800; color: var(--head); font-variant-numeric: tabular-nums; }
   .sm-funnel .f .p { font-size: 13px; color: var(--ink3); }
+  .sm-report-frame { padding: 0; overflow: hidden; }
   details.sm-card > summary { cursor: pointer; font-size: 15px; font-weight: 700; color: var(--ink2); }
   details.sm-card[open] > summary { margin-bottom: 12px; }
 </style>
@@ -160,6 +161,7 @@
   <nav class="sm-tabs" role="tablist" aria-label="대시보드 화면">
     <button class="sm-tab" role="tab" id="tab-overview" aria-controls="overview" aria-selected="true" data-panel="overview">한눈에</button>
     <button class="sm-tab" role="tab" id="tab-sales" aria-controls="sales" aria-selected="false" data-panel="sales">매출·광고</button>
+    <button class="sm-tab" role="tab" id="tab-report" aria-controls="report" aria-selected="false" data-panel="report">실적 리포트</button>
     <button class="sm-tab" role="tab" id="tab-channels" aria-controls="channels" aria-selected="false" data-panel="channels">채널</button>
     <button class="sm-tab" role="tab" id="tab-blog" aria-controls="blog" aria-selected="false" data-panel="blog">블로그</button>
     <button class="sm-tab" role="tab" id="tab-youtube" aria-controls="youtube" aria-selected="false" data-panel="youtube">유튜브 영상</button>
@@ -268,6 +270,13 @@
       </table>
     </div>
     <p class="sm-sub">원본은 <a href="https://drc-siljeok.vercel.app/#/mkt" target="_blank" rel="noopener">실적센터 마케팅 상세 ↗</a>에서 확인할 수 있습니다.</p>
+  </section>
+
+  <!-- 실적 리포트 (부사장님 일일 리포트 원본 화면) -->
+  <section class="sm-panel" id="report" role="tabpanel" aria-labelledby="tab-report" hidden>
+    <h2 class="sm-h2">실적 리포트<small>부사장님 일일 리포트를 매일 10시에 그대로 옮겨 온 화면 · <a href="https://drc-siljeok.vercel.app/report/daily/" target="_blank" rel="noopener">원본 열기 ↗</a></small></h2>
+    <p class="sm-sub">▽ 를 누르면 펼쳐집니다. '결정 문장 복사' 같은 버튼은 원본 리포트에서만 동작합니다.</p>
+    <div class="sm-card sm-report-frame" id="report-frame" data-draw="rep-page" data-source="rep_page"></div>
   </section>
 
   <!-- 채널 -->
@@ -443,7 +452,7 @@
   }
   document.querySelectorAll('.sm-tab').forEach((b) => b.addEventListener('click', () => { showTab(b.dataset.panel); dash.setLink(b.dataset.panel); }));
   const startTab = (location.hash || '').slice(1);
-  if (['overview', 'sales', 'channels', 'blog', 'youtube', 'input'].includes(startTab)) showTab(startTab);
+  if (['overview', 'sales', 'report', 'channels', 'blog', 'youtube', 'input'].includes(startTab)) showTab(startTab);
 
   dash.calc('yt_total', {
     title: '유튜브 최근 영상 조회수 합계', description: '최근 영상 15개의 조회수를 더한 값', inputs: ['youtube'],
@@ -682,6 +691,22 @@
   tableDraw('rep-campaigns-body', 'rep_campaigns', [['채널'], ['캠페인', 'strong'], ['ROAS', 'num'], ['본전', 'num'], ['본전 대비 손해', 'num strong']], (r) => encodeURIComponent(r['캠페인']), signColor);
   tableDraw('rep-keywords-body', 'rep_keywords', [['채널'], ['검색어', 'strong'], ['주문', 'num'], ['ROAS', 'num'], ['본전 대비', 'num strong']], (r) => `${encodeURIComponent(r['채널'])},${encodeURIComponent(r['검색어'])}`, signColor);
   tableDraw('rep-stock-body', 'rep_stock', [['제품', 'strong'], ['옵션'], ['8주 남는 양', 'num'], ['신호', 'memo']], (r) => `${encodeURIComponent(r['제품'])},${encodeURIComponent(r['옵션'])}`);
+
+  // 실적 리포트 원본 화면: 정리된 HTML 을 그림자 영역(shadow root)에 넣어 대시보드 스타일과 섞이지 않게
+  dash.draw('rep-page', {
+    mount: (el) => el.attachShadow ? (el.shadowRoot || el.attachShadow({ mode: 'open' })) : el,
+    update: (el, root) => {
+      const d = dash.data('rep_page');
+      const raw = d.status === 'ok' ? (typeof d.data === 'string' ? d.data : Array.isArray(d.data) ? d.data.join('\n') : '') : '';
+      if (!raw) { root.textContent = d.status === 'error' ? '리포트를 불러오지 못했습니다.' : '불러오는 중…'; return; }
+      const doc = new DOMParser().parseFromString(`<!doctype html><body>${raw}</body>`, 'text/html');
+      doc.querySelectorAll('script,iframe,object,embed,video,audio,form,link,meta,base').forEach((n) => n.remove());
+      doc.querySelectorAll('*').forEach((n) => [...n.attributes].forEach((a) => {
+        if (/^on/i.test(a.name) || (/^(href|src|xlink:href)$/i.test(a.name) && !/^(https:\/\/|#)/.test(a.value.trim()))) n.removeAttribute(a.name);
+      }));
+      root.replaceChildren(...doc.body.childNodes);
+    },
+  });
 
   dash.draw('sales-body', (el) => {
     const d = dash.data('sales');
