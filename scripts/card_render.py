@@ -59,7 +59,7 @@ h1 em{font-style:normal;background:linear-gradient(transparent 60%,rgba(154,78,5
 .cover2 .art:after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(246,239,231,0) 55%,var(--bg) 97%)}
 .cover2 .c{padding-top:48px}
 .cover2 .top .pg{background:var(--bg);border-radius:999px;padding:8px 20px}
-.quote{margin-top:auto;font-family:Pen;font-size:76px;line-height:1.1;color:var(--ink);letter-spacing:0}
+.quote{margin-top:auto;font-family:Pen;font-size:86px;line-height:1.1;color:var(--ink);letter-spacing:0;-webkit-text-stroke:.8px var(--ink)}
 .quote small{display:block;font-family:P;font-size:30px;font-weight:700;color:var(--sub);letter-spacing:-.01em;margin-bottom:6px}
 .cover2 h1{font-size:86px;margin-top:30px}
 .cover2 .body{font-size:42px;margin-top:20px}
