@@ -127,6 +127,19 @@
   .sm-diag-item .todo { font-size: 15px; font-weight: 600; color: var(--ink); background: var(--accent-soft); border-radius: 8px; padding: 6px 10px; }
   .sm-diag-item .todo b { color: var(--accent); }
   .sm-diag-item .src { font-size: 13px; color: var(--ink3); }
+  .sm-rep-text { white-space: pre-line; font-size: 16px; line-height: 1.65; color: var(--ink); }
+  .sm-rep-issues { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .sm-rep-issues li { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #FBFCFE; }
+  .sm-rep-issues .g { font-size: 13px; font-weight: 800; border-radius: 999px; padding: 2px 9px; background: var(--muted); color: var(--ink2); }
+  .sm-rep-issues .g[data-g="긴급"] { background: var(--bad-soft); color: var(--bad); }
+  .sm-rep-issues .g[data-g="주의"] { background: var(--warn-soft); color: var(--warn); }
+  .sm-rep-issues .tt { font-weight: 700; flex: 1 1 260px; }
+  .sm-rep-issues .st { font-size: 13px; color: var(--ink3); }
+  .sm-funnel { display: grid; gap: 10px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sm-funnel .f { background: var(--muted); border-radius: 10px; padding: 12px; display: grid; gap: 2px; }
+  .sm-funnel .f .l { font-size: 14px; color: var(--ink2); font-weight: 600; }
+  .sm-funnel .f .v { font-size: 26px; font-weight: 800; color: var(--head); font-variant-numeric: tabular-nums; }
+  .sm-funnel .f .p { font-size: 13px; color: var(--ink3); }
   details.sm-card > summary { cursor: pointer; font-size: 15px; font-weight: 700; color: var(--ink2); }
   details.sm-card[open] > summary { margin-bottom: 12px; }
 </style>
@@ -201,7 +214,53 @@
 
   <!-- 매출·광고 -->
   <section class="sm-panel" id="sales" role="tabpanel" aria-labelledby="tab-sales" hidden>
-    <h2 class="sm-h2">매출과 광고<small>실적센터 마케팅 상세 기준</small></h2>
+    <h2 class="sm-h2">부사장님 실적 분석<small>매일 09:45 만들어지는 실적센터 일일 리포트 · 10시에 가져옴</small></h2>
+    <div class="sm-card sm-report" id="report-summary">
+      <p class="sm-card-h"><span data-draw="rep-title" data-source="rep_summary" data-field="리포트" data-row="0">—</span> <small>· <a href="https://drc-siljeok.vercel.app/report/daily/" target="_blank" rel="noopener">원본 리포트 열기 ↗</a></small></p>
+      <div class="sm-rep-text" data-draw="rep-text" data-source="rep_summary" data-field="결론" data-row="0">—</div>
+      <p class="sm-card-h" style="margin-top:8px">마케팅 관련 현안</p>
+      <ul class="sm-rep-issues" data-draw="rep-issues" data-source="rep_issues"></ul>
+    </div>
+    <div class="sm-grid2">
+      <div class="sm-card" id="rep-funnel">
+        <p class="sm-card-h">스마트스토어 방문 → 구매 <small>· 최근 7일 vs 그 전 7일</small></p>
+        <div class="sm-funnel" data-draw="rep-funnel" data-source="rep_funnel"></div>
+      </div>
+      <figure class="sm-card" id="rep-products">
+        <figcaption class="sm-card-h">제품별 7일 매출 증감 <small>· 만 원</small></figcaption>
+        <div class="sm-chart" data-draw="rep-products-chart" data-source="rep_products"></div>
+      </figure>
+    </div>
+    <div class="sm-grid2">
+      <div class="sm-card">
+        <p class="sm-card-h">본전 아래 광고 캠페인 <small>· 손해 큰 순</small></p>
+        <div class="sm-tablewrap">
+          <table class="sm-table" id="rep-campaigns" data-source="rep_campaigns" data-row-key="캠페인">
+            <thead><tr><th data-field="채널">채널</th><th data-field="캠페인">캠페인</th><th class="num" data-field="ROAS">ROAS</th><th class="num" data-field="본전">본전</th><th class="num" data-field="본전 대비 손해">손해</th></tr></thead>
+            <tbody data-draw="rep-campaigns-body"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="sm-card">
+        <p class="sm-card-h">광고 검색어 <small>· 손해 큰 곳과 잘 버는 곳</small></p>
+        <div class="sm-tablewrap">
+          <table class="sm-table" id="rep-keywords" data-source="rep_keywords" data-row-key="채널,검색어">
+            <thead><tr><th data-field="채널">채널</th><th data-field="검색어">검색어</th><th class="num" data-field="주문">주문</th><th class="num" data-field="ROAS">ROAS</th><th class="num" data-field="본전 대비">본전 대비</th></tr></thead>
+            <tbody data-draw="rep-keywords-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="sm-card">
+      <p class="sm-card-h">품절 예상 옵션 <small>· 광고·프로모션 전에 확인</small></p>
+      <div class="sm-tablewrap">
+        <table class="sm-table" id="rep-stock" data-source="rep_stock" data-row-key="제품,옵션">
+          <thead><tr><th data-field="제품">제품</th><th data-field="옵션">옵션</th><th class="num" data-field="8주 남는 양">8주 남는 양</th><th data-field="신호">신호</th></tr></thead>
+          <tbody data-draw="rep-stock-body"></tbody>
+        </table>
+      </div>
+    </div>
+    <h2 class="sm-h2">매출과 광고 수치<small>실적센터 마케팅 상세 기준</small></h2>
     <div class="sm-card sm-tablewrap">
       <table class="sm-table" id="sales-table" data-source="sales" data-row-key="항목,기간">
         <thead><tr><th data-field="항목">항목</th><th data-field="기간">기간</th><th class="num" data-field="값">값</th><th class="num" data-field="변화율">변화</th><th data-field="비교기준">비교 기준</th></tr></thead>
@@ -552,6 +611,77 @@
     };
   }
   function emptyMsg(el, text) { el.replaceChildren(); const p = document.createElement('p'); p.className = 'sm-msg-empty'; p.textContent = text; el.append(p); }
+
+  // 부사장님 실적 분석 (일일 리포트)
+  const ntext = (s) => { const n = Number(String(s ?? '').replace(/[^0-9.\-]/g, '')); return Number.isFinite(n) ? n : null; };
+  dash.draw('rep-title', (el) => { const d = dash.data('rep_summary'); el.textContent = d.status === 'ok' && d.data[0] ? d.data[0]['리포트'] : '—'; });
+  dash.draw('rep-text', (el) => { const d = dash.data('rep_summary'); el.textContent = d.status === 'ok' && d.data[0] ? d.data[0]['결론'] : (d.status === 'error' ? '리포트를 불러오지 못했습니다.' : '—'); });
+  dash.draw('rep-issues', (el) => {
+    const d = dash.data('rep_issues');
+    if (d.status !== 'ok') return el.replaceChildren();
+    const rows = d.data.filter((r) => r['마케팅'] === 'Y');
+    el.replaceChildren(...rows.map((r) => {
+      const li = document.createElement('li');
+      const g = document.createElement('span'); g.className = 'g'; g.dataset.g = r['등급']; g.textContent = r['등급'];
+      const tt = document.createElement('span'); tt.className = 'tt'; tt.textContent = r['제목'];
+      const st = document.createElement('span'); st.className = 'st'; st.textContent = r['상태'];
+      li.append(g, tt, st); return li;
+    }));
+  });
+  dash.draw('rep-funnel', (el) => {
+    const d = dash.data('rep_funnel');
+    if (d.status !== 'ok' || d.data.length < 2) { el.replaceChildren(); if (d.status === 'error') el.textContent = '불러오지 못했습니다.'; return; }
+    const [prev, cur] = [d.data[0], d.data[d.data.length - 1]];
+    const box = (label, key, unit) => {
+      const f = document.createElement('div'); f.className = 'f';
+      const l = document.createElement('span'); l.className = 'l'; l.textContent = label;
+      const v = document.createElement('span'); v.className = 'v'; v.textContent = cur[key];
+      const a = ntext(cur[key]), b = ntext(prev[key]);
+      const p = document.createElement('span'); p.className = 'p';
+      p.textContent = `그 전 ${prev[key]}`;
+      if (a !== null && b) { const ch = document.createElement('b'); ch.className = a >= b ? 'sm-pos' : 'sm-neg'; ch.textContent = ` ${pct(((a - b) / b) * 100)}`; p.append(ch); }
+      f.append(l, v, p); return f;
+    };
+    el.replaceChildren(box('방문', '방문'), box('주문', '주문'), box('구매율', '구매율'));
+  });
+  dash.draw('rep-products-chart', (el) => {
+    const d = dash.data('rep_products');
+    if (d.status !== 'ok') return emptyMsg(el, d.status === 'error' ? '불러오지 못했습니다.' : '불러오는 중…');
+    const rows = d.data.map((r) => ({ name: `${r['제품']} · ${r['채널']}`, v: Number(r['증감_만원']) || 0 })).sort((a, b) => a.v - b.v);
+    el.replaceChildren();
+    const W = el.clientWidth || 340, rowH = 30, m = { t: 4, r: 56, b: 4, l: 0 };
+    const probeSvg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} 10`); const probe = probeSvg.append('text').attr('class', 'ax');
+    m.l = Math.min(W * 0.48, d3.max(rows, (r) => { probe.text(r.name); return probe.node().getComputedTextLength(); }) + 14); probeSvg.remove();
+    m.r = 64;
+    const H = m.t + m.b + rows.length * rowH;
+    const ext = d3.max(rows, (r) => Math.abs(r.v)) || 1;
+    const x = d3.scaleLinear().domain([-ext, ext]).range([m.l, W - m.r]);
+    const y = d3.scaleBand().domain(rows.map((r) => r.name)).range([m.t, H - m.b]).padding(0.25);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', '제품별 7일 매출 증감 막대 그래프');
+    svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', '#CBD5E1');
+    const tip = tooltip(el);
+    svg.selectAll('rect').data(rows).join('rect').attr('x', (r) => x(Math.min(0, r.v))).attr('y', (r) => y(r.name)).attr('height', y.bandwidth())
+      .attr('width', (r) => Math.max(2, Math.abs(x(r.v) - x(0)))).attr('rx', 4).style('fill', (r) => (r.v < 0 ? '#DC2626' : '#047857'))
+      .on('pointermove', (ev, r) => tip.show(ev, `${r.name} · ${r.v > 0 ? '+' : ''}${r.v}만 원`)).on('pointerleave', () => tip.hide());
+    svg.selectAll('.lab').data(rows).join('text').attr('class', 'ax').attr('x', m.l - 10).attr('y', (r) => y(r.name) + y.bandwidth() / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text((r) => r.name);
+    svg.selectAll('.v').data(rows).join('text').attr('class', 'val').attr('x', W - m.r + 8).attr('y', (r) => y(r.name) + y.bandwidth() / 2).attr('dy', '0.35em').text((r) => `${r.v > 0 ? '+' : ''}${r.v}`);
+  });
+  function tableDraw(name, src, cols, keyFn, decorate) {
+    dash.draw(name, (el) => {
+      const d = dash.data(src);
+      if (d.status === 'error') return failRow(el, cols.length, '불러오지 못했습니다.');
+      if (d.status !== 'ok') return el.replaceChildren();
+      el.replaceChildren(...d.data.map((r) => {
+        const tr = document.createElement('tr'); tr.dataset.key = keyFn(r);
+        cols.forEach(([k, cls]) => { const c = td(r[k] ?? '', cls); if (decorate) decorate(k, r, c); tr.append(c); });
+        return tr;
+      }));
+    });
+  }
+  const signColor = (k, r, c) => { if (/본전 대비|손해/.test(k)) { const n = ntext(r[k]); if (n !== null) c.classList.add(n >= 0 ? 'sm-pos' : 'sm-neg'); } };
+  tableDraw('rep-campaigns-body', 'rep_campaigns', [['채널'], ['캠페인', 'strong'], ['ROAS', 'num'], ['본전', 'num'], ['본전 대비 손해', 'num strong']], (r) => encodeURIComponent(r['캠페인']), signColor);
+  tableDraw('rep-keywords-body', 'rep_keywords', [['채널'], ['검색어', 'strong'], ['주문', 'num'], ['ROAS', 'num'], ['본전 대비', 'num strong']], (r) => `${encodeURIComponent(r['채널'])},${encodeURIComponent(r['검색어'])}`, signColor);
+  tableDraw('rep-stock-body', 'rep_stock', [['제품', 'strong'], ['옵션'], ['8주 남는 양', 'num'], ['신호', 'memo']], (r) => `${encodeURIComponent(r['제품'])},${encodeURIComponent(r['옵션'])}`);
 
   dash.draw('sales-body', (el) => {
     const d = dash.data('sales');
