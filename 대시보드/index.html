@@ -145,7 +145,7 @@
   <header class="hero" id="top">
     <div class="hero-top">
       <span class="brand">샐리브 · 마케팅 대시보드</span>
-      <span>매출 기준일 2026-11-25 · 채널 수집 <b data-draw="fresh-ch" data-source="ch_latest" data-field="날짜" data-row="0">—</b> · 자동 갱신 매일 8:30·10:30</span>
+      <span>매출 기준일 <b data-draw="fresh-sales" data-source="sales" data-field="값" data-where="항목=기준일">—</b> · 채널 수집 <b data-draw="fresh-ch" data-source="ch_latest" data-field="날짜" data-row="0">—</b> · 자동 갱신 평일 8:30·10:30</span>
     </div>
     <h1 data-draw="diag-sum" data-source="diag_today" data-field="요약" data-row="0">—</h1>
     <p class="sub" data-read lang="ko">이번 달 온라인 매출은 지난달보다 <b data-draw="lede-sales" data-source="sales" data-field="변화율" data-where="항목=온라인 매출&amp;기간=이번 달">—</b>, 가장 많이 닿는 채널은 <b data-draw="lede-top" data-source="ch_latest" data-field="채널" data-row="0">—</b>입니다.</p>
@@ -192,7 +192,7 @@
     <div class="sm-panel" id="overview" role="tabpanel" aria-labelledby="tab-overview">
       <section id="diagnosis">
         <h2><span class="sn">1</span>오늘 할 일</h2>
-        <p class="note">Claude가 매일 아침 10시 30분에 매출·광고·채널·블로그 숫자와 부사장님 리포트를 읽고 고른 진단입니다 · <span data-draw="diag-date" data-source="diag_today" data-field="날짜" data-row="0">—</span> · 줄을 누르면 원인과 근거가 펼쳐집니다.</p>
+        <p class="note">Claude가 평일 아침 10시 30분에 매출·광고·채널·블로그 숫자와 부사장님 리포트를 읽고 고른 진단입니다 · <span data-draw="diag-date" data-source="diag_today" data-field="날짜" data-row="0">—</span> · 줄을 누르면 원인과 근거가 펼쳐집니다.</p>
         <ul class="issues" data-draw="diag-list" data-source="diag_today"></ul>
         <ul class="issues" data-draw="alerts" data-source="sales ch_latest blog diag_today"></ul>
       </section>
@@ -212,7 +212,7 @@
     <div class="sm-panel" id="sales" role="tabpanel" aria-labelledby="tab-sales" hidden>
       <section id="report-summary">
         <h2><span class="sn">1</span>부사장님 리포트 결론</h2>
-        <p class="note"><span data-draw="rep-title" data-source="rep_summary" data-field="리포트" data-row="0">—</span> · 매일 09:45 생성, 10시 30분에 가져옴 · 전체는 '실적 리포트' 탭</p>
+        <p class="note"><span data-draw="rep-title" data-source="rep_summary" data-field="리포트" data-row="0">—</span> · 매일 09:45 생성, 평일 10시 30분에 가져옴 · 전체는 '실적 리포트' 탭</p>
         <div class="callout acc rep-text" data-draw="rep-text" data-source="rep_summary" data-field="결론" data-row="0">—</div>
         <h3>마케팅이 챙길 현안</h3>
         <ul class="issues" data-draw="rep-issues" data-source="rep_issues"></ul>
@@ -270,7 +270,7 @@
 
     <!-- 실적 리포트 원본 -->
     <div class="sm-panel" id="report" role="tabpanel" aria-labelledby="tab-report" hidden>
-      <p class="note" style="padding-top:14px">부사장님 일일 리포트를 매일 10시 30분에 원본 그대로 옮겨 온 화면입니다 · <a href="https://drc-siljeok.vercel.app/report/daily/" target="_blank" rel="noopener">원본 열기 ↗</a></p>
+      <p class="note" style="padding-top:14px">부사장님 일일 리포트를 평일 10시 30분에 원본 그대로 옮겨 온 화면입니다 · <a href="https://drc-siljeok.vercel.app/report/daily/" target="_blank" rel="noopener">원본 열기 ↗</a></p>
       <div class="report-frame" id="report-frame" data-draw="rep-page" data-source="rep_bundle"></div>
     </div>
 
@@ -278,7 +278,7 @@
     <div class="sm-panel" id="channels" role="tabpanel" aria-labelledby="tab-channels" hidden>
       <section id="ch-now">
         <h2><span class="sn">1</span>채널별 현황</h2>
-        <p class="note">각 채널 운영자 통계 화면에서 매일 아침 수집 · 기간이 달라 하루 평균으로 비교.</p>
+        <p class="note">각 채널 운영자 통계 화면에서 평일 아침 수집 · 기간이 달라 하루 평균으로 비교.</p>
         <div class="sm-tablewrap">
           <table class="sm-table" id="channel-latest" data-source="ch_latest" data-row-key="채널">
             <thead><tr><th data-field="채널">채널</th><th class="num" data-field="팔로워">팔로워</th><th class="num" data-field="일평균조회수">하루 조회</th><th class="num" data-field="도달">조회한 사람</th><th class="num" data-field="반응">반응</th><th data-field="날짜">기준일</th><th data-field="메모">눈여겨볼 점</th></tr></thead>
@@ -288,7 +288,7 @@
       </section>
       <section id="chart-followers">
         <h2><span class="sn">2</span>팔로워 추이</h2>
-        <p class="note">매일 쌓이면서 선이 됩니다.</p>
+        <p class="note">평일마다 쌓이면서 선이 됩니다.</p>
         <div class="sm-chart" data-draw="line-followers" data-source="channels"></div>
         <details class="fold" id="channel-history">
           <summary>날짜별 전체 기록</summary>
@@ -520,6 +520,13 @@
     el.textContent = n === null ? '—' : `${Math.abs(n).toFixed(1)}% ${n < 0 ? '줄었고' : '늘었고'}`;
   });
   dash.draw('lede-top', (el) => { const d = dash.data('ch_latest'); el.textContent = d.status === 'ok' && d.data[0] ? d.data[0]['채널'] : '—'; });
+  dash.draw('fresh-sales', (el) => {
+    const d = dash.data('sales');
+    const r = d.status === 'ok' ? d.data.find((x) => x['항목'] === '기준일') : null;
+    const age = r ? Math.floor((Date.now() - Date.parse(`${r['값']}T00:00:00+09:00`)) / 864e5) : 0;
+    el.textContent = r ? r['값'] + (age > 3 ? ` (${age}일 전 자료)` : '') : '—';  // 주말 뒤 월요일까지는 정상
+    el.classList.toggle('down', age > 3);
+  });
   dash.draw('fresh-ch', (el) => { const d = dash.data('ch_latest'); el.textContent = d.status === 'ok' && d.data.length ? d3.max(d.data, (r) => r['날짜']) : '—'; });
   dash.draw('v-reach', (el) => { const d = dash.data('ch_total'); if (d.status === 'ok') countUp(el, num(d.data[0]['일평균조회수']), (v) => f(Math.round(v))); else el.textContent = '—'; });
   dash.draw('v-fol', (el) => { const d = dash.data('ch_total'); if (d.status === 'ok') countUp(el, num(d.data[0]['팔로워']), (v) => f(Math.round(v))); else el.textContent = '—'; });
@@ -549,7 +556,7 @@
 
   // Claude 진단: 가장 최근 날짜의 문서 하나를 항목별 줄로
   dash.calc('diag_today', {
-    title: 'Claude 오늘의 진단', description: '아침 10시 30분 작업이 쓴 진단 중 가장 최근 날짜 것. 항목마다 한 줄',
+    title: 'Claude 오늘의 진단', description: '평일 아침 10시 30분 작업이 쓴 진단 중 가장 최근 날짜 것. 항목마다 한 줄',
     inputs: ['diagnosis'],
     fn: (docs) => {
       const last = [...docs].sort((a, b) => String(b['날짜']).localeCompare(String(a['날짜'])))[0];
@@ -563,7 +570,7 @@
     },
   });
   dash.draw('diag-date', (el) => { const d = dash.data('diag_today'); el.textContent = d.status === 'ok' && d.data[0] ? d.data[0]['날짜'] : '아직 없음'; });
-  dash.draw('diag-sum', (el) => { const d = dash.data('diag_today'); el.textContent = d.status === 'ok' && d.data[0] ? d.data[0]['요약'] : '아직 진단이 없습니다. 내일 아침 10시 30분 작업 뒤에 채워집니다.'; });
+  dash.draw('diag-sum', (el) => { const d = dash.data('diag_today'); el.textContent = d.status === 'ok' && d.data[0] ? d.data[0]['요약'] : '아직 진단이 없습니다. 다음 평일 아침 10시 30분 작업 뒤에 채워집니다.'; });
   dash.draw('diag-list', (el) => {
     const d = dash.data('diag_today');
     if (d.status !== 'ok') return el.replaceChildren();
@@ -799,7 +806,7 @@
     const d = dash.data('sales');
     if (d.status === 'error') return failRow(el, 5, '매출 자료를 불러오지 못했습니다.');
     if (d.status !== 'ok') return el.replaceChildren();
-    el.replaceChildren(...d.data.map((r) => {
+    el.replaceChildren(...d.data.filter((r) => r['항목'] !== '기준일').map((r) => {
       const tr = document.createElement('tr');
       tr.dataset.key = `${encodeURIComponent(r['항목'])},${encodeURIComponent(r['기간'])}`;
       const unit = r['단위'] || '';
