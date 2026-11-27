@@ -3,6 +3,7 @@
 사용:
   python3 scripts/datalab.py trend            # 기반/키워드그룹.json 그룹별 추이
   python3 scripts/datalab.py news "기초연금"   # 최신 뉴스 10개
+  python3 scripts/datalab.py blog "오줌소태"   # 상위 블로그 글 10개 (각도 비교용)
   python3 scripts/datalab.py --selftest
 
 키: 환경 변수 NAVER_CLIENT_ID, NAVER_CLIENT_SECRET (없으면 폴더의 .env 파일에서 읽음).
@@ -86,6 +87,16 @@ def news(query):
         print(f"- {it['pubDate'][5:16]} | {strip(it['title'])} | {it.get('originallink') or it['link']}")
 
 
+def blog(query):
+    """키워드 상위 블로그 글 10개(정확도순): 날짜 | 제목 | 블로그 | 요약 앞부분."""
+    headers = load_keys()
+    q = urllib.parse.urlencode({"query": query, "display": 10, "sort": "sim"})
+    r = call(f"{API}/search/v1/blog?{q}", headers)
+    print(f"'{query}' 블로그 글 {r['total']:,}개, 상위 10개:")
+    for it in r.get("items", []):
+        print(f"- {it['postdate']} | {strip(it['title'])} | {it['bloggername']} | {strip(it['description'])[:60]}")
+
+
 def selftest():
     assert growth([1] * 21 + [2] * 7) == 2.0
     assert growth([0] * 28) is None
@@ -100,6 +111,8 @@ if __name__ == "__main__":
         trend()
     elif cmd == "news" and len(sys.argv) > 2:
         news(sys.argv[2])
+    elif cmd == "blog" and len(sys.argv) > 2:
+        blog(sys.argv[2])
     elif cmd == "--selftest":
         selftest()
     else:
