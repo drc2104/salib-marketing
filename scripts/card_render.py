@@ -168,7 +168,11 @@ def card_html(card, i, n, series):
     elif kind == "대화마무리" and card.get("그림"):
         art = f'<div class="art" style="background-image:url(\'{art_uri(card["그림"])}\')"></div>'
         name, _, rest = (card.get("제품") or "").partition("\n")
-        prod = f'<p class="prod2"><b>{t(name)}</b> · {t(rest)}</p>' if card.get("제품") else ""
+        if card.get("사진"):  # 제품 사진이 있으면 사진 옆에 이름·설명
+            ph = f'<div class="ph" style="background-image:url(\'{(PHOTO / card["사진"]).as_uri()}\')"></div>'
+            prod = f'<div class="prod">{ph}<p><b>{t(name)}</b><br>{t(rest)}</p></div>'
+        else:
+            prod = f'<p class="prod2"><b>{t(name)}</b> · {t(rest)}</p>' if card.get("제품") else ""
         save = f'<div class="save">{BOOKMARK}{t(card["저장"])}</div>'
         return page_html("pic end", art, top + '<div style="margin-top:auto"></div>' + title + chat(card["대화"]) + prod + save + foot)
     elif kind == "신호":
