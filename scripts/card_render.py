@@ -149,8 +149,10 @@ def card_html(card, i, n, series):
     src = f'<p class="src">출처: {t(card["출처"])}</p>' if card.get("출처") else ""
     if kind == "대화표지" and card.get("그림"):
         art = f'<div class="art" style="background-image:url(\'{art_uri(card["그림"])}\')"></div>'
-        who, line = card["대사"]
-        quote = f'<p class="quote"><small>{t(who)}</small>“{t(line)}”</p>'
+        quote = ""
+        if card.get("대사"):  # 대사 없는 표지도 된다(엄마 대사 표지는 주 2번까지)
+            who, line = card["대사"]
+            quote = f'<p class="quote"><small>{t(who)}</small>“{t(line)}”</p>'
         return page_html("cover2", art, top + quote + title + body + foot)
     if kind == "대화표지":
         cls, inner = "cover", f'<div class="stage">{chat(card["대화"])}</div><div class="mid"></div>{title}{body}'

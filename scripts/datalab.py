@@ -52,6 +52,15 @@ def growth(ratios):
 
 
 def trend():
+    rows, start, end = trend_rows()
+    print(f"검색 추이 {start}~{end} (최근 7일 ÷ 이전 21일, 1.00 = 변화 없음)")
+    print("| 키워드 그룹 | 변화 |\n|---|---|")
+    for name, g in rows:
+        print(f"| {name} | {'자료 없음' if g is None else f'{g:.2f}배'} |")
+
+
+def trend_rows(ages=None):
+    """그룹별 (이름, 최근 7일 ÷ 이전 21일). ages: 데이터랩 연령 코드 목록(5=30~34세 … 10=55~59세)."""
     headers = load_keys()
     groups = {k: v for k, v in json.loads((ROOT / "기반/키워드그룹.json").read_text(encoding="utf-8")).items()
               if not k.startswith("_")}
@@ -64,27 +73,29 @@ def trend():
             "startDate": start.isoformat(), "endDate": end.isoformat(), "timeUnit": "date",
             "keywordGroups": [{"groupName": n, "keywords": kws[:20]} for n, kws in items[i:i + 5]],
         }
+        if ages:
+            body["ages"] = ages
         for res in call(f"{API}/search-trend/v1/search", headers, body)["results"]:
             by_day = {d["period"]: d["ratio"] for d in res["data"]}
             days = [(start + dt.timedelta(days=n)).isoformat() for n in range(28)]
             g = growth([by_day.get(d, 0.0) for d in days])
             rows.append((res["title"], g))
     rows.sort(key=lambda r: (r[1] is None, -(r[1] or 0)))
-    print(f"검색 추이 {start}~{end} (최근 7일 ÷ 이전 21일, 1.00 = 변화 없음)")
-    print("| 키워드 그룹 | 변화 |\n|---|---|")
-    for name, g in rows:
-        print(f"| {name} | {'자료 없음' if g is None else f'{g:.2f}배'} |")
+    return rows, start, end
 
 
 def strip(s):
     return html.unescape(re.sub(r"<[^>]+>", "", s))
 
 
-def news(query):
-    headers = load_keys()
-    q = urllib.parse.urlencode({"query": query, "display": 10, "sort": "date", "format": "json"})
-    for it in call(f"{API}/search/v1/news?{q}", headers)["items"]:
+def news(query, display=10):
+    for it in news_items(query, display):
         print(f"- {it['pubDate'][5:16]} | {strip(it['title'])} | {it.get('originallink') or it['link']}")
+
+
+def news_items(query, display=10):
+    q = urllib.parse.urlencode({"query": query, "display": display, "sort": "date", "format": "json"})
+    return call(f"{API}/search/v1/news?{q}", load_keys())["items"]
 
 
 def blog(query):
