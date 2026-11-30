@@ -149,7 +149,7 @@ def card_html(card, i, n, series):
     src = f'<p class="src">출처: {t(card["출처"])}</p>' if card.get("출처") else ""
     if kind == "대화표지" and card.get("그림"):
         art = f'<div class="art" style="background-image:url(\'{art_uri(card["그림"])}\')"></div>'
-        quote = ""
+        quote = '<div style="margin-top:auto"></div>'  # 대사가 없어도 제목은 아래쪽에
         if card.get("대사"):  # 대사 없는 표지도 된다(엄마 대사 표지는 주 2번까지)
             who, line = card["대사"]
             quote = f'<p class="quote"><small>{t(who)}</small>“{t(line)}”</p>'
@@ -245,6 +245,17 @@ def render(json_path):
                         f"--window-size={W},{H}", "--virtual-time-budget=3000", f"--screenshot={png}", h.as_uri()],
                        check=True, capture_output=True, timeout=60)
         assert png_size(png) == (W, H), f"{png.name} 크기가 {png_size(png)}"
+    # 한눈에.png: 4장씩 한 줄, 세트 전체 구도를 한 번에 본다
+    cw, ch, gap = W // 4, H // 4, 12
+    rows = -(-len(cards) // 4)
+    grid = work / "한눈에.html"
+    grid.write_text(f'<body style="margin:0;padding:{gap}px;background:#E9DFD3;display:grid;'
+                    f'grid-template-columns:repeat(4,{cw}px);gap:{gap}px">'
+                    + "".join(f'<img src="{(out / f"{i:02d}.png").as_uri()}" width="{cw}" height="{ch}">'
+                              for i in range(1, len(cards) + 1)) + "</body>", encoding="utf-8")
+    subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",
+                    f"--window-size={4 * cw + 5 * gap},{rows * ch + (rows + 1) * gap}", "--virtual-time-budget=3000",
+                    f"--screenshot={out / '한눈에.png'}", grid.as_uri()], check=True, capture_output=True, timeout=60)
     alt = f"\n\n[대체 텍스트: 인스타 고급 설정에 붙여넣기]\n{data['대체텍스트']}" if data.get("대체텍스트") else ""
     how = f"\n\n[게시 방법]\n{data['게시 방법']}" if data.get("게시 방법") else ""
     (out / "캡션.txt").write_text(data["캡션"] + "\n\n" + data["해시태그"] + alt + how + "\n", encoding="utf-8")
