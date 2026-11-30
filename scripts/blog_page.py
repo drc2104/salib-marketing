@@ -30,7 +30,8 @@ def body_md(md):
 
 def inline(s):
     s = html.escape(s, quote=False)
-    return re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", s)
+    s = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", s)
+    return re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r'<a href="\2">\1</a>', s)
 
 
 def to_html(md, img_url):
@@ -117,6 +118,8 @@ function copyBody(b){{
   // 이미지는 붙여넣어도 올라가지 않으니 자리 표시 한 줄로 바꿔 복사한다
   const c=document.getElementById('body').cloneNode(true);
   c.querySelectorAll('.img').forEach(d=>{{const p=document.createElement('p');p.textContent='▶ 이미지 '+d.dataset.n+' 자리';d.replaceWith(p)}});
+  // 스마트에디터는 문단 간격을 버리니 덩어리 사이마다 빈 줄을 넣는다 (2026-11-30 마케터 요청)
+  [...c.children].slice(0,-1).forEach(e=>{{const g=document.createElement('p');g.innerHTML='&nbsp;';e.after(g)}});
   c.style.position='fixed';c.style.left='-9999px';document.body.appendChild(c);copyNode(c);c.remove();done(b)}}
 </script></html>
 """
@@ -154,6 +157,7 @@ def selftest():
     md = "## 본문 (여기서부터 복사)\n본문\n## 핵심 요약\n- a\n## 태그 (10개)\n#x"
     assert body_md(md) == "본문\n### 핵심 요약\n- a" and section(md, "태그") == "#x"
     assert inline("<a> & **b**") == "&lt;a&gt; &amp; <b>b</b>"
+    assert inline("[글](https://blog.naver.com/x/1)") == '<a href="https://blog.naver.com/x/1">글</a>'
     print("selftest ok")
 
 
