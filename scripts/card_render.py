@@ -143,7 +143,7 @@ def chat(lines):
 def card_html(card, i, n, series):
     kind = card["형"]
     top = f'<div class="top"><span class="tag">{t(series)}</span><span class="pg">{i} / {n}</span></div>'
-    foot = f'<div class="foot"><span>@salib__bside</span><span>{"넘겨서 보기 →" if i == 1 else "SALIB"}</span></div>'
+    foot = f'<div class="foot"><span>@salib_care</span><span>{"넘겨서 보기 →" if i == 1 else "SALIB"}</span></div>'
     title = f'<h1>{t(card.get("제목"))}</h1>'
     body = f'<p class="body">{t(card.get("본문"))}</p>' if card.get("본문") else ""
     src = f'<p class="src">출처: {t(card["출처"])}</p>' if card.get("출처") else ""
