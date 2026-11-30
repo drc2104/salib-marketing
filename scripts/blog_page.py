@@ -132,7 +132,7 @@ def build(folder):
         return f"{IMG_DIR}/{n:02d}.png" if p.exists() else None
 
     body, count = to_html(body_md(md), img_url)
-    titles = [re.sub(r"^\d+\.\s*", "", t).strip() for t in section(md, "제목 후보").splitlines() if t.strip()]
+    titles = [re.sub(r"^\d+\.\s*|\s*\(\d+자\)$", "", t.strip()) for t in section(md, "제목 후보").splitlines() if t.strip()]
     title_rows = "".join(
         f'<div class="row"><span id="t{i}">{html.escape(t)}</span><button onclick="copyText(\'t{i}\',this)">복사</button></div>'
         for i, t in enumerate(titles))
