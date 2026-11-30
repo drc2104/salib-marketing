@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 FONT = ROOT / "데이터" / "카드뉴스" / "글꼴"
 PHOTO = ROOT / "데이터" / "카드뉴스" / "사진"
 ART = ROOT / "데이터" / "카드뉴스" / "그림"  # ChatGPT로 만든 그림(인물 설정: 인물설정.png)
-CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+from chrome_path import CHROME  # 맥·윈도우 공용
 W, H = 1080, 1350
 
 # 글자 크기: 휴대폰(약 390pt 폭)에서 본문 17pt 이상, 작은 글씨 10.8pt 이상이 되게 잡았다(40~50대 독자).

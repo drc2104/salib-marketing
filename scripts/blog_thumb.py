@@ -16,7 +16,7 @@ from blog_page import IMG_DIR, section  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 FONT = ROOT / "데이터" / "카드뉴스" / "글꼴"
-CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+from chrome_path import CHROME  # 맥·윈도우 공용
 S = 1080
 MAX_CHARS = 26  # 두 줄 안에 들어가는 길이(72px, 줄당 약 13자)
 
