@@ -254,8 +254,19 @@
           </div>
         </div>
       </section>
+      <section id="prod-profit-sec">
+        <h2><span class="sn">4</span>상품군별 — 광고할수록 남나, 광고 말고 할 것</h2>
+        <p class="note">실적센터 마케팅 상세의 최근 30일 숫자입니다. 광고 뒤 남은 돈 = 광고로 판 매출에서 원가·수수료·광고비를 뺀 추정. 공헌이익은 모든 채널 합. 스토어 구매율이 평균의 70%보다 낮으면 광고보다 상세페이지를 먼저 봅니다.</p>
+        <div class="sm-tablewrap">
+          <table class="sm-table" id="prod-profit-table" data-source="prod_profit" data-row-key="상품군">
+            <thead><tr><th data-field="상품군">상품군</th><th class="num" data-field="매출_만">30일 매출</th><th class="num" data-field="광고비_만">광고비</th><th class="num" data-field="ROAS">ROAS</th><th class="num" data-field="광고뒤남은돈_만">광고 뒤 남은 돈</th><th class="num" data-field="공헌이익_만">공헌이익</th><th class="num" data-field="구매율">스토어 구매율</th><th data-field="판단">판단</th></tr></thead>
+            <tbody data-draw="prod-profit-body"></tbody>
+          </table>
+        </div>
+        <p class="note">자세한 원인과 다음 주 실험은 월요일 주간 리뷰('작업 성과' 탭 '이번 주 제안')에 나옵니다.</p>
+      </section>
       <section id="rep-stock-sec">
-        <h2><span class="sn">4</span>재고 — 광고 전에 확인</h2>
+        <h2><span class="sn">5</span>재고 — 광고 전에 확인</h2>
         <p class="note">쿠팡 로켓 8주 안 품절 예상 옵션.</p>
         <div class="sm-tablewrap">
           <table class="sm-table" id="rep-stock" data-source="rep_stock" data-row-key="제품,옵션">
@@ -1472,6 +1483,48 @@
       const sub = [r['기둥'], r['형식'], r['연결작업'] && `연결: ${r['연결작업']}`].filter(Boolean).join(' · ');
       if (sub) { const m = document.createElement('div'); m.className = 'memo'; m.textContent = sub; t.append(m); }
       tr.append(td(r['게시일'] || ''), td(r['채널'] || ''), t, td(f(r['D1_조회']), 'num'), td(f(r['D7_조회']), 'num strong'), td(pct(r['D7_비팔로워비율']), 'num'), td(f(r['D7_저장']), 'num'), td(f(r['D7_팔로우']), 'num'));
+      return tr;
+    }));
+  });
+  // 상품군별 손익: 실적센터 마케팅 상세(scripts/product_profit_extract.js) 세 표를 상품군으로 합친다
+  dash.calc('prod_profit', {
+    title: '상품군별 광고 손익과 판단', description: '광고 손익(상품별 광고 뒤 남은 돈)·공헌이익(채널 합)·스토어 구매율을 상품군으로 합치고, 광고 뒤 남은 돈과 광고 주문으로 판단을 붙인다',
+    inputs: ['prod_ads', 'prod_contrib', 'prod_funnel'],
+    fn: (ads, contrib, funnel) => {
+      const n = (v) => (v === null || v === undefined || v === '' ? null : Number(v));
+      const by = new Map();
+      const g = (k) => { if (!by.has(k)) by.set(k, { '상품군': k, '매출_만': 0, '공헌이익_만': null, '광고비_만': null, 'ROAS': null, '광고뒤남은돈_만': null, '광고주문': null, '구매율': null }); return by.get(k); };
+      for (const r of contrib) {
+        if (r['상품군'] === '(채널 합계)' || r['상품군'] === '기타 상품') continue;
+        const x = g(r['상품군']); x['매출_만'] += n(r['매출_만']) || 0;
+        if (n(r['공헌이익_만']) !== null) x['공헌이익_만'] = (x['공헌이익_만'] || 0) + n(r['공헌이익_만']);
+      }
+      for (const r of ads) { const x = g(r['상품군']); x['광고비_만'] = n(r['광고비_만']); x['ROAS'] = n(r['ROAS']); x['광고뒤남은돈_만'] = n(r['광고뒤남은돈_만']); x['광고주문'] = n(r['광고주문']); }
+      const tv = d3.sum(funnel, (r) => n(r['방문'])), tb = d3.sum(funnel, (r) => n(r['구매']));
+      const avg = tv ? tb / tv : null;
+      for (const r of funnel) { const x = g(r['상품군']); x['구매율'] = n(r['방문']) ? Math.round(n(r['구매']) / n(r['방문']) * 1000) / 10 : null; x['낮은구매율'] = avg !== null && n(r['방문']) >= 50 && n(r['구매']) / n(r['방문']) < avg * 0.7; }
+      return [...by.values()].map((x) => {
+        let j = '광고 없음';
+        if (x['광고비_만'] > 0) j = x['광고뒤남은돈_만'] >= 0 ? '광고 유지' : (x['광고주문'] ? '광고 줄이고 다른 방법' : '광고 끄고 다른 방법');
+        if (x['낮은구매율']) j += ' · 상세페이지 먼저';
+        return { ...x, '공헌이익_만': x['공헌이익_만'] === null ? null : Math.round(x['공헌이익_만'] * 10) / 10, '매출_만': Math.round(x['매출_만']), '판단': j };
+      }).sort((a, b) => (a['광고뒤남은돈_만'] ?? 0) - (b['광고뒤남은돈_만'] ?? 0) || b['매출_만'] - a['매출_만']);
+    },
+  });
+  dash.draw('prod-profit-body', (el) => {
+    const d = dash.data('prod_profit');
+    if (d.status === 'error') return failRow(el, 8, '상품군 손익을 불러오지 못했습니다.');
+    if (d.status !== 'ok' || !d.data) return el.replaceChildren();
+    const man = (v) => (v === null || v === undefined ? '—' : `${nf.format(v)}만`);
+    el.replaceChildren(...d.data.map((r) => {
+      const tr = document.createElement('tr'); tr.dataset.key = encodeURIComponent(r['상품군']);
+      const left = td(r['광고뒤남은돈_만'] === null ? '—' : `${r['광고뒤남은돈_만'] > 0 ? '+' : ''}${nf.format(r['광고뒤남은돈_만'])}만`, 'num strong');
+      if (r['광고뒤남은돈_만'] !== null && r['광고뒤남은돈_만'] !== 0) left.classList.add(r['광고뒤남은돈_만'] > 0 ? 'sm-pos' : 'sm-neg');
+      const rate = td(r['구매율'] === null ? '—' : `${r['구매율']}%`, 'num');
+      if (r['낮은구매율']) rate.classList.add('sm-neg');
+      const judge = td(r['판단']);
+      if (/끄고|줄이고/.test(r['판단'])) judge.className = 'strong';
+      tr.append(td(r['상품군'], 'strong'), td(man(r['매출_만']), 'num'), td(man(r['광고비_만']), 'num'), td(r['ROAS'] === null ? '—' : `${r['ROAS']}%`, 'num'), left, td(man(r['공헌이익_만']), 'num'), rate, judge);
       return tr;
     }));
   });

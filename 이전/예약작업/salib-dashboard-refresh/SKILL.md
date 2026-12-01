@@ -64,10 +64,11 @@ JSON.stringify({html: html.length, mp4: mp4?mp4.size:0})
 4. `python3 scripts/action_effects.py 데이터/작업등록` → `데이터/작업성과.csv`. 이 파일을 asset 으로 올리고 `datasets/effects` 를 A-6 방식으로 갱신한다(source.url, updated). 성공하면 옛 asset 을 지운다.
 5. `python3 scripts/action_effects.py --moves 데이터/작업등록` 출력을 E(매일 진단)에 넘긴다.
 
-## A5. 상품군별 광고 손익 (월요일 10시 실행에서만, A4 뒤. 2026-12-01 주간 리뷰용)
+## A5. 상품군별 광고 손익 (10시 실행에서만, A4 뒤. 2026-12-01 주간 리뷰용, 같은 날 마케터 요청으로 대시보드 '매출·광고' 4번에도 올리며 매일로)
 읽기만 한다. 실적센터 '마케팅 상세'의 하위 탭(상품·공헌이익)은 화면에 모두 들어 있어 아무것도 누르지 않는다.
 1. 내장 브라우저로 https://drc-siljeok.vercel.app/#/mkt 를 열고 `scripts/product_profit_extract.js` 내용을 Read 로 읽어 그대로 javascript_tool 로 실행한다.
 2. `오류` 가 비어 있지 않으면 보고에 적는다. `광고손익`·`공헌이익`·`스토어전환` 을 각각 `데이터/상품군_광고손익.csv`·`데이터/상품군_공헌이익.csv`·`데이터/상품군_스토어전환.csv` 에 덮어쓴다. `기준일` 이 A 의 기준일과 다르면 보고에 적는다.
+3. 세 파일을 asset 으로 하나씩 올리고 `datasets/prod_ads`(광고손익)·`datasets/prod_contrib`(공헌이익)·`datasets/prod_funnel`(스토어전환)을 A-6 방식으로 갱신한다(source.url, updated, description 의 '기준일 …'). 성공하면 옛 asset 을 지운다.
 
 ## B. 유튜브 조회수 (실행 시각과 상관없이, `데이터/youtube_기록.csv` 에 오늘 날짜가 이미 있으면 건너뜀)
 1. `python3 scripts/collect_youtube.py`
