@@ -362,8 +362,55 @@
 
     <!-- 올리기·입력 -->
     <div class="sm-panel" id="input" role="tabpanel" aria-labelledby="tab-input" hidden>
+      <section id="action-register">
+        <h2><span class="sn">1</span>작업 등록 <span class="tag t-dec">하기 전에 먼저</span></h2>
+        <p class="note">상세페이지·쿠폰·이벤트·콘텐츠·광고·상품명을 바꾸기 전에 적어 두면, 시작일 전과 비교해 D+1·D+7·D+14·D+30 변화를 자동으로 계산합니다. 상품번호는 스토어 주소 끝의 숫자입니다.</p>
+        <form class="sm-form" id="action-form">
+          <label for="a-start">시작일<input id="a-start" name="start" type="date" required></label>
+          <label for="a-kind">종류
+            <select id="a-kind" name="kind" required>
+              <option>상세페이지</option><option>쿠폰/이벤트</option><option>콘텐츠</option><option>광고</option><option>상품명</option><option>기타</option>
+            </select>
+          </label>
+          <label for="a-prod">대상 상품(상품군)<input id="a-prod" name="prod" list="a-prod-list" required placeholder="예: 안심퀸 프리미엄"></label>
+          <datalist id="a-prod-list">
+            <option value="전체 상품"></option><option value="안심퀸 프리미엄"></option><option value="안심퀸 오가닉"></option><option value="방탄팬티"></option><option value="감쪽안심"></option><option value="맥시베이직"></option><option value="맥시텐셀"></option><option value="맥시파워넷"></option><option value="맥시 3종"></option><option value="미디베이직"></option><option value="미디플라워"></option><option value="모달 심리스"></option><option value="바름"></option><option value="프리미엄 데오"></option><option value="프리미엄 뷰티"></option>
+          </datalist>
+          <label for="a-ss">스마트스토어 상품번호<input id="a-ss" name="ss" inputmode="numeric" pattern="[0-9, ]*" placeholder="여러 개는 쉼표로"></label>
+          <label for="a-cp">쿠팡 상품번호<input id="a-cp" name="cp" inputmode="numeric" pattern="[0-9, ]*" placeholder="여러 개는 쉼표로"></label>
+          <label for="a-ch">채널
+            <select id="a-ch" name="ch" required>
+              <option>스마트스토어+쿠팡</option><option>스마트스토어</option><option>쿠팡</option><option>자사몰</option><option>네이버 블로그</option><option>인스타그램</option><option>유튜브</option><option>스레드</option><option>X</option><option>틱톡</option><option>여러 채널</option>
+            </select>
+          </label>
+          <label for="a-what">무엇을 바꿨나<input id="a-what" name="what" required placeholder="예: 장바구니 쿠폰 10% (블랙프라이데이)"></label>
+          <label for="a-hyp">가설<input id="a-hyp" name="hyp" placeholder="예: 장바구니 이탈이 줄어 결제건수가 는다"></label>
+          <label for="a-metric">볼 지표
+            <select id="a-metric" name="metric">
+              <option>매출</option><option>결제건수</option><option>전환율</option><option>방문</option><option>조회수</option><option>팔로워</option>
+            </select>
+          </label>
+          <label for="a-base">기준 기간
+            <select id="a-base" name="base">
+              <option>시작 전 같은 길이</option><option>시작 전 7일</option><option>시작 전 14일</option><option>시작 전 30일</option>
+            </select>
+          </label>
+          <button class="btn" type="submit" id="a-save">등록</button>
+        </form>
+        <p class="ok-msg" id="action-ok" hidden>등록했습니다.</p>
+        <p class="fail-msg" id="action-fail" hidden>등록하지 못했습니다. 이 대시보드를 편집할 수 있는 사람만 등록할 수 있습니다.</p>
+        <details class="fold" id="action-list" open>
+          <summary>등록한 작업</summary>
+          <div class="sm-tablewrap">
+            <table class="sm-table" id="action-table" data-source="actions" data-row-key="id">
+              <thead><tr><th data-field="시작일">시작일</th><th data-field="종류">종류</th><th data-field="대상상품">대상 상품</th><th data-field="채널">채널</th><th data-field="무엇">무엇을 바꿨나</th><th data-field="볼지표">볼 지표</th><th data-field="등록일">등록일</th></tr></thead>
+              <tbody data-draw="actions-body"></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
       <section id="blog-upload">
-        <h2><span class="sn">1</span>블로그 통계 올리기 <span class="tag t-warn">매주 월요일 8:30</span></h2>
+        <h2><span class="sn">2</span>블로그 통계 올리기 <span class="tag t-warn">매주 월요일 8:30</span></h2>
         <ol class="steps">
           <li><a class="btn line" href="https://admin.blog.naver.com/salib_official/stat/download" target="_blank" rel="noopener">블로그 지표 다운로드 열기 ↗</a></li>
           <li>아래 5가지를 하나씩 골라 <b>지표 다운로드</b>를 누릅니다. 기간은 그대로(최근 90일).
@@ -390,7 +437,7 @@
         </details>
       </section>
       <section id="manual">
-        <h2><span class="sn">2</span>직접 입력</h2>
+        <h2><span class="sn">3</span>직접 입력</h2>
         <p class="note">자동으로 못 가져온 날만 적어 주세요. 같은 날짜·채널로 다시 저장하면 덮어씁니다.</p>
         <form class="sm-form" id="channel-form">
           <label for="f-date">날짜<input id="f-date" name="date" type="date" required></label>
@@ -409,7 +456,7 @@
         <p class="fail-msg" id="saved-fail" hidden>저장하지 못했습니다. 이 대시보드를 편집할 수 있는 사람만 저장할 수 있습니다.</p>
       </section>
       <section id="stat-links-sec">
-        <h2><span class="sn">3</span>통계 바로가기</h2>
+        <h2><span class="sn">4</span>통계 바로가기</h2>
         <div class="links" id="stat-links">
           <a class="manual" href="https://admin.blog.naver.com/salib_official/stat/download" target="_blank" rel="noopener"><b>네이버 블로그</b><span>매주 엑셀 올리기</span></a>
           <a href="https://www.instagram.com/accounts/insights/?timeframe=30" target="_blank" rel="noopener"><b>인스타그램 인사이트</b><span>자동 수집</span></a>
@@ -1103,6 +1150,47 @@
       } catch { ok = false; }
       document.querySelectorAll('#saved-ok').forEach((p) => { p.hidden = !ok; });
       document.querySelectorAll('#saved-fail').forEach((p) => { p.hidden = ok; });
+    });
+  });
+
+  // 작업 등록부: data/team/actions 에 한 작업 한 문서. 변화 계산은 scripts/action_effects.py 가 한다
+  dash.draw('actions-body', (el) => {
+    const d = dash.data('actions');
+    if (d.status === 'error') return failRow(el, 7, '등록한 작업을 불러오지 못했습니다.');
+    if (d.status !== 'ok') return el.replaceChildren();
+    if (!d.data.length) return failRow(el, 7, '아직 등록한 작업이 없습니다.');
+    const rows = [...d.data].sort((a, b) => String(b['시작일']).localeCompare(String(a['시작일'])));
+    el.replaceChildren(...rows.map((r) => {
+      const tr = document.createElement('tr'); tr.dataset.key = encodeURIComponent(r.id);
+      const ids = [r['스마트스토어상품번호'] && `스토어 ${r['스마트스토어상품번호']}`, r['쿠팡상품번호'] && `쿠팡 ${r['쿠팡상품번호']}`].filter(Boolean).join(' · ');
+      const prod = td(r['대상상품'] || '', 'strong');
+      if (ids) { const sm = document.createElement('div'); sm.className = 'memo'; sm.textContent = ids; prod.append(sm); }
+      tr.append(td(r['시작일'] || ''), td(r['종류'] || ''), prod, td(r['채널'] || ''), td(r['무엇'] || '', 'memo'), td(r['볼지표'] || ''), td(r['등록일'] || ''));
+      return tr;
+    }));
+  });
+  document.querySelectorAll('#a-start').forEach((i) => { if (!i.value) i.value = d3.timeFormat('%Y-%m-%d')(new Date()); });
+  document.querySelectorAll('#action-form').forEach((form) => {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const g = (k) => String(fd.get(k) || '').trim();
+      const start = g('start');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(start) || !g('prod') || !g('what')) return;
+      const now = new Date();
+      const row = {
+        '등록일': d3.timeFormat('%Y-%m-%d')(now), '시작일': start, '종류': g('kind'), '대상상품': g('prod'),
+        '스마트스토어상품번호': g('ss').replace(/\s/g, ''), '쿠팡상품번호': g('cp').replace(/\s/g, ''), '채널': g('ch'),
+        '무엇': g('what'), '가설': g('hyp'), '볼지표': g('metric'), '기준기간': g('base'), '등록': '대시보드',
+      };
+      let ok = true;
+      try {
+        const db = await claude.use('db');
+        await db.doc(`data/team/actions/${start}_${now.getTime()}`).set(row);
+      } catch { ok = false; }
+      document.querySelectorAll('#action-ok').forEach((p) => { p.hidden = !ok; });
+      document.querySelectorAll('#action-fail').forEach((p) => { p.hidden = ok; });
+      if (ok) form.querySelectorAll('#a-what, #a-hyp, #a-ss, #a-cp').forEach((i) => { i.value = ''; });
     });
   });
 </script>
