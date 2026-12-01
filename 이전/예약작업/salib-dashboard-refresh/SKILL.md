@@ -56,6 +56,14 @@ JSON.stringify({html: html.length, mp4: mp4?mp4.size:0})
 6. `리포트번들.json` 을 asset 으로 올리고 `datasets/rep_bundle` 을 A-6 방식으로 갱신한다(format "json" 그대로, description 끝 날짜). 성공하면 옛 번들 asset 과 옛 영상 asset 을 지운다.
 7. 확인: 대시보드 `data/users/me/check` 가 failed 면 보고한다.
 
+## A4. 상품별 하루 매출과 작업 성과 (10시 실행에서만, A2 뒤. 2026-12-01 부사장님 피드백, 설계: `기록/회의/2026-12-01_피드백_반영_설계.md`)
+읽기만 한다. 실적센터의 통합실적 엑셀을 브라우저 안에서 읽을 뿐 내려받아 저장하지 않는다.
+1. 내장 브라우저의 실적센터 탭(https://drc-siljeok.vercel.app/ 아무 화면)에서 `scripts/product_daily_extract.js` 내용을 Read 로 읽어 그대로 javascript_tool 로 실행한다. 돌아온 JSON 에 `오류` 가 있으면 보고에 적고 A4 를 끝낸다(엑셀 모양이 바뀐 것).
+2. JSON 의 `csv` 를 그대로 `데이터/상품_일별.csv` 에 덮어쓴다(엑셀에 지난 날짜가 모두 있어 덧붙이지 않는다). `마지막날` 이 A 의 기준일과 다르면 보고에 적는다.
+3. ArtifactData list(url=대시보드, collection `data/team/actions`, query.limit 1000, out_dir `/Users/echo/Desktop/salib-marketing/데이터/작업등록`)로 작업 등록부를 받는다(저장소에 백업으로도 남는다).
+4. `python3 scripts/action_effects.py 데이터/작업등록` → `데이터/작업성과.csv`. 이 파일을 asset 으로 올리고 `datasets/effects` 를 A-6 방식으로 갱신한다(source.url, updated). 성공하면 옛 asset 을 지운다.
+5. `python3 scripts/action_effects.py --moves 데이터/작업등록` 출력을 E(매일 진단)에 넘긴다.
+
 ## B. 유튜브 조회수 (실행 시각과 상관없이, `데이터/youtube_기록.csv` 에 오늘 날짜가 이미 있으면 건너뜀)
 1. `python3 scripts/collect_youtube.py`
 2. `datasets/youtube` 를 A-5, A-6 과 같은 방식으로 갱신한다(description: "유튜브 채널 공개 RSS에서 모은 최근 영상 15개의 조회수와 좋아요 (<오늘> 수집).").
@@ -112,7 +120,7 @@ Claude in Chrome(mcp__claude-in-chrome__) 도구를 쓴다. 먼저 tabs_context_
 
 ## D. 마무리
 - 대시보드 `data/users/me/check` 를 읽어 passed/failed 를 확인한다.
-- 보고 4줄: 실적센터 반영 여부와 기준일 / 어제 온라인 매출과 이번 달 누계(변화율) / 유튜브 총 조회수와 전날보다 많이 오른 영상 1개(데이터/youtube_기록.csv 비교) / 채널별 팔로워·하루 평균 조회수와 지난 기록 대비 증감, 못 가져온 채널(로그인 필요 등).
-- 그 밖의 문서·파일은 고치지 않는다(F의 카드뉴스 폴더·그림, G의 현황판 위쪽 네 칸, H의 키워드 지도·주간 키워드 파일, I의 카드뉴스 재료 파일은 예외).
+- 보고 5줄: 실적센터 반영 여부와 기준일 / 작업 성과(새로 판정이 나온 작업 수, 등록 안 된 큰 변화 수) / 어제 온라인 매출과 이번 달 누계(변화율) / 유튜브 총 조회수와 전날보다 많이 오른 영상 1개(데이터/youtube_기록.csv 비교) / 채널별 팔로워·하루 평균 조회수와 지난 기록 대비 증감, 못 가져온 채널(로그인 필요 등).
+- 그 밖의 문서·파일은 고치지 않는다(F의 카드뉴스 폴더·그림, G의 현황판 위쪽 네 칸, H의 키워드 지도·주간 키워드 파일, I의 카드뉴스 재료 파일, A4의 상품_일별·작업성과·작업등록 파일은 예외).
 - 커밋 전에 예약 작업 지시문 사본을 맞춘다(이전 대비, 2026-11-30): `for d in ~/.claude/scheduled-tasks/salib-*/; do mkdir -p "이전/예약작업/$(basename $d)" && cp "$d/SKILL.md" "이전/예약작업/$(basename $d)/"; done`
 - 마지막으로 바뀐 파일을 커밋하고 올린다: `git add -A && git commit -m "아침 갱신 <오늘> <8시|10시>" && git push origin main` (바뀐 것이 없으면 건너뜀). 푸시가 거절되면 `git pull --rebase origin main` 후 한 번만 다시 푸시하고, 그래도 안 되면 보고한다.

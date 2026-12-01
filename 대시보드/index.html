@@ -128,6 +128,12 @@
   .links a { display: grid; gap: 2px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); color: var(--ink); text-decoration: none; transition: border-color .15s; }
   .links a:hover { border-color: var(--acc); } .links b::after { content: " ↗"; color: var(--sub); } .links span { font-size: 13px; color: var(--sub); }
   .links a.manual { border-left: 4px solid var(--warn); }
+  .a-form .wide, .a-form .chips { grid-column: 1 / -1; }
+  .a-kind { display: contents; } .a-kind[hidden] { display: none; }
+  .chips { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; } .chips legend { font-size: 13.5px; color: var(--sub); margin-bottom: 6px; padding: 0; }
+  .chip { display: inline-flex; gap: 5px; align-items: center; font-size: 14px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; color: var(--ink) !important; }
+  .chip:has(input:checked) { border-color: var(--acc); background: var(--soft); font-weight: 700; }
+  .sm-table .mini { font: inherit; font-size: 13px; padding: 3px 8px; margin: 0 4px 4px 0; border: 1px solid var(--line); border-radius: 4px; background: none; color: var(--ink); cursor: pointer; }
   .ok-msg { color: var(--up); font-weight: 700; } .fail-msg { color: var(--down); font-weight: 700; }
 
   /* 실적 리포트 원본 틀: 바탕을 칠하지 않는다(원본 :host 색이 보이게) */
@@ -184,6 +190,7 @@
     <button class="sm-tab" role="tab" id="tab-channels" aria-controls="channels" aria-selected="false" data-panel="channels">채널</button>
     <button class="sm-tab" role="tab" id="tab-blog" aria-controls="blog" aria-selected="false" data-panel="blog">블로그</button>
     <button class="sm-tab" role="tab" id="tab-youtube" aria-controls="youtube" aria-selected="false" data-panel="youtube">유튜브</button>
+    <button class="sm-tab" role="tab" id="tab-effects" aria-controls="effects" aria-selected="false" data-panel="effects">작업 성과</button>
     <button class="sm-tab" role="tab" id="tab-input" aria-controls="input" aria-selected="false" data-panel="input">올리기·입력</button>
   </nav>
 
@@ -360,50 +367,72 @@
       </section>
     </div>
 
+    <!-- 작업 성과 -->
+    <div class="sm-panel" id="effects" role="tabpanel" aria-labelledby="tab-effects" hidden>
+      <section id="effects-sec">
+        <h2><span class="sn">1</span>등록한 작업의 변화</h2>
+        <p class="note">시작 전 같은 길이 기간과 하루 평균을 비교합니다. 판정은 스마트스토어·쿠팡 판매자(윙)·자사몰 매출로만 하고(±10%면 그대로), 쿠팡 로켓배송은 입고 기준이라 참고로만 봅니다. D+1은 참고, 주문이 적으면 판단을 미룹니다. 같은 기간 다른 작업·계절 영향도 섞이므로 효과로 단정하지 않습니다.</p>
+        <div class="sm-tablewrap">
+          <table class="sm-table" id="effects-table" data-source="effects" data-row-key="id">
+            <thead><tr><th data-field="무엇">작업</th><th data-field="판정">D+1</th><th data-field="판정">D+7</th><th data-field="판정">D+14</th><th data-field="판정">D+30</th><th data-field="겹친작업">참고</th></tr></thead>
+            <tbody data-draw="effects-body"></tbody>
+          </table>
+        </div>
+        <p class="note">매일 평일 10시 30분, 실적센터 통합실적 엑셀의 상품별 하루 매출로 다시 계산합니다.</p>
+      </section>
+    </div>
+
     <!-- 올리기·입력 -->
     <div class="sm-panel" id="input" role="tabpanel" aria-labelledby="tab-input" hidden>
       <section id="action-register">
         <h2><span class="sn">1</span>작업 등록 <span class="tag t-dec">하기 전에 먼저</span></h2>
-        <p class="note">상세페이지·쿠폰·이벤트·콘텐츠·광고·상품명을 바꾸기 전에 적어 두면, 시작일 전과 비교해 D+1·D+7·D+14·D+30 변화를 자동으로 계산합니다. 상품번호는 스토어 주소 끝의 숫자입니다.</p>
-        <form class="sm-form" id="action-form">
+        <p class="note">상세페이지·쿠폰·광고·상품명·가격을 바꾸기 전에 등록하면 시작 전과 비교한 D+1·D+7·D+14·D+30 변화가 '작업 성과' 탭에 자동으로 나옵니다.</p>
+        <form class="sm-form a-form" id="action-form">
           <label for="a-start">시작일<input id="a-start" name="start" type="date" required></label>
           <label for="a-kind">종류
-            <select id="a-kind" name="kind" required>
-              <option>상세페이지</option><option>쿠폰/이벤트</option><option>콘텐츠</option><option>광고</option><option>상품명</option><option>기타</option>
-            </select>
+            <select id="a-kind" name="kind" required><option>상세페이지</option><option>쿠폰/이벤트</option><option>광고</option><option>상품명</option><option>가격</option><option>기타</option></select>
           </label>
-          <label for="a-prod">대상 상품(상품군)<input id="a-prod" name="prod" list="a-prod-list" required placeholder="예: 안심퀸 프리미엄"></label>
-          <datalist id="a-prod-list">
-            <option value="전체 상품"></option><option value="안심퀸 프리미엄"></option><option value="안심퀸 오가닉"></option><option value="방탄팬티"></option><option value="감쪽안심"></option><option value="맥시베이직"></option><option value="맥시텐셀"></option><option value="맥시파워넷"></option><option value="맥시 3종"></option><option value="미디베이직"></option><option value="미디플라워"></option><option value="모달 심리스"></option><option value="바름"></option><option value="프리미엄 데오"></option><option value="프리미엄 뷰티"></option>
-          </datalist>
-          <label for="a-ss">스마트스토어 상품번호<input id="a-ss" name="ss" inputmode="numeric" pattern="[0-9, ]*" placeholder="여러 개는 쉼표로"></label>
-          <label for="a-cp">쿠팡 상품번호<input id="a-cp" name="cp" inputmode="numeric" pattern="[0-9, ]*" placeholder="여러 개는 쉼표로"></label>
-          <label for="a-ch">채널
-            <select id="a-ch" name="ch" required>
-              <option>스마트스토어+쿠팡</option><option>스마트스토어</option><option>쿠팡</option><option>자사몰</option><option>네이버 블로그</option><option>인스타그램</option><option>유튜브</option><option>스레드</option><option>X</option><option>틱톡</option><option>여러 채널</option>
-            </select>
-          </label>
-          <label for="a-what">무엇을 바꿨나<input id="a-what" name="what" required placeholder="예: 장바구니 쿠폰 10% (블랙프라이데이)"></label>
-          <label for="a-hyp">가설<input id="a-hyp" name="hyp" placeholder="예: 장바구니 이탈이 줄어 결제건수가 는다"></label>
-          <label for="a-metric">볼 지표
-            <select id="a-metric" name="metric">
-              <option>매출</option><option>결제건수</option><option>전환율</option><option>방문</option><option>조회수</option><option>팔로워</option>
-            </select>
-          </label>
-          <label for="a-base">기준 기간
-            <select id="a-base" name="base">
-              <option>시작 전 같은 길이</option><option>시작 전 7일</option><option>시작 전 14일</option><option>시작 전 30일</option>
-            </select>
-          </label>
+          <div class="a-kind" data-kind="상세페이지">
+            <label>무엇을<select class="a-item" aria-label="상세페이지 무엇을"><option>썸네일</option><option>첫 화면</option><option>가격·혜택 표시</option><option>리뷰·후기</option><option>상세 설명</option><option>옵션 구성</option></select></label>
+            <label>얼마나<select class="a-level" aria-label="상세페이지 얼마나"><option>새로 만들기</option><option>일부 수정</option><option>순서 바꾸기</option></select></label>
+          </div>
+          <div class="a-kind" data-kind="쿠폰/이벤트" hidden>
+            <label>무엇을<select class="a-item" aria-label="쿠폰/이벤트 무엇을"><option>장바구니 쿠폰</option><option>상품 쿠폰</option><option>묶음·증정</option><option>타임딜·기획전</option><option>리뷰 이벤트</option></select></label>
+            <label>할인 폭<select class="a-level" aria-label="쿠폰/이벤트 할인 폭"><option>5% 이하</option><option>10%</option><option>15%</option><option>20% 이상</option><option>정액</option></select></label>
+          </div>
+          <div class="a-kind" data-kind="광고" hidden>
+            <label>무엇을<select class="a-item" aria-label="광고 무엇을"><option>켜기</option><option>끄기</option><option>예산 올리기</option><option>예산 내리기</option><option>키워드 추가</option><option>키워드 제외</option><option>소재 교체</option></select></label>
+            <label>플랫폼<select class="a-level" aria-label="광고 플랫폼"><option>네이버</option><option>쿠팡</option></select></label>
+          </div>
+          <div class="a-kind" data-kind="상품명" hidden>
+            <label>무엇을<select class="a-item" aria-label="상품명 무엇을"><option>검색어 추가</option><option>순서 바꾸기</option><option>전부 바꾸기</option></select></label>
+          </div>
+          <div class="a-kind" data-kind="가격" hidden>
+            <label>무엇을<select class="a-item" aria-label="가격 무엇을"><option>내리기</option><option>올리기</option><option>묶음 가격</option></select></label>
+          </div>
+          <fieldset class="chips" id="a-groups"><legend>상품군 (여러 개 가능)</legend><label class="chip"><input type="checkbox" name="grp" value="전체 상품">전체 상품</label><label class="chip"><input type="checkbox" name="grp" value="안심퀸 프리미엄">안심퀸 프리미엄</label><label class="chip"><input type="checkbox" name="grp" value="안심퀸 오가닉">안심퀸 오가닉</label><label class="chip"><input type="checkbox" name="grp" value="방탄팬티">방탄팬티</label><label class="chip"><input type="checkbox" name="grp" value="감쪽안심">감쪽안심</label><label class="chip"><input type="checkbox" name="grp" value="모달 심리스">모달 심리스</label><label class="chip"><input type="checkbox" name="grp" value="맥시베이직">맥시베이직</label><label class="chip"><input type="checkbox" name="grp" value="맥시텐셀">맥시텐셀</label><label class="chip"><input type="checkbox" name="grp" value="맥시파워넷">맥시파워넷</label><label class="chip"><input type="checkbox" name="grp" value="맥시 3종">맥시 3종</label><label class="chip"><input type="checkbox" name="grp" value="미디베이직">미디베이직</label><label class="chip"><input type="checkbox" name="grp" value="미디플라워">미디플라워</label><label class="chip"><input type="checkbox" name="grp" value="프리미엄 데오">프리미엄 데오</label><label class="chip"><input type="checkbox" name="grp" value="프리미엄 뷰티">프리미엄 뷰티</label><label class="chip"><input type="checkbox" name="grp" value="바름">바름</label></fieldset>
+          <label class="wide" for="a-memo">메모 (선택)<input id="a-memo" name="memo" placeholder="예: 썸네일을 모델 사진으로"></label>
+          <details class="fold wide" id="a-more">
+            <summary>더 적기 (선택)</summary>
+            <div class="sm-form">
+              <label for="a-end">끝날 날<input id="a-end" name="end" type="date"></label>
+              <label for="a-hyp">가설<input id="a-hyp" name="hyp" placeholder="○○하면 ○○가 오를 것이다"></label>
+              <label for="a-why">근거<input id="a-why" name="why" placeholder="왜 하는지, 데이터나 링크"></label>
+              <label for="a-from">어느 제안에서<input id="a-from" name="from" placeholder="직접"></label>
+            </div>
+          </details>
           <button class="btn" type="submit" id="a-save">등록</button>
+          <button class="btn line" type="button" id="a-new" hidden>새로 등록으로</button>
         </form>
-        <p class="ok-msg" id="action-ok" hidden>등록했습니다.</p>
-        <p class="fail-msg" id="action-fail" hidden>등록하지 못했습니다. 이 대시보드를 편집할 수 있는 사람만 등록할 수 있습니다.</p>
+        <p class="note" data-draw="a-editing" aria-live="polite"></p>
+        <p class="fail-msg" id="action-need" hidden>상품군을 하나 이상 골라 주세요.</p>
+        <p class="ok-msg" id="action-ok" hidden>저장했습니다.</p>
+        <p class="fail-msg" id="action-fail" hidden>저장하지 못했습니다. 이 대시보드를 편집할 수 있는 사람만 등록할 수 있습니다.</p>
         <details class="fold" id="action-list" open>
           <summary>등록한 작업</summary>
           <div class="sm-tablewrap">
             <table class="sm-table" id="action-table" data-source="actions" data-row-key="id">
-              <thead><tr><th data-field="시작일">시작일</th><th data-field="종류">종류</th><th data-field="대상상품">대상 상품</th><th data-field="채널">채널</th><th data-field="무엇">무엇을 바꿨나</th><th data-field="볼지표">볼 지표</th><th data-field="등록일">등록일</th></tr></thead>
+              <thead><tr><th data-field="시작일">시작일</th><th data-field="종류">종류</th><th data-field="상품군">상품군</th><th data-field="무엇">무엇을</th><th data-field="상태">상태</th><th>바꾸기</th></tr></thead>
               <tbody data-draw="actions-body"></tbody>
             </table>
           </div>
@@ -492,7 +521,7 @@
   }
   document.querySelectorAll('.sm-tab').forEach((b) => b.addEventListener('click', () => { showTab(b.dataset.panel); dash.setLink(b.dataset.panel); }));
   const startTab = (location.hash || '').slice(1);
-  if (['overview', 'sales', 'report', 'channels', 'blog', 'youtube', 'input'].includes(startTab)) showTab(startTab);
+  if (['overview', 'sales', 'report', 'channels', 'blog', 'youtube', 'effects', 'input'].includes(startTab)) showTab(startTab);
 
   dash.calc('yt_total', {
     title: '유튜브 최근 영상 조회수 합계', description: '최근 영상 15개의 조회수를 더한 값', inputs: ['youtube'],
@@ -1153,44 +1182,130 @@
     });
   });
 
-  // 작업 등록부: data/team/actions 에 한 작업 한 문서. 변화 계산은 scripts/action_effects.py 가 한다
+  // 작업 등록부: data/team/actions 에 한 작업 한 문서. 변화 계산은 scripts/action_effects.py (설계: 기록/회의/ 의 피드백_반영_설계.md)
+  const METRIC = { '상세페이지': '매출', '쿠폰/이벤트': '수량', '광고': '매출', '상품명': '수량', '가격': '수량', '기타': '매출' };
+  let editing = null; // 고치는 중인 작업 (문서 id 와 내용)
+  const today = () => d3.timeFormat('%Y-%m-%d')(new Date());
+  async function saveAction(id, data, merge) {
+    let ok = true;
+    try {
+      const db = await claude.use('db');
+      const ref = db.doc(`data/team/actions/${id}`);
+      await (merge ? ref.update(data) : ref.set(data));
+    } catch { ok = false; }
+    document.querySelectorAll('#action-ok').forEach((p) => { p.hidden = !ok; });
+    document.querySelectorAll('#action-fail').forEach((p) => { p.hidden = ok; });
+    return ok;
+  }
+  function showKind(form) {
+    const kind = form.querySelector('#a-kind')?.value;
+    form.querySelectorAll('.a-kind').forEach((k) => { k.hidden = k.dataset.kind !== kind; });
+  }
+  function resetForm(form) {
+    editing = null;
+    form.reset();
+    form.querySelectorAll('#a-start').forEach((i) => { i.value = today(); });
+    form.querySelectorAll('#a-new').forEach((b) => { b.hidden = true; });
+    showKind(form);
+    dash.draw('a-editing');
+  }
+  dash.draw('a-editing', (el) => { el.textContent = editing ? `고치는 중: ${editing.data['시작일'] || ''} ${editing.data['무엇'] || ''} — 바꾼 뒤 '등록'을 누르면 덮어씁니다.` : ''; });
   dash.draw('actions-body', (el) => {
     const d = dash.data('actions');
-    if (d.status === 'error') return failRow(el, 7, '등록한 작업을 불러오지 못했습니다.');
+    if (d.status === 'error') return failRow(el, 6, '등록한 작업을 불러오지 못했습니다.');
     if (d.status !== 'ok') return el.replaceChildren();
-    if (!d.data.length) return failRow(el, 7, '아직 등록한 작업이 없습니다.');
+    if (!d.data.length) return failRow(el, 6, '아직 등록한 작업이 없습니다.');
     const rows = [...d.data].sort((a, b) => String(b['시작일']).localeCompare(String(a['시작일'])));
     el.replaceChildren(...rows.map((r) => {
       const tr = document.createElement('tr'); tr.dataset.key = encodeURIComponent(r.id);
-      const ids = [r['스마트스토어상품번호'] && `스토어 ${r['스마트스토어상품번호']}`, r['쿠팡상품번호'] && `쿠팡 ${r['쿠팡상품번호']}`].filter(Boolean).join(' · ');
-      const prod = td(r['대상상품'] || '', 'strong');
-      if (ids) { const sm = document.createElement('div'); sm.className = 'memo'; sm.textContent = ids; prod.append(sm); }
-      tr.append(td(r['시작일'] || ''), td(r['종류'] || ''), prod, td(r['채널'] || ''), td(r['무엇'] || '', 'memo'), td(r['볼지표'] || ''), td(r['등록일'] || ''));
+      const what = td(r['무엇'] || '', 'strong');
+      if (r['메모']) { const m = document.createElement('div'); m.className = 'memo'; m.textContent = r['메모']; what.append(m); }
+      const st = r['상태'] || '진행';
+      const stc = td(st === '끝' && r['끝난날'] ? `끝 (${r['끝난날']})` : st);
+      if (st === '취소') tr.style.opacity = '0.5';
+      const act = document.createElement('td');
+      const btn = (label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'mini'; b.textContent = label; b.addEventListener('click', fn); act.append(b); };
+      if (st !== '취소') {
+        btn('고치기', () => {
+          document.querySelectorAll('#action-form').forEach((form) => {
+            editing = { id: r.id, data: r };
+            form.querySelectorAll('#a-start').forEach((i) => { i.value = r['시작일'] || ''; });
+            form.querySelectorAll('#a-kind').forEach((i) => { i.value = r['종류'] || '기타'; });
+            showKind(form);
+            form.querySelectorAll(`.a-kind[data-kind="${CSS.escape(r['종류'] || '')}"] .a-item`).forEach((i) => { i.value = r['항목'] || i.value; });
+            form.querySelectorAll(`.a-kind[data-kind="${CSS.escape(r['종류'] || '')}"] .a-level`).forEach((i) => { i.value = r['정도'] || i.value; });
+            const gs = String(r['상품군'] || '').split(',').map((x) => x.trim());
+            form.querySelectorAll('input[name="grp"]').forEach((c) => { c.checked = gs.includes(c.value); });
+            const set = (sel, v) => form.querySelectorAll(sel).forEach((i) => { i.value = v || ''; });
+            set('#a-memo', r['메모']); set('#a-end', r['끝난날']); set('#a-hyp', r['가설']); set('#a-why', r['근거']); set('#a-from', r['제안']);
+            form.querySelectorAll('#a-more').forEach((x) => { x.open = !!(r['끝난날'] || r['가설'] || r['근거'] || r['제안']); });
+            form.querySelectorAll('#a-new').forEach((b) => { b.hidden = false; });
+            dash.draw('a-editing');
+            form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        });
+        if (st !== '끝') btn('오늘 끝내기', () => saveAction(r.id, { '상태': '끝', '끝난날': today() }, true));
+        btn('취소', () => saveAction(r.id, { '상태': '취소' }, true));
+      }
+      tr.append(td(r['시작일'] || ''), td(r['종류'] || ''), td(r['상품군'] || ''), what, stc, act);
       return tr;
     }));
   });
-  document.querySelectorAll('#a-start').forEach((i) => { if (!i.value) i.value = d3.timeFormat('%Y-%m-%d')(new Date()); });
   document.querySelectorAll('#action-form').forEach((form) => {
+    resetForm(form);
+    form.querySelectorAll('#a-kind').forEach((s) => s.addEventListener('change', () => showKind(form)));
+    form.querySelectorAll('#a-new').forEach((b) => b.addEventListener('click', () => resetForm(form)));
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const fd = new FormData(form);
-      const g = (k) => String(fd.get(k) || '').trim();
-      const start = g('start');
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(start) || !g('prod') || !g('what')) return;
-      const now = new Date();
+      const v = (sel) => String(form.querySelector(sel)?.value || '').trim();
+      const start = v('#a-start');
+      const kind = v('#a-kind');
+      const groups = [...form.querySelectorAll('input[name="grp"]:checked')].map((c) => c.value);
+      document.querySelectorAll('#action-need').forEach((p) => { p.hidden = groups.length > 0; });
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(start) || !kind || !groups.length) return;
+      const box = form.querySelector(`.a-kind[data-kind="${CSS.escape(kind)}"]`);
+      const item = box?.querySelector('.a-item')?.value || '';
+      const level = box?.querySelector('.a-level')?.value || '';
+      const memo = v('#a-memo');
+      const end = v('#a-end');
       const row = {
-        '등록일': d3.timeFormat('%Y-%m-%d')(now), '시작일': start, '종류': g('kind'), '대상상품': g('prod'),
-        '스마트스토어상품번호': g('ss').replace(/\s/g, ''), '쿠팡상품번호': g('cp').replace(/\s/g, ''), '채널': g('ch'),
-        '무엇': g('what'), '가설': g('hyp'), '볼지표': g('metric'), '기준기간': g('base'), '등록': '대시보드',
+        '시작일': start, '종류': kind, '상품군': groups.includes('전체 상품') ? '전체 상품' : groups.join(', '),
+        '항목': item, '정도': level, '무엇': [item, level].filter(Boolean).join(' · ') || memo || kind, '메모': memo,
+        '끝난날': end, '가설': v('#a-hyp'), '근거': v('#a-why'), '제안': v('#a-from'),
+        '볼지표': METRIC[kind] || '매출', '기준기간': '시작 전 같은 길이',
+        '상태': end && end <= today() ? '끝' : (editing?.data['상태'] === '취소' ? '취소' : '진행'),
+        '등록일': editing?.data['등록일'] || today(),
       };
-      let ok = true;
-      try {
-        const db = await claude.use('db');
-        await db.doc(`data/team/actions/${start}_${now.getTime()}`).set(row);
-      } catch { ok = false; }
-      document.querySelectorAll('#action-ok').forEach((p) => { p.hidden = !ok; });
-      document.querySelectorAll('#action-fail').forEach((p) => { p.hidden = ok; });
-      if (ok) form.querySelectorAll('#a-what, #a-hyp, #a-ss, #a-cp').forEach((i) => { i.value = ''; });
+      const id = editing?.id || `${start}_${Date.now()}`;
+      if (await saveAction(id, row, false)) resetForm(form);
     });
+  });
+
+  // 작업 성과: scripts/action_effects.py 결과(데이터/작업성과.csv), 작업 하나에 D+1·7·14·30 네 줄
+  dash.draw('effects-body', (el) => {
+    const d = dash.data('effects');
+    if (d.status === 'error') return failRow(el, 6, '작업 성과를 불러오지 못했습니다.');
+    if (d.status !== 'ok') return el.replaceChildren();
+    if (!d.data.length) return failRow(el, 6, "아직 계산한 작업이 없습니다. '올리기·입력' 탭에서 작업을 등록하면 다음 평일 10시 30분부터 나옵니다.");
+    const by = d3.group(d.data, (r) => r.id);
+    const ids = [...by.keys()].sort((a, b) => String(by.get(b)[0]['시작일']).localeCompare(String(by.get(a)[0]['시작일'])));
+    el.replaceChildren(...ids.map((id) => {
+      const rs = by.get(id); const r0 = rs[0];
+      const tr = document.createElement('tr'); tr.dataset.key = encodeURIComponent(id);
+      const head = td(`${r0['시작일']} · ${r0['종류']}`, 'memo');
+      const b = document.createElement('div'); b.className = 'strong'; b.textContent = `${r0['상품군']} — ${r0['무엇']}`; head.prepend(b);
+      tr.append(head);
+      for (const n of ['D+1', 'D+7', 'D+14', 'D+30']) {
+        const r = rs.find((x) => x['기간'] === n) || {};
+        const c = td(r['판정'] || '—');
+        if (r['판정'] === '올랐다') c.className = 'sm-pos strong'; else if (r['판정'] === '떨어졌다') c.className = 'sm-neg strong';
+        const ch = r[r['볼지표'] === '수량' ? '수량변화율' : '매출변화율'];
+        if (ch) { const m = document.createElement('div'); m.className = 'memo'; m.textContent = `${r['볼지표']} ${ch} · 하루 ${f(Math.round(num(r['전_일평균매출']) / 1000))}→${f(Math.round(num(r['후_일평균매출']) / 1000))}천 원`; c.append(m); }
+        tr.append(c);
+      }
+      const last = rs.filter((x) => x['전_기간']).pop() || r0;
+      tr.append(td([last['겹친작업'] && `겹침: ${last['겹친작업']}`, last['로켓참고'], last['메모']].filter(Boolean).join(' · '), 'memo'));
+      return tr;
+    }));
   });
 </script>
