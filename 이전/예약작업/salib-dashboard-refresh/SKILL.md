@@ -87,7 +87,7 @@ Claude in Chrome(mcp__claude-in-chrome__) 도구를 쓴다. 먼저 tabs_context_
 | 유튜브 (youtube) | https://studio.youtube.com/channel/UCpGgCiEk6ari9FepSPKOw5Q/analytics/tab-overview/period-default | 기간일수 28, 조회수, 도달('월간 시청자'), 팔로워('총 구독자 수'). 메모: 시청 시간, 구독자 증감, 유입 경로 상위 2개, 신규 시청자 비중 |
 | 틱톡 (tiktok) | https://www.tiktok.com/tiktokstudio/analytics | 기간일수 7, 조회수('동영상 조회 수'), 반응('좋아요'), 프로필방문('프로필 조회 수'), 댓글. 메모: 트래픽 소스 상위, 검색 쿼리 상위 3개 |
 | X (x) | https://x.com/SALIB_X | 팔로워('N 팔로워'). 나머지는 null |
-| 인스타그램 bside (instagram_bside) | https://www.instagram.com/salib_care/ (2026-11-30 salib__bside에서 이름 변경. 채널 이름·키는 bside 그대로 둬 기록을 잇는다) | 팔로워('팔로워 N'). 메모: 게시물 수, 가장 최근 게시물 좋아요 수(게시물을 열어 '좋아요 N개'만 읽고 닫는다). 나머지는 null. 채널 이름은 "인스타그램(bside)" |
+| 인스타그램 bside (instagram_bside) | https://www.instagram.com/salib__care/ (2026-11-30 salib__bside에서 이름 변경. 밑줄 두 개, 2026-12-01 확인. 채널 이름·키는 bside 그대로 둬 기록을 잇는다) | 팔로워('팔로워 N'). 메모: 게시물 수, 가장 최근 게시물 좋아요 수(게시물을 열어 '좋아요 N개'만 읽고 닫는다). 나머지는 null. 채널 이름은 "인스타그램(bside)" |
 
 읽은 값은 ArtifactData batch 로 대시보드 `data/team/channels` 에 쓴다. 문서 id 는 `<오늘 YYYY-MM-DD>_<id 끝>`, 내용은
 `{"날짜": 오늘, "채널": "인스타그램"|"인스타그램(bside)"|"스레드"|"유튜브"|"틱톡"|"X", "팔로워": 숫자|null, "기간일수": 숫자|null, "조회수": 숫자|null, "도달": 숫자|null, "반응": 숫자|null, "프로필방문": 숫자|null, "댓글": 숫자|null, "메모": "한 줄"}`.
@@ -103,7 +103,14 @@ Claude in Chrome(mcp__claude-in-chrome__) 도구를 쓴다. 먼저 tabs_context_
 3. `데이터/블로그_일간.csv` 의 '조회수_일간' 마지막 7일 합을 구해 `data/team/channels` 에 문서 id `<마지막 날짜>_blog` 로 쓴다: `{"날짜": 마지막 날짜, "채널": "네이버 블로그", "팔로워": null, "기간일수": 7, "조회수": 7일 합, "도달": null, "반응": null, "프로필방문": null, "댓글": null, "메모": "최근 7일 N회(이전 7일 M회)"}`. 이미 있으면 읽고 if_version 으로 update.
 
 ## K. 게시물 성과 (10시 실행에서만, B·C2 뒤. 2026-12-01 부사장님 피드백)
-`python3 scripts/post_performance.py` → `기록/게시물성과.csv`(블로그 RSS·유튜브 기록으로 게시물별 D+1·D+7 조회), 발행된 블로그 글은 `기록/콘텐츠기록.csv` 에 상태 '발행'과 링크가 채워진다. 실패하면 오류 한 줄을 보고에 적고 넘어간다.
+**K-1. 인스타·스레드 게시물 인사이트 (Claude in Chrome, C 와 같은 탭·계정 전환 규칙. 오늘 날짜 줄이 `데이터/SNS_게시물기록.csv` 에 이미 있으면 건너뜀).** 읽기만 한다. 인사이트는 누적값이라 매일 한 번 읽어 쌓고, D+1·D+7 은 스크립트가 고른다(2026-12-01 확인: 버튼 없이 주소만으로 읽힘).
+- 인스타는 salib__official 로 켜져 있어야 한다(C 의 전환 규칙대로 바꾸고, 끝나면 처음 계정으로 되돌린다). care 카드는 official 공동 작업 게시물이라 official 로 읽힌다.
+- 게시물 목록: https://www.instagram.com/salib__official/ 와 https://www.instagram.com/salib__care/ 의 `main a[href*="/p/"], main a[href*="/reel/"]` 주소에서 끝 코드를 뽑는다(official 맨 앞 고정 게시물 3개는 오래된 것이라 날짜로 거른다). 각 코드의 https://www.instagram.com/p/<코드>/ 에서 `time` 의 datetime(UTC, +9시간 해서 한국 날짜)과 캡션 첫 줄(og:description 의 따옴표 안)을 읽는다. 게시일이 오늘부터 9일 넘게 지난 것은 건너뛴다(고정 게시물 뒤 최근 것부터 보다가 9일 넘으면 그 계정은 멈춤).
+- 게시물 인사이트: 코드를 미디어 id 로 바꿔(javascript_tool: `A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'; n=0n; for(c of 코드) n=n*64n+BigInt(A.indexOf(c)); n.toString()`) https://www.instagram.com/insights/media/<id>/ 를 열고 get_page_text 로 조회수, 팔로워가 아닌 사람 %(조회수 바로 아래 것), 조회한 사람, 좋아요, 저장, 공유, 팔로우를 읽는다. 숫자가 안 나오면 그 게시물은 건너뛴다.
+- 스레드: https://www.threads.com/@salib__official 의 `a[href*="/post/"]` 코드와 `time` datetime 으로 9일 안 게시물을 고르고, https://www.threads.com/insights/post/<코드> 에서 조회수, 조회한 사람, 팔로우를 읽는다(좋아요·저장·공유·비팔로워 비율은 없음 → 빈칸). 제목은 본문 첫 줄.
+- 게시물마다 `데이터/SNS_게시물기록.csv` 끝에 한 줄을 붙인다: `수집일,채널,코드,게시일,제목,조회,도달,비팔로워비율,좋아요,저장,공유,팔로우` (채널은 `인스타(official)`·`인스타(care)`·`스레드`, 숫자는 쉼표·%·단위 없이, 못 읽은 값은 빈칸, 제목은 큰따옴표로 감싼다). 지어내지 않는다. 로그인 화면이면 건너뛰고 "인스타/스레드 로그인 필요"로 보고.
+
+**K-2.** `python3 scripts/post_performance.py` → `기록/게시물성과.csv`(블로그 RSS·유튜브 기록·K-1 기록으로 게시물별 D+1·D+7 조회, 인스타·스레드는 도달·비팔로워 비율·저장·공유·팔로우도), 발행된 블로그 글·카드뉴스는 `기록/콘텐츠기록.csv` 에 상태 '발행'과 링크가 채워진다. 실패하면 오류 한 줄을 보고에 적고 넘어간다.
 
 ## F. 카드뉴스 그림·이미지 (8시 실행. 8시에 못 했으면 10시에. Claude in Chrome)
 `매일/<오늘>/카드뉴스/카드.json` 이 있고 `매일/<오늘>/카드뉴스/01.png` 가 없을 때만 한다. 카드.json 이 없으면 "카드뉴스 문구 없음(새벽 작업 확인)"으로 보고하고 넘어간다.

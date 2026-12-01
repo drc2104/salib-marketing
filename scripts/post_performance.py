@@ -10,7 +10,9 @@
   `데이터/블로그/조회수 순위_주간.csv` 의 주간 조회수라서, 블로그의 D+7 은 '발행한 주(월~일)의 주간 조회수'로 대신한다(순위 밖이면 빈칸).
   D+1 은 블로그에 없다.
 - 유튜브: `데이터/youtube_기록.csv` (매일 RSS 조회수 기록, scripts/collect_youtube.py). D+n = 게시일+n일 이후 가장 이른 기록(3일 넘게 늦으면 빈칸).
-1차는 블로그·유튜브만. 인스타·스레드는 게시물 표를 읽을 수 있는지 확인한 뒤 붙인다(설계: 기록/회의/2026-12-01_피드백_반영_설계.md).
+- 인스타(official·care)·스레드: 10시 30분 예약 작업 K단계가 크롬으로 게시물별 인사이트(누적값)를 읽어 `데이터/SNS_게시물기록.csv` 에
+  하루 한 줄씩 쌓는다(게시 9일 안 게시물만). D+n 은 유튜브와 같이 게시일+n 이후 가장 이른 기록.
+  care 카드는 official 과의 공동 작업 게시물이라 official 인사이트에서 읽힌다. 스레드에는 저장·비팔로워 비율이 없어 빈칸.
 """
 import csv
 import re
@@ -26,8 +28,15 @@ LOG = ROOT / '기록' / '콘텐츠기록.csv'
 OUT = ROOT / '기록' / '게시물성과.csv'
 YT = ROOT / '데이터' / 'youtube_기록.csv'
 BLOG_RANK = ROOT / '데이터' / '블로그' / '조회수 순위_주간.csv'
+SNS = ROOT / '데이터' / 'SNS_게시물기록.csv'
+SNS_COLS = ['수집일', '채널', '코드', '게시일', '제목', '조회', '도달', '비팔로워비율', '좋아요', '저장', '공유', '팔로우']
 RSS = 'https://rss.blog.naver.com/salib_official.xml'
-COLS = ['채널', '게시일', '제목', '링크', '기둥', '주제', '형식', '훅', '연결작업', 'D1_조회', 'D7_조회', 'D7_좋아요', '비고']
+COLS = ['채널', '게시일', '제목', '링크', '기둥', '주제', '형식', '훅', '연결작업', 'D1_조회', 'D7_조회', 'D7_좋아요',
+        'D7_도달', 'D7_비팔로워비율', 'D7_저장', 'D7_공유', 'D7_팔로우', '비고']
+KEEP = ('D1_조회', 'D7_조회', 'D7_좋아요', 'D7_도달', 'D7_비팔로워비율', 'D7_저장', 'D7_공유', 'D7_팔로우', '형식', '훅', '연결작업', '주제')
+# 게시물 채널 → 콘텐츠기록 채널 (care 카드는 옛 이름 bside 로도 적혀 있다)
+LOG_CH = {'블로그': ('블로그',), '유튜브': ('유튜브',), '인스타(care)': ('인스타(care)', '인스타(bside)'),
+          '인스타(official)': ('인스타(official)',), '스레드': ('스레드',)}
 SLACK = 3  # D+n 기록이 n일보다 이만큼 넘게 늦으면 비운다
 
 
@@ -66,6 +75,25 @@ def yt_at(rows, vid, day, n):
     return int(hits[0][1]['조회수']), int(hits[0][1]['좋아요'])
 
 
+def sns_posts(rows):
+    seen = {}
+    for r in rows:
+        url = (f"https://www.threads.com/@salib__official/post/{r['코드']}" if r['채널'] == '스레드'
+               else f"https://www.instagram.com/p/{r['코드']}/")
+        seen.setdefault((r['채널'], r['코드']), {'채널': r['채널'], '게시일': r['게시일'], '제목': r['제목'], '링크': url, 'code': r['코드']})
+    return list(seen.values())
+
+
+def sns_at(rows, ch, code, day, n):
+    """게시일+n 이후 가장 이른 인사이트 기록(누적값). 쉼표·% 는 떼고 숫자 그대로"""
+    want = day + timedelta(days=n)
+    hits = sorted((date.fromisoformat(r['수집일']), r) for r in rows
+                  if r['채널'] == ch and r['코드'] == code and date.fromisoformat(r['수집일']) >= want)
+    if not hits or (hits[0][0] - want).days > SLACK:
+        return {}
+    return {k: str(v).replace(',', '').replace('%', '').strip() for k, v in hits[0][1].items() if k in SNS_COLS[5:]}
+
+
 def week_start(s):
     m = re.match(r'(\d{4})\.(\d{1,2})\.(\d{1,2})', s)
     return date(int(m[1]), int(m[2]), int(m[3])) if m else None
@@ -82,11 +110,11 @@ def blog_first_week(rank_rows, title, day):
 
 def match_log(log, post):
     """콘텐츠기록에서 이 게시물에 해당하는 줄 (같은 채널 계열, 날짜 ±3일, 제목 단어가 가장 많이 겹침)"""
-    ch = '블로그' if post['채널'] == '블로그' else '유튜브'
+    chs = LOG_CH.get(post['채널'], (post['채널'],))
     day = date.fromisoformat(post['게시일'])
     best, score = None, 0.0
     for r in log:
-        if not str(r.get('채널', '')).startswith(ch) or not r.get('날짜'):
+        if not str(r.get('채널', '')).startswith(chs) or not r.get('날짜'):
             continue
         if abs((date.fromisoformat(r['날짜']) - day).days) > 3:
             continue
@@ -98,7 +126,7 @@ def match_log(log, post):
     return best if score >= 0.3 else None
 
 
-def build(log, posts, yt_rows, rank_rows, old):
+def build(log, posts, yt_rows, rank_rows, old, sns_rows=()):
     prev = {r['링크']: r for r in old}
     out = []
     for p in sorted(posts, key=lambda x: (x['게시일'], x['채널'])):
@@ -108,11 +136,18 @@ def build(log, posts, yt_rows, rank_rows, old):
         m = match_log(log, p)
         if m:
             row.update({'기둥': m.get('기둥') or '', '주제': m.get('주제') or '', '형식': m.get('형식') or '', '훅': m.get('훅') or '', '연결작업': m.get('연결작업') or ''})
-            if p['채널'] == '블로그' and m.get('상태') != '발행':
+            if m.get('상태') != '발행':
                 m['상태'], m['링크'] = '발행', p['링크']
         elif p.get('분류'):
             row['기둥'] = p['분류']
-        if p['채널'] == '유튜브':
+        if 'code' in p:
+            d1 = sns_at(sns_rows, p['채널'], p['code'], day, 1)
+            d7 = sns_at(sns_rows, p['채널'], p['code'], day, 7)
+            row['D1_조회'] = d1.get('조회', '')
+            row.update({f'D7_{k}': d7.get(k, '') for k in SNS_COLS[5:] if k != '조회'})
+            row['D7_조회'] = d7.get('조회', '')
+            row['비고'] = '인사이트 누적값(게시일+n 이후 첫 기록)'
+        elif p['채널'] == '유튜브':
             d1, _ = yt_at(yt_rows, p['id'], day, 1)
             d7, l7 = yt_at(yt_rows, p['id'], day, 7)
             row.update({'D1_조회': d1 if d1 is not None else '', 'D7_조회': d7 if d7 is not None else '', 'D7_좋아요': l7 if l7 is not None else ''})
@@ -124,7 +159,7 @@ def build(log, posts, yt_rows, rank_rows, old):
             row['비고'] = '블로그 D+7 = 발행한 주의 주간 조회수(순위 엑셀)'
         o = prev.get(p['링크'])
         if o:  # 엑셀이 덮어써져 이번에 못 구한 값은 지난번 값을 지킨다
-            for k in ('D1_조회', 'D7_조회', 'D7_좋아요', '형식', '훅', '연결작업', '주제'):
+            for k in KEEP:
                 if row[k] in ('', None) and o.get(k):
                     row[k] = o[k]
         out.append(row)
@@ -170,6 +205,21 @@ def selftest():
     assert by('기초연금')['D7_조회'] == 199                                       # 10/29 발행 → 10/26 주간
     v = by('쇼츠')
     assert v['D1_조회'] == 10 and v['D7_조회'] == 60 and v['D7_좋아요'] == 4, v       # D+7 = 12/3 이후 가장 이른 기록(12/5, 2일 늦음)
+    # 인스타·스레드: 누적 인사이트 기록에서 D+1·D+7, care 카드는 콘텐츠기록 인스타(care) 줄과 짝
+    sr = lambda d, ch, code, title, 조회, 비율='', 저장='': dict(zip(SNS_COLS, [d, ch, code, '2026-12-01', title, 조회, '5', 비율, '2', 저장, '1', '0']))
+    sns = [sr('2026-12-02', '인스타(care)', 'DgY', '엄마가 자꾸 깜빡할 때 치매 초기증상', '1,200', '81.6%', '3'),
+           sr('2026-12-08', '인스타(care)', 'DgY', '엄마가 자꾸 깜빡할 때 치매 초기증상', '2,500', '90%', '7'),
+           sr('2026-12-03', '스레드', 'Df8', '4+1 특별 증정', '8'),
+           sr('2026-12-01', '인스타(official)', 'Old', '오늘 올린 글', '3')]                 # D+1 전 기록만 → 빈칸
+    log2 = [{'날짜': '2026-12-01', '채널': '인스타(care)', '기둥': '정보', '주제': '부모님 치매 초기증상 건망증과 헷갈리는 오해 4가지',
+             '키워드': '치매초기증상;건망증', '상태': '초안', '형식': '오해와 사실'}]
+    rows = build(log2, sns_posts(sns), [], [], [], sns)
+    c = by('엄마가')
+    assert c['링크'] == 'https://www.instagram.com/p/DgY/' and c['형식'] == '오해와 사실' and log2[0]['상태'] == '발행' and log2[0]['링크'] == c['링크'], c
+    assert c['D1_조회'] == '1200' and c['D7_조회'] == '2500' and c['D7_비팔로워비율'] == '90' and c['D7_저장'] == '7', c
+    t = by('4+1')
+    assert t['링크'].endswith('/post/Df8') and t['D1_조회'] == '8' and t['D7_조회'] == '' and t['형식'] == '', t  # 스레드 줄은 콘텐츠기록 없음
+    assert by('오늘')['D1_조회'] == ''
     print('자체 점검 통과')
 
 
@@ -187,7 +237,8 @@ def main(argv):
     xml = urllib.request.urlopen(urllib.request.Request(RSS, headers={'User-Agent': 'Mozilla/5.0'}), timeout=20).read().decode('utf-8')
     log = read_csv(LOG)
     yt_rows = read_csv(YT)
-    rows = build(log, blog_posts(xml) + yt_posts(yt_rows), yt_rows, read_csv(BLOG_RANK), old)
+    sns_rows = read_csv(SNS)
+    rows = build(log, blog_posts(xml) + yt_posts(yt_rows) + sns_posts(sns_rows), yt_rows, read_csv(BLOG_RANK), old, sns_rows)
     with open(OUT, 'w', encoding='utf-8', newline='') as f:
         w = csv.DictWriter(f, fieldnames=COLS, lineterminator='\n')
         w.writeheader()
@@ -197,7 +248,8 @@ def main(argv):
             w = csv.DictWriter(f, fieldnames=list(log[0].keys()), lineterminator='\n', restval='')
             w.writeheader()
             w.writerows({k: (v if v is not None else '') for k, v in r.items() if k is not None} for r in log)
-    print(f'{OUT.relative_to(ROOT)}: 게시물 {len(rows)}개 (블로그 {sum(r["채널"] == "블로그" for r in rows)}, 유튜브 {sum(r["채널"] == "유튜브" for r in rows)}), D+7 있는 것 {sum(1 for r in rows if r["D7_조회"] != "")}')
+    n = {c: sum(r['채널'] == c for r in rows) for c in LOG_CH}
+    print(f'{OUT.relative_to(ROOT)}: 게시물 {len(rows)}개 ({", ".join(f"{c} {v}" for c, v in n.items() if v)}), D+7 있는 것 {sum(1 for r in rows if r["D7_조회"] != "")}')
 
 
 if __name__ == '__main__':
