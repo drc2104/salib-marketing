@@ -64,6 +64,11 @@ JSON.stringify({html: html.length, mp4: mp4?mp4.size:0})
 4. `python3 scripts/action_effects.py 데이터/작업등록` → `데이터/작업성과.csv`. 이 파일을 asset 으로 올리고 `datasets/effects` 를 A-6 방식으로 갱신한다(source.url, updated). 성공하면 옛 asset 을 지운다.
 5. `python3 scripts/action_effects.py --moves 데이터/작업등록` 출력을 E(매일 진단)에 넘긴다.
 
+## A5. 상품군별 광고 손익 (월요일 10시 실행에서만, A4 뒤. 2026-12-01 주간 리뷰용)
+읽기만 한다. 실적센터 '마케팅 상세'의 하위 탭(상품·공헌이익)은 화면에 모두 들어 있어 아무것도 누르지 않는다.
+1. 내장 브라우저로 https://drc-siljeok.vercel.app/#/mkt 를 열고 `scripts/product_profit_extract.js` 내용을 Read 로 읽어 그대로 javascript_tool 로 실행한다.
+2. `오류` 가 비어 있지 않으면 보고에 적는다. `광고손익`·`공헌이익`·`스토어전환` 을 각각 `데이터/상품군_광고손익.csv`·`데이터/상품군_공헌이익.csv`·`데이터/상품군_스토어전환.csv` 에 덮어쓴다. `기준일` 이 A 의 기준일과 다르면 보고에 적는다.
+
 ## B. 유튜브 조회수 (실행 시각과 상관없이, `데이터/youtube_기록.csv` 에 오늘 날짜가 이미 있으면 건너뜀)
 1. `python3 scripts/collect_youtube.py`
 2. `datasets/youtube` 를 A-5, A-6 과 같은 방식으로 갱신한다(description: "유튜브 채널 공개 RSS에서 모은 최근 영상 15개의 조회수와 좋아요 (<오늘> 수집).").
@@ -104,6 +109,9 @@ Claude in Chrome(mcp__claude-in-chrome__) 도구를 쓴다. 먼저 tabs_context_
 ## E. 매일 진단 (10시 실행에서만, A~C2가 끝난 뒤)
 `.claude/skills/daily-diagnosis/SKILL.md` 절차대로 `매일/<오늘>/진단.md` 와 대시보드 `data/team/diagnosis/<오늘>` 을 만든다. 오늘 문서가 이미 있으면 데이터가 바뀐 경우에만 다시 쓴다(if_version).
 
+## J. 주간 성과 리뷰 (월요일 10시 실행에서만, E 뒤 G 앞. 2026-12-01 부사장님 피드백)
+`.claude/skills/weekly-review/SKILL.md` 절차대로 `매일/<오늘>/주간리뷰.md`, 대시보드 `data/team/proposals`, `데이터/경쟁사_기록.csv` 를 만든다. 경쟁사 화면도 읽기만 한다. 보고에 weekly-review 의 한 줄을 더한다.
+
 ## G. 현황판 갱신 (10시 실행에서만, E 뒤. 2026-11-27 마케터 요청)
 `.claude/skills/status-board/SKILL.md` 절차대로 현황판(https://claude.ai/artifact/DFVVV2mEGN1AEg74CWHTkY)의 위쪽 네 칸을 오늘 결과로 다시 쓴다. 이번 실행에서 못 한 것(로그인 필요, 권한 없음, 실패)도 '막힌 곳'에 넣는다. 보고에 status-board 의 한 줄을 더한다.
 
@@ -121,6 +129,6 @@ Claude in Chrome(mcp__claude-in-chrome__) 도구를 쓴다. 먼저 tabs_context_
 ## D. 마무리
 - 대시보드 `data/users/me/check` 를 읽어 passed/failed 를 확인한다.
 - 보고 5줄: 실적센터 반영 여부와 기준일 / 작업 성과(새로 판정이 나온 작업 수, 등록 안 된 큰 변화 수) / 어제 온라인 매출과 이번 달 누계(변화율) / 유튜브 총 조회수와 전날보다 많이 오른 영상 1개(데이터/youtube_기록.csv 비교) / 채널별 팔로워·하루 평균 조회수와 지난 기록 대비 증감, 못 가져온 채널(로그인 필요 등).
-- 그 밖의 문서·파일은 고치지 않는다(F의 카드뉴스 폴더·그림, G의 현황판 위쪽 네 칸, H의 키워드 지도·주간 키워드 파일, I의 카드뉴스 재료 파일, A4의 상품_일별·작업성과·작업등록 파일은 예외).
+- 그 밖의 문서·파일은 고치지 않는다(F의 카드뉴스 폴더·그림, G의 현황판 위쪽 네 칸, H의 키워드 지도·주간 키워드 파일, I의 카드뉴스 재료 파일, A4의 상품_일별·작업성과·작업등록 파일, A5의 상품군_* 파일, J의 주간리뷰·경쟁사_기록·학습노트 한두 줄은 예외).
 - 커밋 전에 예약 작업 지시문 사본을 맞춘다(이전 대비, 2026-11-30): `for d in ~/.claude/scheduled-tasks/salib-*/; do mkdir -p "이전/예약작업/$(basename $d)" && cp "$d/SKILL.md" "이전/예약작업/$(basename $d)/"; done`
 - 마지막으로 바뀐 파일을 커밋하고 올린다: `git add -A && git commit -m "아침 갱신 <오늘> <8시|10시>" && git push origin main` (바뀐 것이 없으면 건너뜀). 푸시가 거절되면 `git pull --rebase origin main` 후 한 번만 다시 푸시하고, 그래도 안 되면 보고한다.

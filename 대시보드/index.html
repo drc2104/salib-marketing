@@ -380,6 +380,16 @@
         </div>
         <p class="note">매일 평일 10시 30분, 실적센터 통합실적 엑셀의 상품별 하루 매출로 다시 계산합니다.</p>
       </section>
+      <section id="proposals-sec">
+        <h2><span class="sn">2</span>이번 주 제안</h2>
+        <p class="note">월요일 주간 리뷰가 지난주 결과·상품군별 광고 손익·경쟁사를 보고 고른 다음 주 실험입니다. 하기로 정하면 '등록 칸에 채우기'를 눌러 작업으로 등록하세요.</p>
+        <div class="sm-tablewrap">
+          <table class="sm-table" id="prop-table" data-source="proposals" data-row-key="id">
+            <thead><tr><th data-field="제안">제안</th><th data-field="왜">왜</th><th data-field="상품군">상품군</th><th>하기</th></tr></thead>
+            <tbody data-draw="prop-body"></tbody>
+          </table>
+        </div>
+      </section>
     </div>
 
     <!-- 올리기·입력 -->
@@ -438,8 +448,27 @@
           </div>
         </details>
       </section>
+      <section id="competitor-sec">
+        <h2><span class="sn">2</span>비교할 경쟁사</h2>
+        <p class="note">'비교 중'인 회사만 월요일 주간 리뷰에서 공개 정보(가격·리뷰 수·상품명·쿠폰·콘텐츠)를 봅니다. 상태는 표에서 바로 바꿀 수 있습니다.</p>
+        <form class="sm-form" id="comp-form">
+          <label for="c-name">회사·브랜드<input id="c-name" name="name" required placeholder="예: 리베앙"></label>
+          <label for="c-cp">쿠팡 주소<input id="c-cp" name="cp" type="url" placeholder="https://www.coupang.com/vp/products/…"></label>
+          <label for="c-ss">스마트스토어 주소<input id="c-ss" name="ss" type="url" placeholder="https://smartstore.naver.com/…"></label>
+          <label for="c-ig">인스타 계정<input id="c-ig" name="ig" placeholder="@계정"></label>
+          <label for="c-memo">메모<input id="c-memo" name="memo"></label>
+          <button class="btn" type="submit" id="c-save">추가</button>
+        </form>
+        <p class="fail-msg" id="comp-fail" hidden>저장하지 못했습니다. 이 대시보드를 편집할 수 있는 사람만 저장할 수 있습니다.</p>
+        <div class="sm-tablewrap">
+          <table class="sm-table" id="comp-table" data-source="competitors" data-row-key="id">
+            <thead><tr><th data-field="이름">회사</th><th data-field="쿠팡">주소</th><th data-field="메모">메모</th><th data-field="상태">상태</th></tr></thead>
+            <tbody data-draw="comp-body"></tbody>
+          </table>
+        </div>
+      </section>
       <section id="blog-upload">
-        <h2><span class="sn">2</span>블로그 통계 올리기 <span class="tag t-warn">매주 월요일 8:30</span></h2>
+        <h2><span class="sn">3</span>블로그 통계 올리기 <span class="tag t-warn">매주 월요일 8:30</span></h2>
         <ol class="steps">
           <li><a class="btn line" href="https://admin.blog.naver.com/salib_official/stat/download" target="_blank" rel="noopener">블로그 지표 다운로드 열기 ↗</a></li>
           <li>아래 5가지를 하나씩 골라 <b>지표 다운로드</b>를 누릅니다. 기간은 그대로(최근 90일).
@@ -466,7 +495,7 @@
         </details>
       </section>
       <section id="manual">
-        <h2><span class="sn">3</span>직접 입력</h2>
+        <h2><span class="sn">4</span>직접 입력</h2>
         <p class="note">자동으로 못 가져온 날만 적어 주세요. 같은 날짜·채널로 다시 저장하면 덮어씁니다.</p>
         <form class="sm-form" id="channel-form">
           <label for="f-date">날짜<input id="f-date" name="date" type="date" required></label>
@@ -485,7 +514,7 @@
         <p class="fail-msg" id="saved-fail" hidden>저장하지 못했습니다. 이 대시보드를 편집할 수 있는 사람만 저장할 수 있습니다.</p>
       </section>
       <section id="stat-links-sec">
-        <h2><span class="sn">4</span>통계 바로가기</h2>
+        <h2><span class="sn">5</span>통계 바로가기</h2>
         <div class="links" id="stat-links">
           <a class="manual" href="https://admin.blog.naver.com/salib_official/stat/download" target="_blank" rel="noopener"><b>네이버 블로그</b><span>매주 엑셀 올리기</span></a>
           <a href="https://www.instagram.com/accounts/insights/?timeframe=30" target="_blank" rel="noopener"><b>인스타그램 인사이트</b><span>자동 수집</span></a>
@@ -1305,6 +1334,85 @@
       }
       const last = rs.filter((x) => x['전_기간']).pop() || r0;
       tr.append(td([last['겹친작업'] && `겹침: ${last['겹친작업']}`, last['로켓참고'], last['메모']].filter(Boolean).join(' · '), 'memo'));
+      return tr;
+    }));
+  });
+  // 경쟁사: data/team/competitors (상태 후보·비교 중·뺌)
+  const COMP_ST = ['후보', '비교 중', '뺌'];
+  const safeUrl = (u) => (/^https?:\/\//.test(String(u || '')) ? String(u) : '');
+  dash.draw('comp-body', (el) => {
+    const d = dash.data('competitors');
+    if (d.status === 'error') return failRow(el, 4, '경쟁사 목록을 불러오지 못했습니다.');
+    if (d.status !== 'ok') return el.replaceChildren();
+    if (!d.data.length) return failRow(el, 4, '아직 경쟁사가 없습니다.');
+    const order = (r) => COMP_ST.indexOf(r['상태'] || '후보');
+    const rows = [...d.data].sort((a, b) => order(a) - order(b) || String(a['이름']).localeCompare(String(b['이름'])));
+    el.replaceChildren(...rows.map((r) => {
+      const tr = document.createElement('tr'); tr.dataset.key = encodeURIComponent(r.id);
+      if (r['상태'] === '뺌') tr.style.opacity = '0.5';
+      const links = document.createElement('td');
+      [['쿠팡', r['쿠팡']], ['스마트스토어', r['스마트스토어']]].forEach(([k, u]) => { if (!safeUrl(u)) return; const a = document.createElement('a'); a.href = safeUrl(u); a.target = '_blank'; a.rel = 'noopener'; a.textContent = `${k} ↗ `; links.append(a); });
+      if (r['인스타']) links.append(document.createTextNode(String(r['인스타'])));
+      const stc = document.createElement('td');
+      const sel = document.createElement('select'); sel.className = 'mini'; sel.setAttribute('aria-label', `${r['이름']} 상태`);
+      COMP_ST.forEach((x) => sel.append(new Option(x)));
+      sel.value = r['상태'] || '후보';
+      sel.addEventListener('change', async () => {
+        try { const db = await claude.use('db'); await db.doc(`data/team/competitors/${r.id}`).update({ '상태': sel.value }); }
+        catch { document.querySelectorAll('#comp-fail').forEach((p) => { p.hidden = false; }); }
+      });
+      stc.append(sel);
+      tr.append(td(r['이름'] || '', 'strong'), links, td(r['메모'] || '', 'memo'), stc);
+      return tr;
+    }));
+  });
+  document.querySelectorAll('#comp-form').forEach((form) => {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const v = (sel) => String(form.querySelector(sel)?.value || '').trim();
+      if (!v('#c-name')) return;
+      let ok = true;
+      try {
+        const db = await claude.use('db');
+        await db.doc(`data/team/competitors/c_${Date.now()}`).set({ '이름': v('#c-name'), '쿠팡': v('#c-cp'), '스마트스토어': v('#c-ss'), '인스타': v('#c-ig'), '메모': v('#c-memo'), '상태': '비교 중', '추가한날': today(), '추가': '마케터' });
+      } catch { ok = false; }
+      document.querySelectorAll('#comp-fail').forEach((p) => { p.hidden = ok; });
+      if (ok) form.reset();
+    });
+  });
+
+  // 이번 주 제안: data/team/proposals (월요일 주간 리뷰가 씀). 가장 최근 주차만 보인다
+  dash.draw('prop-body', (el) => {
+    const d = dash.data('proposals');
+    if (d.status === 'error') return failRow(el, 4, '제안을 불러오지 못했습니다.');
+    if (d.status !== 'ok') return el.replaceChildren();
+    if (!d.data.length) return failRow(el, 4, '아직 제안이 없습니다. 월요일 10시 30분 주간 리뷰 뒤에 나옵니다.');
+    const week = d3.max(d.data, (r) => String(r['주차'] || ''));
+    const rows = d.data.filter((r) => String(r['주차'] || '') === week).sort((a, b) => num(a['순서']) - num(b['순서']));
+    el.replaceChildren(...rows.map((r) => {
+      const tr = document.createElement('tr'); tr.dataset.key = encodeURIComponent(r.id);
+      const what = td(r['제안'] || '', 'strong');
+      const sub = document.createElement('div'); sub.className = 'memo'; sub.textContent = `${week} 주 · ${r['종류'] || ''}`; what.append(sub);
+      const why = td(r['왜'] || '', 'memo');
+      if (r['근거']) { const g = document.createElement('div'); g.textContent = `근거: ${r['근거']}`; why.append(g); }
+      const act = document.createElement('td');
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'mini'; b.textContent = '등록 칸에 채우기';
+      b.addEventListener('click', () => {
+        document.querySelectorAll('#action-form').forEach((form) => {
+          resetForm(form);
+          form.querySelectorAll('#a-kind').forEach((i) => { if ([...i.options].some((o) => o.value === r['종류'])) i.value = r['종류']; });
+          showKind(form);
+          const gs = String(r['상품군'] || '').split(',').map((x) => x.trim());
+          form.querySelectorAll('input[name="grp"]').forEach((c) => { c.checked = gs.includes(c.value); });
+          form.querySelectorAll('#a-from').forEach((i) => { i.value = r['제안'] || ''; });
+          form.querySelectorAll('#a-hyp').forEach((i) => { i.value = r['가설'] || ''; });
+          form.querySelectorAll('#a-more').forEach((x) => { x.open = true; });
+        });
+        showTab('input'); dash.setLink('input');
+        document.querySelectorAll('#action-register').forEach((x) => x.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+      });
+      act.append(b);
+      tr.append(what, why, td(r['상품군'] || ''), act);
       return tr;
     }));
   });
