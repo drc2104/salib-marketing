@@ -38,6 +38,9 @@ say "== 4. 자가 점검"
 if [ -n "$PY" ]; then
   "$PY" scripts/chrome_path.py >/dev/null 2>&1 && say "  크롬: $("$PY" scripts/chrome_path.py)" || { say "  크롬을 못 찾음: 크롬 설치 또는 환경 변수 CHROME"; ok=0; }
   "$PY" scripts/card_render.py --selftest >/dev/null 2>&1 && say "  카드뉴스 그리기: 통과" || { say "  카드뉴스 그리기 점검 실패: $PY scripts/card_render.py --selftest"; ok=0; }
+  for t in action_effects post_performance; do  # 12/1 부사장님 피드백 반영분
+    "$PY" scripts/$t.py --test >/dev/null 2>&1 && say "  $t: 통과" || { say "  $t 점검 실패: $PY scripts/$t.py --test"; ok=0; }
+  done
 fi
 git remote get-url origin >/dev/null 2>&1 && git fetch -q origin && say "  저장소 연결: $(git remote get-url origin)" || { say "  저장소 fetch 실패(gh auth login 또는 git 로그인)"; ok=0; }
 

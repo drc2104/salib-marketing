@@ -1,3 +1,4 @@
 - [대시보드 고정값 금지](dashboard-no-hardcoded-values.md) — 화면 숫자·날짜는 데이터셋에서, 갱신 문구는 평일 기준
 - [네이버 블로그 접근](naver-blog-access.md) — 브라우저 둘 다 막힘, RSS로 읽기
 - [블로그 개편 진행 상황](blog-upgrade-status.md) — 11/27까지 한 것, 이미지 자동화 11/30 완료
+- [쇼츠 계획](shorts-plan.md) — Claude 제작 쇼츠 요일별 형식, 나중에 힉스필드 연결
