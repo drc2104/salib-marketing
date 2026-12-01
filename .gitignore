@@ -8,3 +8,5 @@ __pycache__/
 데이터/카드뉴스/글꼴/
 매일/*/카드뉴스/.html/
 _workspace/
+scripts/shorts/node_modules/
+매일/*/쇼츠/.작업/
