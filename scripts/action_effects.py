@@ -242,7 +242,7 @@ def main(argv):
         sys.exit('쓰는 법: python3 scripts/action_effects.py <작업폴더|작업.json> | --moves [<작업폴더>] | --test')
     res = effects(load_actions(argv[0]), rows)
     with open(OUT, 'w', encoding='utf-8', newline='') as f:
-        w = csv.DictWriter(f, fieldnames=COLS)
+        w = csv.DictWriter(f, fieldnames=COLS, lineterminator='\n')
         w.writeheader()
         w.writerows(res)
     print(f'{OUT.relative_to(ROOT)}: 작업 {len({r["id"] for r in res})}개, {len(res)}줄 (자료 마지막 날 {max(r["일자"] for r in rows).isoformat()})')
