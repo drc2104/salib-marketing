@@ -13,6 +13,7 @@ PY=$(command -v python3 || command -v python || command -v py || true)
 if [ -z "$PY" ] || ! "$PY" -c 'import sys; assert sys.version_info >= (3, 9)' 2>/dev/null; then
   say "  없음: 파이썬 3.9 이상 (python.org 에서 설치, 윈도우는 'Add to PATH' 체크)"; ok=0
 else say "  파이썬: $PY"; fi
+command -v node >/dev/null && say "  node: $(node -v)" || say "  node 없음(쇼츠 제작에만 필요): nodejs.org 에서 LTS 설치"
 command -v gh >/dev/null && say "  gh: $(gh auth status 2>&1 | grep -m1 -o 'account [^ ]*' || echo '로그인 안 됨 → gh auth login')" \
   || say "  gh 없음(선택): cli.github.com — 없어도 git 으로 pull/push 가능"
 
@@ -29,6 +30,10 @@ for d in 데이터/카드뉴스/글꼴 데이터/실적리포트/글꼴; do
 done
 get 데이터/카드뉴스/글꼴 NanumPenScript-Regular.ttf "$GF/nanumpenscript/NanumPenScript-Regular.ttf"
 for w in Regular Bold ExtraBold; do get 데이터/카드뉴스/글꼴 "NanumMyeongjo-$w.ttf" "$GF/nanummyeongjo/NanumMyeongjo-$w.ttf"; done
+
+if command -v npm >/dev/null && [ -f scripts/shorts/package-lock.json ] && [ ! -d scripts/shorts/node_modules ]; then
+  (cd scripts/shorts && npm ci --silent) && say "  쇼츠 제작 도구 설치: 끝" || say "  쇼츠 제작 도구 설치 실패: cd scripts/shorts && npm ci"
+fi
 
 say "== 3. 비밀값 파일(.env)"
 if [ -f .env ]; then say "  .env 있음"
