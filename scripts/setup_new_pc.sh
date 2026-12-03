@@ -9,8 +9,9 @@ say() { printf '%s\n' "$*"; }
 
 say "== 1. 도구 확인"
 for t in git curl; do command -v $t >/dev/null || { say "  없음: $t (설치 필요)"; ok=0; }; done
-PY=$(command -v python3 || command -v python || command -v py || true)
-if [ -z "$PY" ] || ! "$PY" -c 'import sys; assert sys.version_info >= (3, 9)' 2>/dev/null; then
+PY=""  # 윈도우의 python3 는 Microsoft Store 바로가기일 수 있어 실제로 돌아가는 것을 고른다
+for c in python3 python py; do command -v $c >/dev/null && $c -c 'import sys; assert sys.version_info >= (3, 9)' 2>/dev/null && { PY=$(command -v $c); break; }; done
+if [ -z "$PY" ]; then
   say "  없음: 파이썬 3.9 이상 (python.org 에서 설치, 윈도우는 'Add to PATH' 체크)"; ok=0
 else say "  파이썬: $PY"; fi
 command -v node >/dev/null && say "  node: $(node -v)" || say "  node 없음(쇼츠 제작에만 필요): nodejs.org 에서 LTS 설치"
