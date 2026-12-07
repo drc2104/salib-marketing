@@ -111,11 +111,29 @@ def judge(n, metric_change, qty_sum, before, after):
     return '그대로'
 
 
+def project_rows(live):
+    """액션이 2개 이상인 과제마다 '과제 전체' 가상 작업 하나: 첫 액션 시작일부터, 상품군은 합친 것 (2026-12-08 타임라인)"""
+    by = {}
+    for a in live:
+        if a.get('과제id'):
+            by.setdefault(a['과제id'], []).append(a)
+    out = []
+    for pid, acts in sorted(by.items()):
+        if len(acts) < 2:
+            continue
+        gs = sorted({g for a in acts for g in groups_of(a)})
+        ends = [a.get('끝난날') for a in acts]
+        out.append({'id': f'과제:{pid}', '과제id': pid, '종류': '과제', '시작일': min(a['시작일'] for a in acts),
+                    '끝난날': max(ends) if all(ends) else '', '상품군': ALL if ALL in gs else ', '.join(gs),
+                    '무엇': acts[0].get('과제') or pid, '볼지표': '매출', '기준기간': '시작 전 같은 길이'})
+    return out
+
+
 def effects(actions, rows):
     last = max(r['일자'] for r in rows)
     live = [a for a in actions if a.get('상태') != '취소' and a.get('시작일')]
     out = []
-    for a in sorted(live, key=lambda x: (x['시작일'], x['id'])):
+    for a in sorted(live, key=lambda x: (x['시작일'], x['id'])) + project_rows(live):
         s, e = span(a)
         groups = groups_of(a)
         metric = '수량' if str(a.get('볼지표', '')).startswith('수량') else '매출'
@@ -146,8 +164,8 @@ def effects(actions, rows):
                 row['로켓참고'] = f'로켓 입고 {round(rbw / 10000)}만→{round(raw / 10000)}만(같은 기간 합, 입고 기준)'
             others = []
             for o in live:
-                if o['id'] == a['id']:
-                    continue
+                if o['id'] == a['id'] or (a.get('종류') == '과제' and o.get('과제id') == a['과제id']):
+                    continue  # 과제 줄은 자기 액션들을 겹침으로 세지 않는다
                 os_, oe = span(o)
                 og = groups_of(o)
                 if not (ALL in og or ALL in groups or set(og) & set(groups)):
@@ -211,6 +229,11 @@ def selftest():
     assert 'a1' not in res[('a4', 'D+1')].get('겹친작업', '')
     few = [{'일자': s + timedelta(days=i), '채널': '스마트스토어', '상품': '바름', '수량': 1 if i in (-3, 2) else 0, '매출': 30000 if i in (-3, 2) else 0} for i in range(-10, 10)]
     assert effects([{'id': 'b', '시작일': '2026-11-10', '상품군': '바름'}], few)[1]['판정'] == '판단 보류(주문 적음)'
+    pj = effects([{'id': 'p1', '시작일': '2026-11-10', '상품군': '방탄팬티', '과제id': 'P', '과제': '방탄 살리기'},
+                  {'id': 'p2', '시작일': '2026-11-12', '상품군': '방탄팬티', '과제id': 'P'}], rows)
+    p7 = next(r for r in pj if r['id'] == '과제:P' and r['기간'] == 'D+7')
+    assert p7['시작일'] == '2026-11-10' and p7['무엇'] == '방탄 살리기' and p7['겹친작업'] == '', p7  # 과제 전체 줄, 자기 액션은 겹침 아님
+    assert '과제' not in next(r for r in pj if r['id'] == 'p2' and r['기간'] == 'D+7')['겹친작업']
     # 등록 안 된 변화: 마지막 7일만 방탄팬티가 두 배, 감쪽안심은 평평
     end = date(2026, 11, 30)
     jump = []
