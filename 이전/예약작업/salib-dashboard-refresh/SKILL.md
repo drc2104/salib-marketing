@@ -15,7 +15,7 @@ description: 실적센터 매출·광고, 인스타·스레드·X·틱톡 팔로
 - 권한 검사로 거절된 도구가 있으면 같은 일을 다른 방법으로 우회하지 말고 그 단계를 건너뛴 뒤, 보고 맨 위에 "권한 막힘: <도구> (<단계>)"라고 적는다.
 - 현황판은 Claude Docs 커넥터(`mcp__claude_ai_Claude_Docs__`)로 고친다.
 
-**크롬 고르기 (2026-11-30 마케터 결정: 11/30 8시 30분에 크롬 확장이 두 개 연결돼 C·F를 건너뜀).** Claude in Chrome 을 쓰는 단계(A, A2, A3, A4, A5, C, K-1)에 들어가기 전에 한 번 `list_connected_browsers` 를 부른다. 'Browser 1/2' 같은 이름은 연결 순서에 따라 바뀌므로 이름으로 고르지 않고 deviceId 로 고른다.
+**크롬 고르기 (2026-11-30 마케터 결정: 11/30 8시 30분에 크롬 확장이 두 개 연결돼 C·F를 건너뜀).** Claude in Chrome 을 쓰는 단계(A, A2, A3, A4, A5, C, K-1. C2 는 크롬을 쓰지 않는다)에 들어가기 전에 한 번 `list_connected_browsers` 를 부른다. 'Browser 1/2' 같은 이름은 연결 순서에 따라 바뀌므로 이름으로 고르지 않고 deviceId 로 고른다.
 - 목록에 deviceId `b0139589-64ad-450c-ab96-425ff31c824a` 가 있으면 `select_browser` 로 그것을 고른다(마케터가 고른 크롬. 하나만 연결돼 있어도 고른다).
 - 그 id 가 없으면 크롬 단계를 모두 건너뛰고 보고 맨 위에 "크롬 선택 필요: 연결된 크롬 <이름·id 목록>. 시스템 대화에 '크롬 다시 골라줘'라고 해 주세요"라고 적는다. 다른 크롬을 대신 고르지 않는다.
 
@@ -98,12 +98,13 @@ Claude in Chrome(mcp__claude-in-chrome__) 도구를 쓴다. 먼저 tabs_context_
 `{"날짜": 오늘, "채널": "인스타그램"|"인스타그램(bside)"|"스레드"|"틱톡"|"X", "팔로워": 숫자|null, "기간일수": 숫자|null, "조회수": 숫자|null, "도달": 숫자|null, "반응": 숫자|null, "프로필방문": 숫자|null, "댓글": 숫자|null, "메모": "한 줄"}`.
 숫자는 쉼표·단위를 빼고 숫자로(예: "1.2천" → 1200). 화면에서 못 찾은 값은 null 로 두고 지어내지 않는다. 같은 id 가 이미 있으면 읽고 ifVersion 을 붙여 update 한다. 네이버 블로그는 열지 않는다(Claude 접속이 막혀 있다).
 
-## C2. 네이버 블로그 (대시보드에 올린 파일 + 다운로드 폴더의 엑셀)
-마케터가 블로그 통계에서 '지표 다운로드'로 받은 엑셀을 대시보드 '올리기·입력'에 올리거나 이 PC 다운로드 폴더(~/Downloads)에 둔다. 블로그 사이트는 열지 않는다(Claude in Chrome 접속이 막혀 있고, 조회수 통계는 로그인해야만 나온다. 2026-12-07 확인: 로그인 없이 되는 건 공개 RSS 글 목록뿐).
-0. db_list 로 대시보드 `data/team/blog_uploads` 에 '상태'가 "대기"인 문서가 있으면 문서마다 read_asset(assetId) 으로 받은 JSON 의 `b64` 를 풀어 `데이터/블로그/올린파일/<파일명>` 으로 저장하고, 1번에 다운로드 폴더 엑셀과 함께 넘긴다. 읽힌 문서는 상태를 "반영됨", 못 읽은 문서는 "읽지 못함"으로 update(ifVersion) 한다.
-1. `python3 scripts/import_naver_blog.py ~/Downloads/*.xlsx 데이터/블로그/올린파일/*.xlsx` 를 실행한다(엑셀이 없으면 인자 없이). 다 읽은 `데이터/블로그/올린파일/` 은 비운다. 출력에서 "→ 지표이름"으로 읽힌 파일과 못 읽힌 파일을 구분한다. "새 날짜 0개"이고 새 표 파일도 없으면 2~3번은 건너뛴다. 마지막 날짜가 7일 넘게 지났으면 보고에 "블로그 엑셀 새로 받아 주세요"라고 적는다.
+## C2. 네이버 블로그 (블로그 팩토리 로그인으로 통계 엑셀 받기. 2026-12-07 대표 지시)
+블로그 사이트를 크롬으로 열지 않는다. 블로그 팩토리가 글 올릴 때 쓰는 salib_official 로그인 브라우저로 '지표 다운로드' 엑셀 5개(조회수·순방문자수·평균 사용 시간 일간 90일, 유입분석·조회수 순위 주간)를 받는다. 이 PC는 브랜드 블로그 글을 올리지 않고 통계만 받는다.
+0. `cd "C:/Users/herb4/클로드 폴더/blog_factory" && PYTHONPATH=".deps;.;src" PYTHONIOENCODING=utf-8 python autopilot_cli.py stats` (BLOG_FACTORY_HOME 을 넣지 않는다 — 넣으면 블로그2 통계가 받아진다). 결과는 `C:/Users/herb4/BlogFactory/stats/*.xlsx`. 첫 줄이 "[실패] 네이버 로그인 필요"면 보고 맨 위에 "브랜드 블로그 로그인 필요: 바탕화면\클로드작업\07_프로그램\블로그팩토리_데이터\브랜드블로그_통계용_네이버로그인.bat 실행"이라고 적고 아래 1번은 다운로드 폴더 엑셀만으로 한다.
+0-1. 대시보드 `data/team/blog_uploads` 에 '상태'가 "대기"인 문서가 있으면 read_asset(assetId) 으로 받은 JSON 의 `b64` 를 풀어 `데이터/블로그/올린파일/<파일명>` 으로 저장한다. 읽힌 문서는 상태를 "반영됨", 못 읽은 문서는 "읽지 못함"으로 update(ifVersion) 한다.
+1. `python3 scripts/import_naver_blog.py C:/Users/herb4/BlogFactory/stats/*.xlsx ~/Downloads/*.xlsx 데이터/블로그/올린파일/*.xlsx` 를 실행한다. 다 읽은 `데이터/블로그/올린파일/` 은 비운다. 출력에서 "→ 지표이름"으로 읽힌 파일과 못 읽힌 파일을 구분한다. "새 날짜 0개"이고 새 표 파일도 없으면 2~3번은 건너뛴다. 마지막 날짜가 3일 넘게 지났으면 보고에 "블로그 통계가 멈춤(로그인 확인)"이라고 적는다.
 1-1. `데이터/블로그/` 의 표 CSV 가 이번에 새로 쓰였으면 asset 으로 올리고 대시보드 데이터셋의 `source.url`·`updated`·description 의 기간을 A-6 방식으로 갱신한다: `유입분석_주간.csv` → `datasets/blog_inflow`, `조회수 순위_주간.csv` → `datasets/blog_rank`. 그 밖의 새 표 파일이 생기면 화면은 고치지 않고 보고에 "새 블로그 표 <이름> 이 들어왔으니 화면에 넣을지 물어보세요"라고 적는다.
-(마케터는 매주 월요일 8시 30분쯤 올린다. 월요일 10시 실행에서 반드시 반영되어야 한다.)
+(매 실행마다 자동으로 받으므로 마케터가 엑셀을 올릴 필요는 없다. 대시보드 올리기 칸은 자동 받기가 막혔을 때의 예비용.)
 2. 새 날짜가 있으면 `데이터/블로그_일간.csv` 를 asset 으로 올리고 `datasets/blog` 를 A-6과 같은 방식으로 갱신한다(description 의 기간을 파일의 첫 날짜 ~ 마지막 날짜로).
 3. `데이터/블로그_일간.csv` 의 '조회수_일간' 마지막 7일 합을 구해 `data/team/channels` 에 문서 id `<마지막 날짜>_blog` 로 쓴다: `{"날짜": 마지막 날짜, "채널": "네이버 블로그", "팔로워": null, "기간일수": 7, "조회수": 7일 합, "도달": null, "반응": null, "프로필방문": null, "댓글": null, "메모": "최근 7일 N회(이전 7일 M회)"}`. 이미 있으면 읽고 ifVersion 으로 update.
 
@@ -128,7 +129,7 @@ Claude in Chrome(mcp__claude-in-chrome__) 도구를 쓴다. 먼저 tabs_context_
 `.claude/skills/weekly-review/SKILL.md` 절차대로 `매일/<오늘>/주간리뷰.md`, 대시보드 `data/team/proposals`, `데이터/경쟁사_기록.csv` 를 만든다. 경쟁사 화면도 읽기만 한다. 보고에 weekly-review 의 한 줄을 더한다.
 
 ## G. 현황판 갱신 (10시 실행에서만, E 뒤. 2026-11-27 마케터 요청)
-`.claude/skills/status-board/SKILL.md` 절차대로 현황판(https://claude.ai/artifact/DFVVV2mEGN1AEg74CWHTkY)의 위쪽 네 칸을 오늘 결과로 다시 쓴다. 이번 실행에서 못 한 것(로그인 필요, 권한 없음, 실패)도 '막힌 곳'에 넣는다. 보고에 status-board 의 한 줄을 더한다.
+`.claude/skills/status-board/SKILL.md` 절차대로 현황판(https://claude.ai/artifact/Y5NHgj2hrx7uBTLUQA1pxR)의 위쪽 네 칸을 오늘 결과로 다시 쓴다. 이번 실행에서 못 한 것(로그인 필요, 권한 없음, 실패)도 '막힌 곳'에 넣는다. 보고에 status-board 의 한 줄을 더한다.
 
 ## D. 마무리
 - 대시보드 `data/users/<db_whoami 의 id>/check` 를 읽어 passed/failed 를 확인한다.
