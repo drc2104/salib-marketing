@@ -17,7 +17,7 @@
 | `기록/학습노트.md` | 무엇이 먹혔는지. 매주 갱신하고 규칙에 반영한다 |
 | `scripts/` | 데이터 수집 스크립트 (파이썬 표준 라이브러리만) |
 | `데이터/` | 대시보드에 올리는 CSV. `상품_일별.csv`(실적센터 통합실적 엑셀 '상품원본', 상품군×채널×하루)와 `작업성과.csv`(`scripts/action_effects.py`)도 여기. 맥 예약 작업이 매일 8시 30분·10시 30분에 실적센터 화면과 유튜브에서 갱신 |
-| `대시보드/index.html` | 마케팅 대시보드 화면 원본: https://claude.ai/artifact/V635S2LURMj52UofjZe2NB |
+| `대시보드/index.html` | 마케팅 대시보드 화면 원본: https://claude.ai/artifact/KRmYZzQiVhdCNDrtQpeffG |
 | `.claude/skills/` | 팀의 업무 방법 (아침 브리핑, 블로그 초안, 카드뉴스, 매일 진단, 주간 리뷰, 이벤트 홍보 키트, 현황판, 글쓰기 규칙) + 외부 스킬 복사본(THIRD_PARTY.md) |
 
 ## 하루 흐름 (평일만. 토·일은 자동 작업도 쉰다)

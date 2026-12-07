@@ -96,7 +96,7 @@ def parse(path):
 def main(files):
     if not files:
         files = glob.glob(os.path.expanduser("~/Downloads/*.xlsx"))
-    files = sorted(files, key=os.path.getmtime)
+    files = sorted((f for f in files if os.path.isfile(f)), key=os.path.getmtime)  # 셸이 못 푼 *.xlsx 는 건너뜀
     merged = {}
     if OUT.exists():
         for r in csv.DictReader(open(OUT, encoding="utf-8")):

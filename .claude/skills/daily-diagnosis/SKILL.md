@@ -12,7 +12,7 @@ description: 샐리브 매일 마케팅 진단. 대시보드 데이터(매출·�
 - `데이터/실적_요약.csv`, `데이터/상품_30일.csv` (실적센터)
 - `데이터/실적리포트/*.csv` (부사장님 일일 리포트: 요약·현안·스토어 퍼널·제품 7일·손해 캠페인·광고 검색어·품절 예상). **이미 리포트가 짚은 현안은 되풀이하지 말고**, 그 현안에서 마케터가 할 일(상세페이지·리뷰·콘텐츠·광고 소재·대행사 전달)을 정리한다. 리포트와 숫자가 다르면 리포트 쪽을 따르고 차이를 적는다.
 - `데이터/블로그_일간.csv`, `데이터/블로그/조회수 순위_주간.csv`, `데이터/블로그/유입분석_주간.csv`
-- 대시보드 `data/team/channels` (db_list `mcp__claude-artifacts__db_list`, 대시보드 https://claude.ai/artifact/V635S2LURMj52UofjZe2NB)
+- 대시보드 `data/team/channels` (db_list `mcp__claude-artifacts__db_list`, 대시보드 https://claude.ai/artifact/KRmYZzQiVhdCNDrtQpeffG)
 - `데이터/작업성과.csv` (등록한 작업의 D+1·7·14·30 변화, `scripts/action_effects.py`)와 10시 30분 작업 A4 의 `--moves` 출력(등록 안 된 큰 변화). (2026-12-01 부사장님 피드백 반영)
 - `기록/학습노트.md`, `기록/콘텐츠기록.csv`(최근 14일), 어제 `매일/<어제>/진단.md`(있으면, 같은 말 반복 금지)
 

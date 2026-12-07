@@ -6,7 +6,7 @@ description: 샐리브 월요일 주간 성과 리뷰. 지난주 등록 작업�
 # 월요일 주간 성과 리뷰 (2026-12-01 부사장님 피드백 3번, 설계: `기록/회의/2026-12-01_피드백_반영_설계.md`)
 
 AI는 분석하고 제안만 한다. 무엇을 할지는 마케터가 정한다. 제안을 작업 등록부에 넣지 않는다(마케터가 하기로 하면 대시보드에서 직접 등록).
-대시보드: https://claude.ai/artifact/V635S2LURMj52UofjZe2NB · 글은 `korean-writing-rules` 문체 · 숫자는 파일에 있는 것만, 추측은 "추측:"이라고 쓴다.
+대시보드: https://claude.ai/artifact/KRmYZzQiVhdCNDrtQpeffG · 글은 `korean-writing-rules` 문체 · 숫자는 파일에 있는 것만, 추측은 "추측:"이라고 쓴다.
 
 ## 1. 재료 (읽기만)
 | 무엇 | 어디서 |
