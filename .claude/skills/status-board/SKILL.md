@@ -5,6 +5,8 @@ description: 샐리브 시스템 현황판(Claude Docs 문서 "샐리브 AI 마�
 
 # 현황판 갱신
 
+> **2026-12-08부터 쓰지 않는다.** 대표 지시로 현황은 파이프라인 대시보드(https://claude.ai/artifact/GBceS7aGoLSVF2R7AfqiMN)에 아침 작업이 매 실행 기록한다(`이전/예약작업/salib-dashboard-refresh/SKILL.md` 의 P). 아래는 옛 Docs 현황판을 손으로 다시 쓸 때만 참고.
+
 현황판: https://claude.ai/artifact/Y5NHgj2hrx7uBTLUQA1pxR (Claude Docs 문서, 마케터가 보고 지시를 고르는 곳. 2026-11-27 마케터 요청으로 만듦. 2026-12-07 옛 문서가 다른 계정 소유라 이 계정으로 새로 만듦)
 
 - 문서 id(container): `{"kind":"project","id":"fba7647d-09d8-4f01-b930-d64fd316fb5a"}`
