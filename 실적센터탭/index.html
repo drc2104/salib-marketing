@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>샐리브 마케팅 — 채널·작업 성과</title>
-<!-- 원본: 샐리브 마케팅 대시보드(claude.ai 아티팩트 KRmYZzQiVhdCNDrtQpeffG, 2026-12-08판)의 채널·블로그·유튜브·작업 성과·올리기·입력 탭.
-     오늘·매출·광고·실적 리포트는 실적센터에 이미 있어서 뺐다. 자료는 /api/salib(api/salib.js)로 깃허브 drc2104/salib-marketing 에서 읽고 쓴다. -->
+<title>샐리브 마케팅</title>
+<!-- 구성(2026-12-09 대표 기획): 보고(채널·경쟁사) → 하고(작업) → 결과 확인. 탭 3개, 채널은 플랫폼 → 계정 작은 탭.
+     숫자는 화면이 열릴 때 자동으로 분석해 문장으로 보여 준다(규칙 기반, AI 비용 없음).
+     자료는 /api/salib(api/salib.js)로 깃허브 drc2104/salib-marketing 에서 읽고 쓴다. 계정은 실적센터탭/계정목록.csv 한 줄씩. -->
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <style>
   html, body { margin: 0; background: #121417; }
@@ -24,49 +25,75 @@
   .sm :focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; border-radius: 3px; }
   .sm .up, .sm .sm-pos { color: var(--up); } .sm .down, .sm .sm-neg { color: var(--down); } .sm .o { color: var(--warn); }
 
-  .hero { max-width: 1040px; margin: 0 auto; padding: 26px max(20px, env(safe-area-inset-right, 0px)) 16px max(20px, env(safe-area-inset-left, 0px)); }
-  .hero-top { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 13px; color: var(--sub); border-bottom: 2px solid var(--ink); padding-bottom: 8px; margin-bottom: 14px; }
+  .hero { max-width: 1080px; margin: 0 auto; padding: 24px max(20px, env(safe-area-inset-right, 0px)) 14px max(20px, env(safe-area-inset-left, 0px)); }
+  .hero-top { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 13px; color: var(--sub); border-bottom: 2px solid var(--ink); padding-bottom: 8px; margin-bottom: 12px; }
   .brand { font-weight: 800; letter-spacing: .02em; color: var(--ink); }
-  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-  .kpis.k3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .kpi { padding: 14px; display: flex; flex-direction: column; gap: 2px; border-right: 1px solid var(--line); min-width: 0; }
-  .kpi:first-child { padding-left: 0; } .kpi:last-child { border-right: 0; }
-  .k-l { font-size: 13px; color: var(--sub); } .k-v { font-size: clamp(22px, 3vw, 30px); font-weight: 800; letter-spacing: -.02em; line-height: 1.25; }
-  .k-v small { font-size: 15px; font-weight: 700; color: var(--sub); margin-left: 2px; }
-  .k-d { font-size: 15px; font-weight: 700; } .k-s { font-size: 12.5px; color: var(--sub); }
+  .hero h1 { font-size: 15px; color: var(--sub); font-weight: 700; margin-bottom: 6px; }
 
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin: 6px 0 4px; }
+  .kpi { padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; border-right: 1px solid var(--line); min-width: 0; }
+  .kpi:first-child { padding-left: 0; } .kpi:last-child { border-right: 0; }
+  .k-l { font-size: 13px; color: var(--sub); } .k-v { font-size: clamp(20px, 2.6vw, 28px); font-weight: 800; letter-spacing: -.02em; line-height: 1.25; }
+  .k-v small { font-size: 14px; font-weight: 700; color: var(--sub); margin-left: 2px; }
+  .k-d { font-size: 14px; font-weight: 700; } .k-s { font-size: 12.5px; color: var(--sub); }
+
+  /* 큰 탭 · 작은 탭 */
   .toc { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line);
          display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; padding: 6px 10px; }
-  .toc button { font: inherit; font-size: 14px; color: var(--sub); background: none; border: 0; padding: 6px 12px; border-radius: 4px; cursor: pointer; min-height: 36px; transition: color .15s, background .15s; }
-  .toc button:hover { color: var(--ink); background: var(--soft); }
+  .toc button, .subnav button { font: inherit; color: var(--sub); background: none; border: 0; border-radius: 4px; cursor: pointer; transition: color .15s, background .15s; }
+  .toc button { font-size: 15px; padding: 6px 16px; min-height: 38px; }
+  .toc button:hover, .subnav button:hover { color: var(--ink); background: var(--soft); }
   .toc button[aria-selected="true"] { color: var(--ink); background: var(--soft); font-weight: 800; box-shadow: inset 0 -2px 0 var(--acc); }
+  .subnav { display: flex; flex-wrap: wrap; gap: 4px; padding: 14px 0 0; }
+  .subnav button { font-size: 14px; padding: 5px 12px; min-height: 34px; border: 1px solid var(--line); }
+  .subnav button[aria-pressed="true"] { color: var(--ink); border-color: var(--acc); font-weight: 800; }
+  .subnav.acc { padding-top: 8px; } .subnav.acc button { border-radius: 999px; font-size: 13.5px; }
 
-  .sm-main { max-width: 1040px; margin: 0 auto; padding: 0 max(20px, env(safe-area-inset-right, 0px)) 60px max(20px, env(safe-area-inset-left, 0px)); }
-  .sm-panel > section { padding: 30px 0 14px; border-bottom: 1px solid var(--line); }
-  .sm-panel > section:last-child { border-bottom: 0; }
-  .sm h2 { font-size: 24px; margin: 0 0 12px; letter-spacing: -.02em; display: flex; align-items: center; gap: 12px; font-weight: 800; }
-  .sn { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--ink); color: var(--bg); font-size: 16px; flex: none; }
-  .sm h3 { font-size: 18px; margin: 26px 0 6px; letter-spacing: -.01em; font-weight: 800; }
+  .sm-main { max-width: 1080px; margin: 0 auto; padding: 0 max(20px, env(safe-area-inset-right, 0px)) 60px max(20px, env(safe-area-inset-left, 0px)); }
+  .sm-panel > section, .ch-view > section { padding: 26px 0 12px; border-bottom: 1px solid var(--line); }
+  .sm-panel > section:last-child, .ch-view > section:last-child { border-bottom: 0; }
+  .sm h2 { font-size: 22px; margin: 0 0 10px; letter-spacing: -.02em; font-weight: 800; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .sm h2 small { font-size: 13.5px; font-weight: 400; color: var(--sub); }
+  .sm h3 { font-size: 17px; margin: 22px 0 6px; letter-spacing: -.01em; font-weight: 800; }
   .note { font-size: 13.5px; color: var(--sub); margin: 4px 0 10px; }
   .grid2 { display: grid; gap: 8px 28px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
   .grid2 > * { min-width: 0; }
   .tag { font-size: 12px; font-weight: 700; padding: 2px 7px; border-radius: 3px; white-space: nowrap; background: var(--soft); color: var(--sub); }
   .t-dec { background: var(--acc); color: #fff; } .t-crit { background: var(--mark-r); color: var(--down); } .t-warn { background: var(--mark-o); color: var(--warn); } .t-ok { background: var(--mark-g); color: var(--up); }
 
+  /* 자동 분석 문장 */
+  .ins { list-style: none; padding: 0; display: grid; gap: 6px; }
+  .ins li { display: flex; gap: 10px; align-items: baseline; padding: 9px 12px; background: var(--paper); border: 1px solid var(--line); border-left: 4px solid var(--info); border-radius: 4px; }
+  .ins li.warn { border-left-color: var(--warn); } .ins li.good { border-left-color: var(--up); } .ins li.bad { border-left-color: var(--down); }
+  .ins .who { font-size: 12.5px; color: var(--sub); white-space: nowrap; min-width: 92px; }
+  .ins button.go { margin-left: auto; font: inherit; font-size: 12.5px; color: var(--sub); background: none; border: 0; cursor: pointer; white-space: nowrap; }
+  .ins button.go:hover { color: var(--acc); }
+
+  /* 계정 카드 */
+  .cards { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+  .card { font: inherit; text-align: left; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; cursor: pointer; display: grid; gap: 2px; transition: border-color .15s; }
+  .card:hover { border-color: var(--acc); }
+  .card .p { font-size: 12.5px; color: var(--sub); } .card .n { font-weight: 800; } .card .v { font-size: 22px; font-weight: 800; }
+  .card .s { font-size: 12.5px; color: var(--sub); }
+  .acc-head { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; }
+  .acc-head a { font-size: 13.5px; }
+
   .fold { margin: 8px 0 14px; } .fold > summary { cursor: pointer; list-style: none; font-size: 14.5px; color: var(--sub); display: flex; gap: 6px; align-items: center; padding: 4px 0; }
   .fold > summary::-webkit-details-marker { display: none; }
   .fold > summary:hover { color: var(--ink); } .fold > summary::before { content: "▽"; font-size: 12px; } .fold[open] > summary::before { content: "△"; }
+  .fold.box { border: 1px solid var(--line); border-radius: 6px; padding: 4px 14px; background: var(--paper); }
+  .fold.box > summary { color: var(--ink); font-weight: 800; }
   .sm-tablewrap { overflow-x: auto; }
   .sm-table { border-collapse: collapse; width: 100%; font-size: 14.5px; margin: 4px 0 10px; }
   .sm-table th, .sm-table td { padding: 7px 9px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
   .sm-table th { font-size: 13px; color: var(--sub); font-weight: 700; white-space: nowrap; }
   .sm-table .num { text-align: right; white-space: nowrap; } .sm-table .strong { font-weight: 700; }
-  .sm-table .memo { color: var(--sub); font-size: 13.5px; min-width: 200px; }
+  .sm-table .memo { color: var(--sub); font-size: 13.5px; min-width: 180px; }
   .sm-table a { color: var(--ink); text-decoration: none; font-weight: 700; } .sm-table a:hover { color: var(--acc); }
-  .sm-table tbody tr { transition: background .15s; } .sm-table tbody tr:hover { background: var(--soft); }
+  .sm-table tbody tr:hover { background: var(--soft); }
   .sm-table tr.us td { background: var(--soft); }
   .sm-bar { position: relative; display: block; min-width: 110px; height: 22px; }
-  .sm-bar i { position: absolute; inset: 3px auto 3px 0; border-radius: 3px; background: var(--bar); opacity: .55; transition: width .9s cubic-bezier(.2,.8,.2,1); }
+  .sm-bar i { position: absolute; inset: 3px auto 3px 0; border-radius: 3px; background: var(--bar); opacity: .55; }
   .sm-bar span { position: relative; line-height: 22px; padding-left: 8px; font-weight: 700; }
   .sm-rank { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--soft); color: var(--sub); font-size: 12.5px; font-weight: 800; margin-right: 10px; }
   .sm-rank.top { background: var(--acc); color: #fff; }
@@ -80,16 +107,15 @@
   .sm-tip { position: absolute; z-index: 20; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 13px; padding: 5px 9px; border-radius: 4px; white-space: nowrap; }
   .sm-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--sub); margin-top: 6px; }
   .sm-legend i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
-  .sm-msg-empty { color: var(--sub); font-size: 14.5px; padding: 18px 0; }
+  .sm-msg-empty { color: var(--sub); font-size: 14.5px; padding: 14px 0; }
+  .seg { display: inline-flex; gap: 4px; margin: 4px 0; } .seg button { font: inherit; font-size: 13px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 4px; background: none; color: var(--sub); cursor: pointer; }
+  .seg button[aria-pressed="true"] { color: var(--ink); border-color: var(--acc); font-weight: 700; }
 
   .btn { font: inherit; font-weight: 800; padding: 9px 16px; border: 0; border-radius: 4px; background: var(--acc); color: #fff !important; cursor: pointer; text-decoration: none; display: inline-block; min-height: 40px; }
   .btn.line { background: none; color: var(--acc) !important; border: 1px solid var(--acc); }
-  .sm-form { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); align-items: end; }
+  .sm-form { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); align-items: end; margin: 8px 0; }
   .sm-form label { display: grid; gap: 4px; font-size: 13.5px; color: var(--sub); }
-  .sm-form input, .sm-form select { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); color: var(--ink); min-width: 0; }
-  .links { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
-  .links a { display: grid; gap: 2px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); color: var(--ink); text-decoration: none; transition: border-color .15s; }
-  .links a:hover { border-color: var(--acc); } .links b::after { content: " ↗"; color: var(--sub); } .links span { font-size: 13px; color: var(--sub); }
+  .sm-form input, .sm-form select { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); color: var(--ink); min-width: 0; }
   .a-form .wide, .a-form .chips { grid-column: 1 / -1; }
   .a-kind { display: contents; } .a-kind[hidden] { display: none; }
   .chips { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; } .chips legend { font-size: 13.5px; color: var(--sub); margin-bottom: 6px; padding: 0; }
@@ -100,7 +126,7 @@
   .ok-msg { color: var(--up); font-weight: 700; } .fail-msg { color: var(--down); font-weight: 700; }
 
   /* 과제 타임라인(간트) */
-  .gt { position: relative; min-height: 120px; font-size: 13.5px; margin: 6px 0 14px; }
+  .gt { position: relative; min-height: 80px; font-size: 13.5px; margin: 6px 0 14px; }
   .gt-row { display: grid; grid-template-columns: minmax(150px, 30%) 1fr; gap: 10px; align-items: center; min-height: 30px; }
   .gt-row + .gt-row { border-top: 1px solid var(--line); }
   .gt-proj { margin-top: 10px; border-top: 1px solid var(--sub) !important; }
@@ -120,12 +146,8 @@
   .gt-k::before { content: ""; display: inline-block; width: 18px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: 0; background: var(--bar); }
   .gt-k.up::before { background: var(--up); } .gt-k.down::before { background: var(--down); } .gt-k.wait::before { background: none; border: 1.5px dashed var(--sub); }
   .gt-k.comp::before { width: 10px; border-radius: 50%; background: #c08cff; } .gt-k.now::before { width: 0; border-left: 2px solid var(--acc); border-radius: 0; }
-  @media (max-width: 560px) { .gt-row { grid-template-columns: 1fr; gap: 0; } .gt-ticks .gt-lab { display: none; } }
-  @media (max-width: 720px) {
-    .kpis, .kpis.k3 { grid-template-columns: 1fr 1fr; }
-    .kpi { border-right: 0; padding-left: 0; border-bottom: 1px solid var(--line); }
-    .sm h2 { font-size: 21px; }
-  }
+  @media (max-width: 560px) { .gt-row { grid-template-columns: 1fr; gap: 0; } .gt-ticks .gt-lab { display: none; } .ins li { flex-wrap: wrap; } }
+  @media (max-width: 720px) { .kpis { grid-template-columns: 1fr 1fr; } .kpi { border-right: 0; padding-left: 0; border-bottom: 1px solid var(--line); } }
   @media (prefers-reduced-motion: reduce) { .sm *, .sm *::before { transition: none !important; animation: none !important; } }
 </style>
 </head>
@@ -133,269 +155,157 @@
 <div class="sm">
   <header class="hero" id="top">
     <div class="hero-top">
-      <span class="brand">샐리브 · 채널·작업 성과</span>
+      <span class="brand">샐리브 마케팅</span>
       <span>채널 수집 <b data-draw="fresh-ch">—</b> · 자동 갱신 평일 8:30·10:30</span>
     </div>
-    <div class="kpis k3">
-      <div class="kpi" id="kpi-reach">
-        <span class="k-l">전 채널 하루 조회</span>
-        <span class="k-v"><span data-draw="v-reach">—</span><small>회</small></span>
-        <span class="k-s">블로그·인스타·유튜브·틱톡·스레드·X</span>
-      </div>
-      <div class="kpi" id="kpi-fol">
-        <span class="k-l">팔로워·구독자 합</span>
-        <span class="k-v"><span data-draw="v-fol">—</span><small>명</small></span>
-        <span class="k-s">채널별 가장 최근 기록</span>
-      </div>
-      <div class="kpi" id="kpi-blog">
-        <span class="k-l">블로그 최근 7일 조회</span>
-        <span class="k-v"><span data-draw="v-blog7">—</span><small>회</small></span>
-        <span class="k-d" data-draw="v-blog7c">—</span>
-      </div>
-    </div>
+    <h1>이번 주 챙길 것</h1>
+    <ul class="ins" data-draw="top-ins"><li>불러오는 중…</li></ul>
   </header>
 
   <nav class="toc" role="tablist" aria-label="화면">
     <button class="sm-tab" role="tab" id="tab-channels" aria-controls="channels" aria-selected="true" data-panel="channels">채널</button>
-    <button class="sm-tab" role="tab" id="tab-blog" aria-controls="blog" aria-selected="false" data-panel="blog">블로그</button>
-    <button class="sm-tab" role="tab" id="tab-youtube" aria-controls="youtube" aria-selected="false" data-panel="youtube">유튜브</button>
-    <button class="sm-tab" role="tab" id="tab-effects" aria-controls="effects" aria-selected="false" data-panel="effects">작업 성과</button>
-    <button class="sm-tab" role="tab" id="tab-input" aria-controls="input" aria-selected="false" data-panel="input">올리기·입력</button>
+    <button class="sm-tab" role="tab" id="tab-comp" aria-controls="comp" aria-selected="false" data-panel="comp">경쟁사</button>
+    <button class="sm-tab" role="tab" id="tab-work" aria-controls="work" aria-selected="false" data-panel="work">작업</button>
   </nav>
 
   <main class="sm-main">
-    <!-- 채널 -->
+    <!-- 채널: 플랫폼 → 계정 -->
     <div class="sm-panel" id="channels" role="tabpanel" aria-labelledby="tab-channels">
-      <section id="ch-now">
-        <h2><span class="sn">1</span>채널별 현황</h2>
-        <p class="note">각 채널 운영자 통계 화면에서 평일 아침 수집 · 기간이 달라 하루 평균으로 비교.</p>
-        <div class="sm-tablewrap">
-          <table class="sm-table" id="channel-latest">
-            <thead><tr><th>채널</th><th class="num">팔로워</th><th class="num">하루 조회</th><th class="num">조회한 사람</th><th class="num">반응</th><th>기준일</th><th>눈여겨볼 점</th></tr></thead>
-            <tbody data-draw="latest-body"></tbody>
-          </table>
-        </div>
-        <h3>어디서 가장 많이 보나</h3>
-        <div class="sm-chart" data-draw="bar-views"></div>
-      </section>
-      <section id="chart-followers">
-        <h2><span class="sn">2</span>팔로워 추이</h2>
-        <p class="note">평일마다 쌓이면서 선이 됩니다.</p>
-        <div class="sm-chart" data-draw="line-followers"></div>
-        <details class="fold" id="channel-history">
-          <summary>날짜별 전체 기록</summary>
-          <div class="sm-tablewrap">
-            <table class="sm-table" id="channel-table">
-              <thead><tr><th>날짜</th><th>채널</th><th class="num">팔로워</th><th class="num">기간(일)</th><th class="num">조회수</th><th class="num">조회한 사람</th><th class="num">반응</th><th>메모</th></tr></thead>
-              <tbody data-draw="ch-body"></tbody>
-            </table>
-          </div>
-        </details>
-      </section>
+      <div data-draw="ch-nav"></div>
+      <div class="ch-view" data-draw="ch-view"></div>
     </div>
 
-    <!-- 블로그 -->
-    <div class="sm-panel" id="blog" role="tabpanel" aria-labelledby="tab-blog" hidden>
-      <section id="blog-kpi">
-        <h2><span class="sn">1</span>네이버 블로그 이번 주</h2>
-        <p class="note">매주 월요일 받은 통계 엑셀 기준.</p>
-        <div class="kpis">
-          <div class="kpi"><span class="k-l">최근 7일 조회수</span><span class="k-v"><span data-draw="v-blog7">—</span><small>회</small></span><span class="k-d" data-draw="v-blog7c">—</span><span class="k-s">이전 7일 대비</span></div>
-          <div class="kpi"><span class="k-l">최근 7일 순방문자</span><span class="k-v"><span data-draw="v-blog-uv">—</span><small>명</small></span><span class="k-s">한 사람이 평균 <span data-draw="v-blog-ppv">—</span>개 글</span></div>
-          <div class="kpi"><span class="k-l">평균 사용 시간</span><span class="k-v" data-draw="v-blog-time">—</span><span class="k-s">최근 7일 평균</span></div>
-          <div class="kpi"><span class="k-l">검색으로 들어온 비율</span><span class="k-v"><span data-draw="v-blog-search">—</span><small>%</small></span><span class="k-s">네이버·다음 검색 합계</span></div>
-        </div>
+    <!-- 경쟁사 -->
+    <div class="sm-panel" id="comp" role="tabpanel" aria-labelledby="tab-comp" hidden>
+      <section>
+        <h2>자동 분석 <small data-draw="cmp-asof">—</small></h2>
+        <ul class="ins" data-draw="cmp-ins"></ul>
       </section>
-      <section id="chart-blog">
-        <h2><span class="sn">2</span>일별 조회수</h2>
-        <p class="note">최근 90일 · 가는 선 = 하루, 굵은 선 = 7일 평균.</p>
-        <div class="sm-chart" data-draw="line-blog"></div>
-      </section>
-      <section id="blog-rank-sec">
-        <h2><span class="sn">3</span>무엇이 읽히고, 어떻게 들어왔나</h2>
-        <div class="grid2">
-          <div>
-            <h3>많이 읽힌 글</h3>
-            <div class="sm-tablewrap"><table class="sm-table" id="blog-rank"><thead><tr><th>순위</th><th>제목</th><th class="num">조회수</th></tr></thead><tbody data-draw="rank-body"></tbody></table></div>
-          </div>
-          <div>
-            <h3>들어온 검색어</h3>
-            <div class="sm-tablewrap"><table class="sm-table" id="blog-keywords"><thead><tr><th>검색어</th><th class="num">비율</th></tr></thead><tbody data-draw="kw-body"></tbody></table></div>
-          </div>
-        </div>
-        <h3>들어온 경로</h3>
-        <div class="sm-chart" data-draw="bar-sources"></div>
-      </section>
-    </div>
-
-    <!-- 유튜브 -->
-    <div class="sm-panel" id="youtube" role="tabpanel" aria-labelledby="tab-youtube" hidden>
-      <section id="yt-sec">
-        <h2><span class="sn">1</span>유튜브 영상별 반응</h2>
-        <p class="note">최근 영상 15개 · 조회수 순 · 합계 <b data-draw="v-yt-total">—</b>회 · 1위 <b data-draw="v-yt-best">—</b></p>
-        <div class="sm-tablewrap">
-          <table class="sm-table" id="youtube-table"><thead><tr><th>영상</th><th>올린 날</th><th>조회수</th><th class="num">좋아요</th></tr></thead><tbody data-draw="yt-body"></tbody></table>
-        </div>
-      </section>
-    </div>
-
-    <!-- 작업 성과 -->
-    <div class="sm-panel" id="effects" role="tabpanel" aria-labelledby="tab-effects" hidden>
-      <section id="timeline-sec">
-        <h2><span class="sn">1</span>과제 타임라인</h2>
-        <p class="note">과제마다 어떤 액션을 언제 했고 결과가 어떻게 됐는지 시간순으로 봅니다. 굵은 줄이 과제 전체, 그 아래가 액션입니다. 막대 색은 가장 최근 판정(D+30 → D+14 → D+7)이고, 막대에 손을 올리면 자세히 나옵니다. 새 액션은 '올리기·입력' 탭에서 과제를 골라 등록하거나, 아래 표의 '후속 액션 추가'를 누르세요.</p>
-        <div class="gt-legend"><span class="gt-k up">올랐다</span><span class="gt-k same">그대로</span><span class="gt-k down">떨어졌다</span><span class="gt-k wait">판단 전·보류</span><span class="gt-k comp">경쟁사 움직임</span><span class="gt-k now">오늘</span></div>
-        <div class="gt" id="gantt" data-draw="gantt">—</div>
-        <h3>과제 정리</h3>
-        <p class="note">과제가 끝나면 결론과 한 줄 교훈을 남겨 주세요. 고르거나 적으면 바로 저장됩니다.</p>
-        <div class="sm-tablewrap">
-          <table class="sm-table" id="proj-table"><thead><tr><th>과제</th><th>액션</th><th>과제 전체 결과</th><th>결론</th><th>교훈</th><th>하기</th></tr></thead><tbody data-draw="proj-body"></tbody></table>
-        </div>
-        <p class="fail-msg save-fail" hidden>저장하지 못했습니다. 잠시 뒤 다시 해 주세요.</p>
-      </section>
-      <section id="effects-sec">
-        <h2><span class="sn">2</span>등록한 작업의 변화</h2>
-        <p class="note">시작 전 같은 길이 기간과 하루 평균을 비교합니다. 판정은 스마트스토어·쿠팡 판매자(윙)·자사몰 매출로만 하고(±10%면 그대로), 쿠팡 로켓배송은 입고 기준이라 참고로만 봅니다. D+1은 참고, 주문이 적으면 판단을 미룹니다. 같은 기간 다른 작업·계절 영향도 섞이므로 효과로 단정하지 않습니다.</p>
-        <div class="sm-tablewrap">
-          <table class="sm-table" id="effects-table"><thead><tr><th>작업</th><th>D+1</th><th>D+7</th><th>D+14</th><th>D+30</th><th>참고</th></tr></thead><tbody data-draw="effects-body"></tbody></table>
-        </div>
-        <p class="note">매일 평일 10시 30분, 실적센터 통합실적 엑셀의 상품별 하루 매출로 다시 계산합니다.</p>
-        <h3>작업 종류별 성적</h3>
-        <p class="note">판정이 나온 작업을 종류별로 셉니다(가장 최근 판정 기준, 과제 전체 줄은 빼고).</p>
-        <div class="sm-tablewrap">
-          <table class="sm-table" id="score-table"><thead><tr><th>종류</th><th class="num">작업</th><th class="num">올랐다</th><th class="num">그대로</th><th class="num">떨어졌다</th><th class="num">판단 전·보류</th></tr></thead><tbody data-draw="score-body"></tbody></table>
-        </div>
-      </section>
-      <section id="compare-sec">
-        <h2><span class="sn">3</span>경쟁사와 우리</h2>
-        <p class="note">월요일 주간 리뷰가 쿠팡·인스타·메타 광고 라이브러리 같은 공개 화면에서 읽은 가장 최근 기록입니다. 리뷰 수 옆 숫자는 그 전 기록보다 늘어난 수입니다. '우리 대응'에 적으면 바로 저장되고, 주간 리뷰가 다음 제안을 고를 때 읽습니다.</p>
-        <p class="note" data-draw="cmp-asof">—</p>
+      <section>
+        <h2>우리 vs 경쟁사 <small>가장 최근 기록 · 리뷰 수 옆 숫자는 그 전 기록보다 늘어난 수</small></h2>
         <div class="sm-tablewrap">
           <table class="sm-table" id="cmp-table"><thead><tr><th>회사</th><th class="num">판매가·할인</th><th class="num">리뷰 수</th><th class="num">검색 순위</th><th>쿠폰·이벤트</th><th>SNS 활동</th><th>광고·내세우는 점</th><th>최근 변화</th><th>우리 대응</th></tr></thead><tbody data-draw="cmp-body"></tbody></table>
         </div>
         <p class="fail-msg save-fail" hidden>저장하지 못했습니다. 잠시 뒤 다시 해 주세요.</p>
       </section>
-      <section id="proposals-sec">
-        <h2><span class="sn">4</span>이번 주 제안</h2>
-        <p class="note">월요일 주간 리뷰가 지난주 결과·상품군별 광고 손익·경쟁사를 보고 고른 다음 주 실험입니다. 하기로 정하면 '등록 칸에 채우기'를 눌러 작업으로 등록하세요.</p>
-        <div class="sm-tablewrap">
-          <table class="sm-table" id="prop-table"><thead><tr><th>제안</th><th>왜</th><th>상품군</th><th>하기</th></tr></thead><tbody data-draw="prop-body"></tbody></table>
-        </div>
+      <section>
+        <h2>주별 변화</h2>
+        <div class="seg" role="group" aria-label="지표" data-draw="cmp-seg"></div>
+        <div class="sm-chart" data-draw="cmp-trend"></div>
       </section>
-      <section id="posts-sec">
-        <h2><span class="sn">5</span>게시물 성과</h2>
-        <p class="note">블로그·유튜브·인스타·스레드 게시물마다 올린 다음 날(D+1)과 일주일 뒤(D+7) 숫자입니다. 블로그는 하루 단위가 없어 발행한 주의 주간 조회수를 D+7로 씁니다.</p>
-        <h3>주제·형식별 D+7 평균</h3>
-        <div class="sm-tablewrap">
-          <table class="sm-table" id="post-sum-table"><thead><tr><th>채널</th><th>주제</th><th>형식</th><th class="num">게시물</th><th class="num">D+7 평균 조회</th></tr></thead><tbody data-draw="post-sum-body"></tbody></table>
-        </div>
-        <h3>최근 게시물 (60일)</h3>
-        <div class="sm-tablewrap">
-          <table class="sm-table" id="post-table"><thead><tr><th>올린 날</th><th>채널</th><th>게시물</th><th class="num">D+1 조회</th><th class="num">D+7 조회</th><th class="num">비팔로워</th><th class="num">저장</th><th class="num">팔로우</th></tr></thead><tbody data-draw="post-body"></tbody></table>
-        </div>
-      </section>
-    </div>
-
-    <!-- 올리기·입력 -->
-    <div class="sm-panel" id="input" role="tabpanel" aria-labelledby="tab-input" hidden>
-      <section id="action-register">
-        <h2><span class="sn">1</span>작업 등록 <span class="tag t-dec">하기 전에 먼저</span></h2>
-        <p class="note">상세페이지·쿠폰·광고·상품명·가격을 바꾸기 전에 등록하면 시작 전과 비교한 D+1·D+7·D+14·D+30 변화가 '작업 성과' 탭에 자동으로 나옵니다.</p>
-        <form class="sm-form a-form" id="action-form">
-          <label for="a-proj">과제<select id="a-proj" name="proj" data-draw="a-proj-opts"></select></label>
-          <label for="a-proj-new" id="a-proj-new-wrap">새 과제 이름<input id="a-proj-new" name="projnew" placeholder="예: 방탄팬티 구매율 올리기 (비우면 작업 이름)"></label>
-          <label for="a-start">시작일<input id="a-start" name="start" type="date" required></label>
-          <label for="a-kind">종류
-            <select id="a-kind" name="kind" required><option>상세페이지</option><option>쿠폰/이벤트</option><option>광고</option><option>상품명</option><option>가격</option><option>기타</option></select>
-          </label>
-          <div class="a-kind" data-kind="상세페이지">
-            <label>무엇을<select class="a-item" aria-label="상세페이지 무엇을"><option>썸네일</option><option>첫 화면</option><option>가격·혜택 표시</option><option>리뷰·후기</option><option>상세 설명</option><option>옵션 구성</option></select></label>
-            <label>얼마나<select class="a-level" aria-label="상세페이지 얼마나"><option>새로 만들기</option><option>일부 수정</option><option>순서 바꾸기</option></select></label>
-          </div>
-          <div class="a-kind" data-kind="쿠폰/이벤트" hidden>
-            <label>무엇을<select class="a-item" aria-label="쿠폰/이벤트 무엇을"><option>장바구니 쿠폰</option><option>상품 쿠폰</option><option>묶음·증정</option><option>타임딜·기획전</option><option>리뷰 이벤트</option></select></label>
-            <label>할인 폭<select class="a-level" aria-label="쿠폰/이벤트 할인 폭"><option>5% 이하</option><option>10%</option><option>15%</option><option>20% 이상</option><option>정액</option></select></label>
-          </div>
-          <div class="a-kind" data-kind="광고" hidden>
-            <label>무엇을<select class="a-item" aria-label="광고 무엇을"><option>켜기</option><option>끄기</option><option>예산 올리기</option><option>예산 내리기</option><option>키워드 추가</option><option>키워드 제외</option><option>소재 교체</option></select></label>
-            <label>플랫폼<select class="a-level" aria-label="광고 플랫폼"><option>네이버</option><option>쿠팡</option></select></label>
-          </div>
-          <div class="a-kind" data-kind="상품명" hidden>
-            <label>무엇을<select class="a-item" aria-label="상품명 무엇을"><option>검색어 추가</option><option>순서 바꾸기</option><option>전부 바꾸기</option></select></label>
-          </div>
-          <div class="a-kind" data-kind="가격" hidden>
-            <label>무엇을<select class="a-item" aria-label="가격 무엇을"><option>내리기</option><option>올리기</option><option>묶음 가격</option></select></label>
-          </div>
-          <fieldset class="chips" id="a-groups"><legend>상품군 (여러 개 가능)</legend><label class="chip"><input type="checkbox" name="grp" value="전체 상품">전체 상품</label><label class="chip"><input type="checkbox" name="grp" value="안심퀸 프리미엄">안심퀸 프리미엄</label><label class="chip"><input type="checkbox" name="grp" value="안심퀸 오가닉">안심퀸 오가닉</label><label class="chip"><input type="checkbox" name="grp" value="방탄팬티">방탄팬티</label><label class="chip"><input type="checkbox" name="grp" value="감쪽안심">감쪽안심</label><label class="chip"><input type="checkbox" name="grp" value="모달 심리스">모달 심리스</label><label class="chip"><input type="checkbox" name="grp" value="맥시베이직">맥시베이직</label><label class="chip"><input type="checkbox" name="grp" value="맥시텐셀">맥시텐셀</label><label class="chip"><input type="checkbox" name="grp" value="맥시파워넷">맥시파워넷</label><label class="chip"><input type="checkbox" name="grp" value="맥시 3종">맥시 3종</label><label class="chip"><input type="checkbox" name="grp" value="미디베이직">미디베이직</label><label class="chip"><input type="checkbox" name="grp" value="미디플라워">미디플라워</label><label class="chip"><input type="checkbox" name="grp" value="프리미엄 데오">프리미엄 데오</label><label class="chip"><input type="checkbox" name="grp" value="프리미엄 뷰티">프리미엄 뷰티</label><label class="chip"><input type="checkbox" name="grp" value="바름">바름</label></fieldset>
-          <label class="wide" for="a-memo">메모 (선택)<input id="a-memo" name="memo" placeholder="예: 썸네일을 모델 사진으로"></label>
-          <details class="fold wide" id="a-more">
-            <summary>더 적기 (선택)</summary>
-            <div class="sm-form">
-              <label for="a-end">끝날 날<input id="a-end" name="end" type="date"></label>
-              <label for="a-hyp">가설<input id="a-hyp" name="hyp" placeholder="○○하면 ○○가 오를 것이다"></label>
-              <label for="a-why">근거<input id="a-why" name="why" placeholder="왜 하는지, 데이터나 링크"></label>
-              <label for="a-from">어느 제안에서<input id="a-from" name="from" placeholder="직접"></label>
-            </div>
-          </details>
-          <button class="btn" type="submit" id="a-save">등록</button>
-          <button class="btn line" type="button" id="a-new" hidden>새로 등록으로</button>
-        </form>
-        <p class="note" data-draw="a-editing" aria-live="polite"></p>
-        <p class="fail-msg" id="action-need" hidden>상품군을 하나 이상 골라 주세요.</p>
-        <p class="ok-msg" id="action-ok" hidden>저장했습니다.</p>
-        <p class="fail-msg" id="action-fail" hidden>저장하지 못했습니다. 잠시 뒤 다시 해 주세요.</p>
-        <details class="fold" id="action-list" open>
-          <summary>등록한 작업</summary>
-          <div class="sm-tablewrap">
-            <table class="sm-table" id="action-table"><thead><tr><th>시작일</th><th>종류</th><th>상품군</th><th>무엇을</th><th>상태</th><th>바꾸기</th></tr></thead><tbody data-draw="actions-body"></tbody></table>
-          </div>
+      <section>
+        <h2>비교할 경쟁사 <small>'비교 중'인 회사만 월요일 주간 리뷰가 공개 정보를 봅니다</small></h2>
+        <details class="fold box">
+          <summary>+ 경쟁사 추가</summary>
+          <form class="sm-form" id="comp-form">
+            <label for="c-name">회사·브랜드<input id="c-name" name="name" required placeholder="예: 리베앙"></label>
+            <label for="c-cp">쿠팡 주소<input id="c-cp" name="cp" type="url" placeholder="https://www.coupang.com/vp/products/…"></label>
+            <label for="c-ss">스마트스토어 주소<input id="c-ss" name="ss" type="url" placeholder="https://smartstore.naver.com/…"></label>
+            <label for="c-ig">인스타 계정<input id="c-ig" name="ig" placeholder="@계정"></label>
+            <label for="c-memo">메모<input id="c-memo" name="memo"></label>
+            <button class="btn" type="submit">추가</button>
+          </form>
         </details>
-      </section>
-      <section id="competitor-sec">
-        <h2><span class="sn">2</span>비교할 경쟁사</h2>
-        <p class="note">'비교 중'인 회사만 월요일 주간 리뷰에서 공개 정보(가격·리뷰 수·상품명·쿠폰·콘텐츠)를 봅니다. 상태는 표에서 바로 바꿀 수 있습니다.</p>
-        <form class="sm-form" id="comp-form">
-          <label for="c-name">회사·브랜드<input id="c-name" name="name" required placeholder="예: 리베앙"></label>
-          <label for="c-cp">쿠팡 주소<input id="c-cp" name="cp" type="url" placeholder="https://www.coupang.com/vp/products/…"></label>
-          <label for="c-ss">스마트스토어 주소<input id="c-ss" name="ss" type="url" placeholder="https://smartstore.naver.com/…"></label>
-          <label for="c-ig">인스타 계정<input id="c-ig" name="ig" placeholder="@계정"></label>
-          <label for="c-memo">메모<input id="c-memo" name="memo"></label>
-          <button class="btn" type="submit" id="c-save">추가</button>
-        </form>
-        <p class="fail-msg save-fail" hidden>저장하지 못했습니다. 잠시 뒤 다시 해 주세요.</p>
         <div class="sm-tablewrap">
           <table class="sm-table" id="comp-table"><thead><tr><th>회사</th><th>주소</th><th>메모</th><th>상태</th></tr></thead><tbody data-draw="comp-body"></tbody></table>
         </div>
       </section>
-      <section id="manual">
-        <h2><span class="sn">3</span>채널 숫자 직접 입력</h2>
-        <p class="note">자동으로 못 가져온 날만 적어 주세요. 같은 날짜·채널로 다시 저장하면 덮어씁니다.</p>
-        <form class="sm-form" id="channel-form">
-          <label for="f-date">날짜<input id="f-date" name="date" type="date" required></label>
-          <label for="f-ch">채널
-            <select id="f-ch" name="ch" required>
-              <option value="blog">네이버 블로그</option><option value="instagram">인스타그램</option><option value="threads">스레드</option>
-              <option value="youtube">유튜브</option><option value="tiktok">틱톡</option><option value="x">X</option>
-            </select>
-          </label>
-          <label for="f-fol">이웃·팔로워 수<input id="f-fol" name="fol" type="number" min="0" inputmode="numeric"></label>
-          <label for="f-view">최근 7일 조회수<input id="f-view" name="view" type="number" min="0" inputmode="numeric"></label>
-          <label for="f-cmt">최근 7일 반응<input id="f-cmt" name="cmt" type="number" min="0" inputmode="numeric"></label>
-          <button class="btn" type="submit" id="f-save">저장</button>
-        </form>
-        <p class="ok-msg" id="saved-ok" hidden>저장했습니다.</p>
-        <p class="fail-msg" id="saved-fail" hidden>저장하지 못했습니다. 잠시 뒤 다시 해 주세요.</p>
+    </div>
+
+    <!-- 작업 -->
+    <div class="sm-panel" id="work" role="tabpanel" aria-labelledby="tab-work" hidden>
+      <section>
+        <h2>자동 분석</h2>
+        <ul class="ins" data-draw="work-ins"></ul>
       </section>
-      <section id="stat-links-sec">
-        <h2><span class="sn">4</span>통계 바로가기</h2>
-        <div class="links">
-          <a href="https://admin.blog.naver.com/salib_official/stat/download" target="_blank" rel="noopener"><b>네이버 블로그</b><span>블로그팩토리 자동 수집</span></a>
-          <a href="https://www.instagram.com/accounts/insights/?timeframe=30" target="_blank" rel="noopener"><b>인스타그램 인사이트</b><span>자동 수집</span></a>
-          <a href="https://www.threads.com/insights" target="_blank" rel="noopener"><b>스레드 인사이트</b><span>자동 수집</span></a>
-          <a href="https://studio.youtube.com/channel/UCpGgCiEk6ari9FepSPKOw5Q/analytics/tab-overview/period-default" target="_blank" rel="noopener"><b>유튜브 스튜디오</b><span>자동 수집</span></a>
-          <a href="https://www.tiktok.com/tiktokstudio/analytics" target="_blank" rel="noopener"><b>틱톡 스튜디오</b><span>자동 수집</span></a>
-          <a href="https://x.com/SALIB_X" target="_blank" rel="noopener"><b>X</b><span>자동 수집</span></a>
+      <section id="proposals-sec">
+        <h2>이번 주 해볼 것 <small>월요일 주간 리뷰가 고른 실험 · '작업으로 등록'을 누르면 아래 등록 칸이 채워집니다</small></h2>
+        <div class="sm-tablewrap">
+          <table class="sm-table" id="prop-table"><thead><tr><th>제안</th><th>왜</th><th>상품군</th><th>하기</th></tr></thead><tbody data-draw="prop-body"></tbody></table>
         </div>
+      </section>
+      <section id="action-register">
+        <details class="fold box" id="reg-box">
+          <summary>+ 작업 등록 <span class="tag t-dec">바꾸기 전에 먼저</span></summary>
+          <p class="note">상세페이지·쿠폰·광고·상품명·가격을 바꾸기 전에 등록하면 시작 전과 비교한 D+7·D+14·D+30 결과가 아래 과제에 자동으로 붙습니다.</p>
+          <form class="sm-form a-form" id="action-form">
+            <label for="a-proj">과제<select id="a-proj" name="proj" data-draw="a-proj-opts"></select></label>
+            <label for="a-proj-new" id="a-proj-new-wrap">새 과제 이름<input id="a-proj-new" name="projnew" placeholder="예: 방탄팬티 구매율 올리기 (비우면 작업 이름)"></label>
+            <label for="a-start">시작일<input id="a-start" name="start" type="date" required></label>
+            <label for="a-kind">종류
+              <select id="a-kind" name="kind" required><option>상세페이지</option><option>쿠폰/이벤트</option><option>광고</option><option>상품명</option><option>가격</option><option>콘텐츠</option><option>기타</option></select>
+            </label>
+            <div class="a-kind" data-kind="상세페이지">
+              <label>무엇을<select class="a-item" aria-label="상세페이지 무엇을"><option>썸네일</option><option>첫 화면</option><option>가격·혜택 표시</option><option>리뷰·후기</option><option>상세 설명</option><option>옵션 구성</option></select></label>
+              <label>얼마나<select class="a-level" aria-label="상세페이지 얼마나"><option>새로 만들기</option><option>일부 수정</option><option>순서 바꾸기</option></select></label>
+            </div>
+            <div class="a-kind" data-kind="쿠폰/이벤트" hidden>
+              <label>무엇을<select class="a-item" aria-label="쿠폰/이벤트 무엇을"><option>장바구니 쿠폰</option><option>상품 쿠폰</option><option>묶음·증정</option><option>타임딜·기획전</option><option>리뷰 이벤트</option></select></label>
+              <label>할인 폭<select class="a-level" aria-label="쿠폰/이벤트 할인 폭"><option>5% 이하</option><option>10%</option><option>15%</option><option>20% 이상</option><option>정액</option></select></label>
+            </div>
+            <div class="a-kind" data-kind="광고" hidden>
+              <label>무엇을<select class="a-item" aria-label="광고 무엇을"><option>켜기</option><option>끄기</option><option>예산 올리기</option><option>예산 내리기</option><option>키워드 추가</option><option>키워드 제외</option><option>소재 교체</option></select></label>
+              <label>플랫폼<select class="a-level" aria-label="광고 플랫폼"><option>네이버</option><option>쿠팡</option><option>메타</option></select></label>
+            </div>
+            <div class="a-kind" data-kind="상품명" hidden>
+              <label>무엇을<select class="a-item" aria-label="상품명 무엇을"><option>검색어 추가</option><option>순서 바꾸기</option><option>전부 바꾸기</option></select></label>
+            </div>
+            <div class="a-kind" data-kind="가격" hidden>
+              <label>무엇을<select class="a-item" aria-label="가격 무엇을"><option>내리기</option><option>올리기</option><option>묶음 가격</option></select></label>
+            </div>
+            <div class="a-kind" data-kind="콘텐츠" hidden>
+              <label>무엇을<select class="a-item" aria-label="콘텐츠 무엇을"><option>새 주제 시작</option><option>올리는 횟수 늘리기</option><option>형식 바꾸기</option><option>협업·체험단</option></select></label>
+              <label>계정<select class="a-level" aria-label="콘텐츠 계정" data-draw="a-acc-opts"></select></label>
+            </div>
+            <fieldset class="chips" id="a-groups"><legend>상품군 (여러 개 가능)</legend><label class="chip"><input type="checkbox" name="grp" value="전체 상품">전체 상품</label><label class="chip"><input type="checkbox" name="grp" value="안심퀸 프리미엄">안심퀸 프리미엄</label><label class="chip"><input type="checkbox" name="grp" value="안심퀸 오가닉">안심퀸 오가닉</label><label class="chip"><input type="checkbox" name="grp" value="방탄팬티">방탄팬티</label><label class="chip"><input type="checkbox" name="grp" value="감쪽안심">감쪽안심</label><label class="chip"><input type="checkbox" name="grp" value="모달 심리스">모달 심리스</label><label class="chip"><input type="checkbox" name="grp" value="맥시베이직">맥시베이직</label><label class="chip"><input type="checkbox" name="grp" value="맥시텐셀">맥시텐셀</label><label class="chip"><input type="checkbox" name="grp" value="맥시파워넷">맥시파워넷</label><label class="chip"><input type="checkbox" name="grp" value="맥시 3종">맥시 3종</label><label class="chip"><input type="checkbox" name="grp" value="미디베이직">미디베이직</label><label class="chip"><input type="checkbox" name="grp" value="미디플라워">미디플라워</label><label class="chip"><input type="checkbox" name="grp" value="프리미엄 데오">프리미엄 데오</label><label class="chip"><input type="checkbox" name="grp" value="프리미엄 뷰티">프리미엄 뷰티</label><label class="chip"><input type="checkbox" name="grp" value="바름">바름</label></fieldset>
+            <label class="wide" for="a-memo">메모 (선택)<input id="a-memo" name="memo" placeholder="예: 썸네일을 모델 사진으로"></label>
+            <details class="fold wide" id="a-more">
+              <summary>더 적기 (선택)</summary>
+              <div class="sm-form">
+                <label for="a-end">끝날 날<input id="a-end" name="end" type="date"></label>
+                <label for="a-hyp">가설<input id="a-hyp" name="hyp" placeholder="○○하면 ○○가 오를 것이다"></label>
+                <label for="a-why">근거<input id="a-why" name="why" placeholder="왜 하는지, 데이터나 링크"></label>
+                <label for="a-from">어느 제안에서<input id="a-from" name="from" placeholder="직접"></label>
+              </div>
+            </details>
+            <button class="btn" type="submit" id="a-save">등록</button>
+            <button class="btn line" type="button" id="a-new" hidden>새로 등록으로</button>
+          </form>
+          <p class="note" data-draw="a-editing" aria-live="polite"></p>
+          <p class="fail-msg" id="action-need" hidden>상품군을 하나 이상 골라 주세요.</p>
+          <p class="ok-msg" id="action-ok" hidden>저장했습니다.</p>
+          <p class="fail-msg" id="action-fail" hidden>저장하지 못했습니다. 잠시 뒤 다시 해 주세요.</p>
+        </details>
+      </section>
+      <section id="timeline-sec">
+        <h2>과제와 결과 <small>굵은 줄 = 과제, 아래 = 그 과제의 작업 · 막대 색은 가장 최근 판정(D+30 → D+14 → D+7)</small></h2>
+        <div class="gt-legend"><span class="gt-k up">올랐다</span><span class="gt-k same">그대로</span><span class="gt-k down">떨어졌다</span><span class="gt-k wait">판단 전·보류</span><span class="gt-k comp">경쟁사 움직임</span><span class="gt-k now">오늘</span></div>
+        <div class="gt" id="gantt" data-draw="gantt">—</div>
+        <h3>과제 정리</h3>
+        <p class="note">과제가 끝나면 결론과 한 줄 교훈을 남겨 주세요. 고르거나 적으면 바로 저장됩니다.</p>
+        <div class="sm-tablewrap">
+          <table class="sm-table" id="proj-table"><thead><tr><th>과제</th><th>작업</th><th>과제 전체 결과</th><th>결론</th><th>교훈</th><th>하기</th></tr></thead><tbody data-draw="proj-body"></tbody></table>
+        </div>
+        <p class="fail-msg save-fail" hidden>저장하지 못했습니다. 잠시 뒤 다시 해 주세요.</p>
+      </section>
+      <section>
+        <h2>작업 종류별 성적</h2>
+        <div class="sm-tablewrap">
+          <table class="sm-table" id="score-table"><thead><tr><th>종류</th><th class="num">작업</th><th class="num">올랐다</th><th class="num">그대로</th><th class="num">떨어졌다</th><th class="num">판단 전·보류</th></tr></thead><tbody data-draw="score-body"></tbody></table>
+        </div>
+        <details class="fold">
+          <summary>작업마다 D+1·7·14·30 결과</summary>
+          <p class="note">시작 전 같은 길이 기간과 하루 평균을 비교합니다. 판정은 스마트스토어·쿠팡 판매자(윙)·자사몰 매출로만 하고(±10%면 그대로), 쿠팡 로켓배송은 참고로만 봅니다. 같은 기간 다른 작업·계절 영향도 섞이므로 효과로 단정하지 않습니다.</p>
+          <div class="sm-tablewrap">
+            <table class="sm-table" id="effects-table"><thead><tr><th>작업</th><th>D+1</th><th>D+7</th><th>D+14</th><th>D+30</th><th>참고</th></tr></thead><tbody data-draw="effects-body"></tbody></table>
+          </div>
+        </details>
+        <details class="fold">
+          <summary>등록한 작업 전체 (고치기·끝내기·취소)</summary>
+          <div class="sm-tablewrap">
+            <table class="sm-table" id="action-table"><thead><tr><th>시작일</th><th>종류</th><th>상품군</th><th>무엇을</th><th>상태</th><th>바꾸기</th></tr></thead><tbody data-draw="actions-body"></tbody></table>
+          </div>
+        </details>
       </section>
     </div>
   </main>
@@ -407,7 +317,7 @@
    claude.use('db').doc('data/team/<c>/<id>').set|update(내용): /api/salib 에 POST 해서 깃허브 store/<c>.json 에 저장. */
 (function () {
   const API = window.SALIB_API || '/api/salib';
-  const FILES = ['blog', 'blog_inflow', 'blog_rank', 'youtube', 'effects', 'posts', 'comp_log'];
+  const FILES = ['blog', 'blog_inflow', 'blog_rank', 'youtube', 'effects', 'posts', 'comp_log', 'accounts'];
   const STORE = ['channels', 'actions', 'competitors', 'projects', 'proposals'];
   const st = {}, calcs = {}, draws = new Map();
   async function load(id) {
@@ -432,7 +342,8 @@
   function runDraw(name) {
     const fn = draws.get(name); if (!fn) return;
     document.querySelectorAll(`[data-draw="${name}"]`).forEach((el) => {
-      try { if (typeof fn === 'function') fn(el); else { el.__st = el.__st || fn.mount(el); fn.update(el, el.__st); } } catch (e) { console.error('그리기', name, e); }
+      if (el.closest('[hidden]')) return; // 안 보이는 탭은 그리지 않음(폭 0)
+      try { fn(el); } catch (e) { console.error('그리기', name, e); }
     });
   }
   let queued = false;
@@ -441,98 +352,67 @@
     data,
     calc: (id, o) => { calcs[id] = o; },
     draw: (name, fn) => { if (fn) { draws.set(name, fn); redraw(); } else runDraw(name); },
-    setLink: (p) => history.replaceState(null, '', `#${p}`),
     redraw,
   };
   window.claude = {
-    use: async (name) => {
-      if (name !== 'db') throw new Error(`없는 기능: ${name}`);
-      return {
-        doc: (path) => {
-          const parts = path.split('/'); const c = parts[2], id = parts[3];
-          const send = async (op, d) => {
-            const r = await fetch(API, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ c, id, op, data: d }) });
-            if (!r.ok) throw new Error(`HTTP ${r.status}`);
-            const j = await r.json();
-            const s = st[c];
-            if (s && s.status === 'ok') { const i = s.data.findIndex((x) => x.id === id); const rows = [...s.data]; if (i >= 0) rows[i] = j.row; else rows.push(j.row); s.data = rows; }
-            redraw();
-          };
-          return { set: (d) => send('set', d), update: (d) => send('update', d) };
-        },
-      };
-    },
+    use: async () => ({
+      doc: (path) => {
+        const parts = path.split('/'); const c = parts[2], id = parts[3];
+        const send = async (op, d) => {
+          const r = await fetch(API, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ c, id, op, data: d }) });
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          const j = await r.json();
+          const s = st[c];
+          if (s && s.status === 'ok') { const i = s.data.findIndex((x) => x.id === id); const rows = [...s.data]; if (i >= 0) rows[i] = j.row; else rows.push(j.row); s.data = rows; }
+          redraw();
+        };
+        return { set: (d) => send('set', d), update: (d) => send('update', d) };
+      },
+    }),
   };
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(redraw, 200); });
 })();
 </script>
 
 <script>
+  // ───── 공통 ─────
   const nf = new Intl.NumberFormat('ko-KR');
   const num = (v) => (v === null || v === undefined || v === '' ? null : Number(v));
   const f = (v) => (num(v) === null ? '—' : nf.format(num(v)));
+  const f1 = (v) => (v === null || v === undefined ? '—' : nf.format(Math.round(v * 10) / 10));
   const signed = (v) => { const n = num(v); return n === null ? '—' : (n > 0 ? '+' : '') + nf.format(n); };
-  const CH = { instagram: '인스타그램', blog: '네이버 블로그', tiktok: '틱톡', x: 'X', threads: '스레드', youtube: '유튜브' };
-  const PALETTE = ['var(--acc)', 'var(--info)', 'var(--up)', '#c08cff', 'var(--down)', 'var(--warn)'];
+  const pctTxt = (n) => `${n > 0 ? '+' : ''}${Math.round(n * 10) / 10}%`;
+  const PALETTE = ['var(--acc)', 'var(--info)', 'var(--up)', '#c08cff', 'var(--down)', 'var(--warn)', '#e8d26a', '#6fd3d0'];
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const ease = (t) => 1 - Math.pow(1 - t, 3);
   function tween(ms, fn, delay = 0) { const t0 = performance.now() + delay; const step = (now) => { const k = Math.min(1, Math.max(0, (now - t0) / ms)); fn(ease(k)); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
-  function countUp(el, target, fmtFn) { if (target === null || target === undefined || Number.isNaN(target)) { el.textContent = '—'; return; } tween(RM ? 1 : 1200, (k) => { el.textContent = fmtFn(target * k); }); }
-  const pct = (n) => `${n > 0 ? '▲' : n < 0 ? '▼' : ''} ${Math.abs(n).toFixed(1)}%`;
+  const pDate = d3.utcParse('%Y-%m-%d');
+  const fmtD = d3.utcFormat('%Y-%m-%d');
+  const md = d3.utcFormat('%-m/%-d');
+  const today = () => d3.timeFormat('%Y-%m-%d')(new Date());
+  const addDays = (s, n) => fmtD(d3.utcDay.offset(pDate(s), n));
+  const ageDays = (s) => (pDate(String(s || '')) ? Math.round((pDate(today()) - pDate(s)) / 864e5) : null);
+  const mk = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined && text !== null) n.textContent = text; return n; };
+  function td(text, cls) { return mk('td', cls, text); }
+  function failRow(el, cols, msg) { const tr = mk('tr'); const c = td(msg); c.colSpan = cols; tr.append(c); el.replaceChildren(tr); }
+  function emptyMsg(el, text) { el.replaceChildren(mk('p', 'sm-msg-empty', text)); }
+  const safeUrl = (u) => (/^https?:\/\//.test(String(u || '')) ? String(u) : '');
   const showFail = (ok) => document.querySelectorAll('.save-fail').forEach((p) => { p.hidden = ok; });
-
-  // 탭
-  const PANELS = ['channels', 'blog', 'youtube', 'effects', 'input'];
-  function showTab(id) {
-    document.querySelectorAll('.sm-tab').forEach((b) => { b.setAttribute('aria-selected', String(b.dataset.panel === id)); b.tabIndex = b.dataset.panel === id ? 0 : -1; });
-    document.querySelectorAll('.sm-panel').forEach((p) => { p.hidden = p.id !== id; });
-    dash.redraw(); // 숨어 있던 그래프를 실제 폭으로 다시 그림
-  }
-  document.querySelectorAll('.sm-tab').forEach((b) => b.addEventListener('click', () => { showTab(b.dataset.panel); dash.setLink(b.dataset.panel); }));
-  const startTab = (location.hash || '').slice(1);
-  if (PANELS.includes(startTab)) showTab(startTab);
-
-  dash.calc('yt_total', { inputs: ['youtube'], fn: (youtube) => youtube.reduce((s, r) => s + Number(r['조회수'] || 0), 0) });
-  dash.calc('yt_best', { inputs: ['youtube'], fn: (youtube) => [...youtube].sort((a, b) => Number(b['조회수']) - Number(a['조회수'])).slice(0, 1) });
-  dash.calc('ch_latest', {
-    inputs: ['channels'],
-    fn: (channels) => {
-      const latest = new Map();
-      for (const r of channels) { const cur = latest.get(r['채널']); if (!cur || String(r['날짜']) > String(cur['날짜'])) latest.set(r['채널'], r); }
-      return [...latest.values()].map((r) => {
-        const days = Number(r['기간일수']);
-        return {
-          '채널': r['채널'], '날짜': r['날짜'], '팔로워': r['팔로워'] ?? null,
-          '일평균조회수': r['조회수'] != null && days > 0 ? Math.round((Number(r['조회수']) / days) * 10) / 10 : null,
-          '도달': r['도달'] ?? null, '반응': r['반응'] ?? null, '메모': r['메모'] ?? '',
-        };
-      }).sort((a, b) => (b['일평균조회수'] ?? -1) - (a['일평균조회수'] ?? -1));
-    },
-  });
-  dash.calc('ch_total', {
-    inputs: ['ch_latest'],
-    fn: (latest) => [{ '일평균조회수': Math.round(latest.reduce((s, r) => s + (r['일평균조회수'] ?? 0), 0)), '팔로워': latest.reduce((s, r) => s + (Number(r['팔로워']) || 0), 0) }],
-  });
-  dash.draw('fresh-ch', (el) => { const d = dash.data('ch_latest'); el.textContent = d.status === 'ok' && d.data.length ? d3.max(d.data, (r) => r['날짜']) : '—'; });
-  dash.draw('v-reach', (el) => { const d = dash.data('ch_total'); if (d.status === 'ok') countUp(el, num(d.data[0]['일평균조회수']), (v) => f(Math.round(v))); else el.textContent = '—'; });
-  dash.draw('v-fol', (el) => { const d = dash.data('ch_total'); if (d.status === 'ok') countUp(el, num(d.data[0]['팔로워']), (v) => f(Math.round(v))); else el.textContent = '—'; });
-
-  function td(text, cls) { const c = document.createElement('td'); c.textContent = text; if (cls) c.className = cls; return c; }
-  function failRow(el, cols, msg) { const tr = document.createElement('tr'); const c = td(msg); c.colSpan = cols; tr.append(c); el.replaceChildren(tr); }
   function tooltip(box) {
-    let tip = box.querySelector('.sm-tip');
-    if (!tip) { tip = document.createElement('div'); tip.className = 'sm-tip'; tip.hidden = true; box.append(tip); }
+    let tip = box.querySelector(':scope > .sm-tip');
+    if (!tip) { tip = mk('div', 'sm-tip'); tip.hidden = true; box.append(tip); }
     return {
       show(ev, text) { tip.textContent = text; tip.hidden = false; const b = box.getBoundingClientRect(); tip.style.left = `${Math.max(0, Math.min(ev.clientX - b.left + 10, b.width - tip.offsetWidth))}px`; tip.style.top = `${Math.max(0, ev.clientY - b.top - 40)}px`; },
       hide() { tip.hidden = true; },
     };
   }
-  function emptyMsg(el, text) { el.replaceChildren(); const p = document.createElement('p'); p.className = 'sm-msg-empty'; p.textContent = text; el.append(p); }
+  function link(href, text) { const a = mk('a', '', text); a.href = href; a.target = '_blank'; a.rel = 'noopener'; return a; }
 
-  // 가로 막대 — 1위만 주황, 나머지 회색. 자라며 그려짐
+  // 가로 막대 — 1위만 주황
   function hbar(el, rows, label, value, aria, fmtTip, unitText) {
     el.replaceChildren();
-    const W = Math.max(320, el.clientWidth || 900), rh = 34, lw = Math.min(200, Math.round(W * 0.3)), vw = Math.min(110, Math.round(W * 0.16)), H = rows.length * rh + 10;
+    if (!rows.length) return emptyMsg(el, '아직 자료가 없습니다.');
+    const W = Math.max(320, el.clientWidth || 900), rh = 34, lw = Math.min(220, Math.round(W * 0.32)), vw = Math.min(110, Math.round(W * 0.16)), H = rows.length * rh + 10;
     const mx = Math.max(1e-9, d3.max(rows, value) || 1);
     const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', aria);
     svg.append('line').attr('x1', lw).attr('x2', lw).attr('y1', 0).attr('y2', H).attr('class', 'zero');
@@ -545,219 +425,522 @@
       svg.append('rect').attr('x', 0).attr('y', y).attr('width', W).attr('height', rh).style('fill', 'transparent')
         .on('pointermove', (ev) => tip.show(ev, fmtTip(r))).on('pointerleave', () => tip.hide());
       const len = (W - lw - vw) * v / mx;
-      tween(RM ? 1 : 900, (k) => { b.attr('width', Math.max(1.5, len * k)); vt.text(f(Math.round(v * k * 10) / 10) + (unitText || '')); }, i * 90);
+      tween(RM ? 1 : 800, (k) => { b.attr('width', Math.max(1.5, len * k)); vt.text(f1(v * k) + (unitText || '')); }, i * 70);
     });
   }
-  dash.draw('bar-views', (el) => {
-    const d = dash.data('ch_latest');
-    if (d.status !== 'ok') return emptyMsg(el, d.status === 'error' ? '불러오지 못했습니다.' : '불러오는 중…');
-    const rows = d.data.filter((r) => r['일평균조회수'] != null);
-    if (!rows.length) return emptyMsg(el, '아직 조회수 기록이 없습니다.');
-    hbar(el, rows, (r) => r['채널'], (r) => r['일평균조회수'], '채널별 하루 평균 조회수 막대 그래프', (r) => `${r['채널']} · 하루 평균 ${f(r['일평균조회수'])}회 · ${r['날짜']} 기준`);
-  });
-
-  dash.draw('line-followers', (el) => {
-    const d = dash.data('channels');
-    if (d.status !== 'ok') return emptyMsg(el, d.status === 'error' ? '불러오지 못했습니다.' : '불러오는 중…');
-    const pts = d.data.filter((r) => num(r['팔로워']) !== null && /^\d{4}-\d{2}-\d{2}$/.test(String(r['날짜'])))
-      .map((r) => ({ ch: r['채널'], date: d3.utcParse('%Y-%m-%d')(r['날짜']), v: num(r['팔로워']) }));
-    if (!pts.length) return emptyMsg(el, '아직 팔로워 기록이 없습니다.');
+  // 꺾은선 여러 개: series = [{name, pts:[{date, v}]}]
+  function lines(el, series, aria, unit) {
+    const all = series.flatMap((s) => s.pts);
+    if (!all.length) return emptyMsg(el, '아직 쌓인 기록이 없습니다. 평일마다 쌓이면서 선이 됩니다.');
     el.replaceChildren();
-    const series = d3.groups(pts, (p) => p.ch).map(([ch, ps]) => ({ ch, ps: ps.sort((a, b) => a.date - b.date) })).sort((a, b) => d3.max(b.ps, (p) => p.v) - d3.max(a.ps, (p) => p.v));
-    const W = el.clientWidth || 340, H = 240, m = { t: 12, r: 20, b: 30, l: 56 };
-    const ext = d3.extent(pts, (p) => p.date);
+    const W = el.clientWidth || 340, H = 220, m = { t: 12, r: 20, b: 30, l: 56 };
+    const ext = d3.extent(all, (p) => p.date);
     if (+ext[0] === +ext[1]) { ext[0] = d3.utcDay.offset(ext[0], -3); ext[1] = d3.utcDay.offset(ext[1], 3); }
     const x = d3.scaleUtc().domain(ext).range([m.l, W - m.r]);
-    const y = d3.scaleLinear().domain([0, d3.max(pts, (p) => p.v)]).nice().range([H - m.b, m.t]);
-    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', '채널별 팔로워 추이 꺾은선 그래프');
+    const y = d3.scaleLinear().domain([0, d3.max(all, (p) => p.v)]).nice().range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', aria);
     svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor(W / 100))).tickFormat(d3.utcFormat('%m/%d')));
     svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r)).tickFormat((v) => nf.format(v))).call((g) => g.select('.domain').remove());
     const tip = tooltip(el);
     series.forEach((s, i) => {
-      const col = PALETTE[i % PALETTE.length];
-      const pth = svg.append('path').datum(s.ps).attr('fill', 'none').style('stroke', col).attr('stroke-width', 2.5).attr('stroke-linejoin', 'round').attr('d', d3.line().x((p) => x(p.date)).y((p) => y(p.v)));
-      const L = pth.node().getTotalLength(); pth.style('stroke-dasharray', L).style('stroke-dashoffset', L); tween(RM ? 1 : 1500, (k) => pth.style('stroke-dashoffset', L * (1 - k)));
-      svg.append('g').selectAll('circle').data(s.ps).join('circle').attr('r', 4.5).attr('cx', (p) => x(p.date)).attr('cy', (p) => y(p.v)).style('fill', col).style('stroke', 'var(--bg)').attr('stroke-width', 2)
-        .on('pointermove', (ev, p) => tip.show(ev, `${s.ch} · ${d3.utcFormat('%m/%d')(p.date)} · ${nf.format(p.v)}명`)).on('pointerleave', () => tip.hide());
+      const col = s.color || PALETTE[i % PALETTE.length];
+      const pth = svg.append('path').datum(s.pts).attr('fill', 'none').style('stroke', col).attr('stroke-width', s.thin ? 1.2 : 2.5).attr('stroke-linejoin', 'round').attr('d', d3.line().x((p) => x(p.date)).y((p) => y(p.v)));
+      if (!s.thin) { const L = pth.node().getTotalLength(); pth.style('stroke-dasharray', L).style('stroke-dashoffset', L); tween(RM ? 1 : 1200, (k) => pth.style('stroke-dashoffset', L * (1 - k))); }
+      if (s.pts.length < 40) svg.append('g').selectAll('circle').data(s.pts).join('circle').attr('r', 4).attr('cx', (p) => x(p.date)).attr('cy', (p) => y(p.v)).style('fill', col).style('stroke', 'var(--bg)').attr('stroke-width', 2)
+        .on('pointermove', (ev, p) => tip.show(ev, `${s.name} · ${d3.utcFormat('%m/%d')(p.date)} · ${nf.format(Math.round(p.v))}${unit}`)).on('pointerleave', () => tip.hide());
     });
-    const lg = document.createElement('div'); lg.className = 'sm-legend';
-    series.forEach((s, i) => { const span = document.createElement('span'); const dot = document.createElement('i'); dot.style.background = PALETTE[i % PALETTE.length]; span.append(dot, document.createTextNode(`${s.ch} ${nf.format(s.ps[s.ps.length - 1].v)}명`)); lg.append(span); });
+    const lg = mk('div', 'sm-legend');
+    series.forEach((s, i) => { const span = mk('span'); const dot = mk('i'); dot.style.background = s.color || PALETTE[i % PALETTE.length]; const last = s.pts[s.pts.length - 1]; span.append(dot, document.createTextNode(`${s.name}${last ? ` ${nf.format(Math.round(last.v))}${unit}` : ''}`)); lg.append(span); });
     el.append(lg);
+  }
+  // 자동 분석 문장 목록: [{lv:'warn'|'good'|'info'|'bad', who, text, go?}]
+  const LV_ORDER = { bad: 0, warn: 1, good: 2, info: 3 };
+  function insList(el, items, emptyText) {
+    if (!items.length) { el.replaceChildren(mk('li', 'good', emptyText || '크게 눈에 띄는 변화가 없습니다.')); return; }
+    el.replaceChildren(...[...items].sort((a, b) => LV_ORDER[a.lv] - LV_ORDER[b.lv]).map((it) => {
+      const li = mk('li', it.lv);
+      if (it.who) li.append(mk('span', 'who', it.who));
+      li.append(mk('span', '', it.text));
+      if (it.go) { const b = mk('button', 'go', '보기 →'); b.type = 'button'; b.addEventListener('click', it.go); li.append(b); }
+      return li;
+    }));
+  }
+
+  // ───── 큰 탭 · 주소(#채널/플랫폼/계정) ─────
+  const PANELS = ['channels', 'comp', 'work'];
+  const nav = { tab: 'channels', plat: '전체', acc: null };
+  function readHash() {
+    const [t, p, a] = decodeURIComponent((location.hash || '').slice(1)).split('/');
+    if (PANELS.includes(t)) nav.tab = t;
+    if (t === 'channels') { nav.plat = p || '전체'; nav.acc = a || null; }
+  }
+  function writeHash() { history.replaceState(null, '', `#${[nav.tab, ...(nav.tab === 'channels' && nav.plat !== '전체' ? [nav.plat, nav.acc || ''] : [])].map(encodeURIComponent).join('/')}`); }
+  function showTab(id) {
+    nav.tab = id;
+    document.querySelectorAll('.sm-tab').forEach((b) => { b.setAttribute('aria-selected', String(b.dataset.panel === id)); b.tabIndex = b.dataset.panel === id ? 0 : -1; });
+    document.querySelectorAll('.sm-panel').forEach((p) => { p.hidden = p.id !== id; });
+    writeHash(); dash.redraw();
+  }
+  function goAccount(acc) { nav.plat = acc ? acc['플랫폼'] : '전체'; nav.acc = acc ? acc.id : null; showTab('channels'); scrollTo({ top: document.querySelector('.toc').offsetTop, behavior: 'smooth' }); }
+  document.querySelectorAll('.sm-tab').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.panel)));
+  readHash(); showTab(nav.tab);
+
+  // ───── 계정 ─────
+  dash.calc('acc_list', {
+    inputs: ['accounts'],
+    fn: (rows) => rows.filter((r) => r.id).map((r) => ({ ...r, aliases: [r.id, r['이름'], ...String(r['별칭'] || '').split('|')].map((s) => String(s || '').trim()).filter(Boolean) })),
+  });
+  const accs = () => { const d = dash.data('acc_list'); return d.status === 'ok' ? d.data : []; };
+  function accOf(name) { const n = String(name || '').trim(); return accs().find((a) => a.aliases.includes(n)) || null; }
+  const accLabel = (a) => (accs().filter((x) => x['플랫폼'] === a['플랫폼']).length > 1 ? `${a['플랫폼']} ${a['이름']}` : a['플랫폼']);
+  const dayViews = (r) => (num(r['조회수']) !== null && num(r['기간일수']) > 0 ? num(r['조회수']) / num(r['기간일수']) : null);
+
+  // 계정 하나의 숫자 요약 + 자동 분석 문장
+  function accStats(a) {
+    const C = dash.data('channels'), P = dash.data('posts');
+    const h = (C.status === 'ok' ? C.data : []).filter((r) => accOf(r['채널'])?.id === a.id && pDate(String(r['날짜'] || ''))).sort((x, y) => String(x['날짜']).localeCompare(String(y['날짜'])));
+    const withF = h.filter((r) => num(r['팔로워']) !== null);
+    const lastF = withF[withF.length - 1];
+    const fBefore = (days) => lastF && [...withF].reverse().find((r) => r['날짜'] <= addDays(lastF['날짜'], -days));
+    const f7 = fBefore(6), f28 = fBefore(27);
+    const withV = h.filter((r) => dayViews(r) !== null);
+    const lastV = withV[withV.length - 1];
+    const prevV = lastV && [...withV].reverse().find((r) => r['날짜'] <= addDays(lastV['날짜'], -6));
+    const posts = (P.status === 'ok' ? P.data : []).filter((r) => accOf(r['채널'])?.id === a.id);
+    const last = h[h.length - 1];
+    return {
+      h, last, posts,
+      fol: lastF ? num(lastF['팔로워']) : null,
+      d7: lastF && f7 ? num(lastF['팔로워']) - num(f7['팔로워']) : null, d7base: f7 ? num(f7['팔로워']) : null,
+      d28: lastF && f28 ? num(lastF['팔로워']) - num(f28['팔로워']) : null,
+      view: lastV ? dayViews(lastV) : null, viewPrev: prevV ? dayViews(prevV) : null,
+      age: last ? ageDays(last['날짜']) : null,
+      posts7: posts.filter((r) => ageDays(r['게시일']) !== null && ageDays(r['게시일']) <= 7).length,
+    };
+  }
+  function postAnalysis(posts) {
+    const withD7 = posts.filter((r) => num(r['D7_조회']) !== null);
+    const avg = withD7.length ? d3.mean(withD7, (r) => num(r['D7_조회'])) : null;
+    const topic = (r) => r['기둥'] || r['주제'] || '';
+    const topics = d3.rollups(withD7.filter((r) => topic(r)), (v) => ({ n: v.length, avg: d3.mean(v, (r) => num(r['D7_조회'])) }), topic)
+      .map(([t, v]) => ({ t, ...v })).sort((x, y) => y.avg - x.avg);
+    return { withD7, avg, topics, untagged: posts.filter((r) => !topic(r)).length };
+  }
+  function accInsights(a) {
+    const s = accStats(a); const out = []; const who = accLabel(a); const go = () => goAccount(a);
+    const add = (lv, text) => out.push({ lv, who, text, go });
+    if (!s.h.length) { add('info', `${a['설명'] ? a['설명'] + ' · ' : ''}아직 숫자가 자동으로 들어오지 않습니다. 수집을 연결하거나 아래 '숫자 직접 넣기'로 적어 주세요.`); return out; }
+    if (s.age !== null && s.age >= 4) add('warn', `${s.age}일째 새 숫자가 없습니다 (마지막 ${s.last['날짜']}). 수집이 멈췄는지 확인이 필요합니다.`);
+    if (s.d7 !== null && s.d7 !== 0) add(s.d7 > 0 ? 'good' : 'warn', `팔로워 지난주보다 ${signed(s.d7)}명${s.d7base ? ` (${pctTxt((s.d7 / s.d7base) * 100)})` : ''}${s.d28 !== null ? ` · 4주 ${signed(s.d28)}명` : ''}`);
+    if (s.view !== null && s.viewPrev) {
+      const ch = ((s.view - s.viewPrev) / s.viewPrev) * 100;
+      if (ch <= -30) add('warn', `하루 조회가 일주일 전보다 ${pctTxt(ch)} (${f1(s.viewPrev)} → ${f1(s.view)}회)`);
+      else if (ch >= 30) add('good', `하루 조회가 일주일 전보다 ${pctTxt(ch)} (${f1(s.viewPrev)} → ${f1(s.view)}회)`);
+    }
+    const pa = postAnalysis(s.posts);
+    if (pa.avg && pa.withD7.length >= 3) {
+      const best = [...pa.withD7].sort((x, y) => num(y['D7_조회']) - num(x['D7_조회']))[0];
+      const ratio = num(best['D7_조회']) / pa.avg;
+      if (ratio >= 1.5) add('good', `'${best['제목']}'이 이 계정 평균의 ${ratio.toFixed(1)}배 (D+7 조회 ${f(best['D7_조회'])}회)`);
+    }
+    if (pa.topics.length >= 2 && pa.topics[0].n >= 2) {
+      const rest = pa.topics.slice(1); const restAvg = d3.sum(rest, (t) => t.avg * t.n) / d3.sum(rest, (t) => t.n);
+      if (restAvg && pa.topics[0].avg / restAvg >= 1.3) add('info', `'${pa.topics[0].t}' 주제가 다른 주제보다 ${(pa.topics[0].avg / restAvg).toFixed(1)}배 많이 읽힙니다 (${pa.topics[0].n}개 평균)`);
+    }
+    if (pa.untagged >= 3) add('info', `주제가 안 붙은 게시물 ${pa.untagged}개 — 주제가 붙어야 무엇이 먹히는지 자동으로 비교됩니다.`);
+    if (s.posts.length && s.posts7 === 0) add('info', '최근 7일 올린 게시물이 없습니다.');
+    if (a.id === 'blog_official') {
+      const b = dash.data('blog_week');
+      if (b.status === 'ok' && b.data[0]['변화율'] !== null && Math.abs(b.data[0]['변화율']) >= 15) add(b.data[0]['변화율'] > 0 ? 'good' : 'warn', `최근 7일 조회 ${f(b.data[0]['최근7일'])}회, 이전 7일보다 ${pctTxt(b.data[0]['변화율'])}`);
+      const bl = dash.data('blog');
+      if (bl.status === 'ok' && bl.data.length) { const ag = ageDays(d3.max(bl.data, (r) => r['날짜'])); if (ag >= 7) add('warn', `블로그 통계가 ${ag}일 전까지만 있습니다.`); }
+    }
+    if (a.id === 'yt_main') {
+      const y = dash.data('youtube');
+      if (y.status === 'ok' && y.data.length) { const ag = ageDays(d3.max(y.data, (r) => r['올린날'])); if (ag >= 14) add('info', `마지막 영상이 ${ag}일 전입니다.`); }
+    }
+    return out;
+  }
+
+  // ───── 채널 탭: 작은 탭 ─────
+  dash.draw('ch-nav', (el) => {
+    const list = accs();
+    if (!list.length) { el.replaceChildren(); return; }
+    const plats = [...new Set(list.map((a) => a['플랫폼']))];
+    if (nav.plat !== '전체' && !plats.includes(nav.plat)) nav.plat = '전체';
+    const row1 = mk('div', 'subnav'); row1.setAttribute('role', 'group'); row1.setAttribute('aria-label', '플랫폼');
+    ['전체', ...plats].forEach((p) => {
+      const b = mk('button', '', p); b.type = 'button'; b.setAttribute('aria-pressed', String(nav.plat === p));
+      b.addEventListener('click', () => { nav.plat = p; nav.acc = null; writeHash(); dash.redraw(); });
+      row1.append(b);
+    });
+    const out = [row1];
+    if (nav.plat !== '전체') {
+      const inPlat = list.filter((a) => a['플랫폼'] === nav.plat);
+      if (!inPlat.some((a) => a.id === nav.acc)) { nav.acc = inPlat[0].id; writeHash(); }
+      if (inPlat.length > 1) {
+        const row2 = mk('div', 'subnav acc'); row2.setAttribute('role', 'group'); row2.setAttribute('aria-label', '계정');
+        inPlat.forEach((a) => { const b = mk('button', '', a['이름']); b.type = 'button'; b.setAttribute('aria-pressed', String(nav.acc === a.id)); b.addEventListener('click', () => { nav.acc = a.id; writeHash(); dash.redraw(); }); row2.append(b); });
+        out.push(row2);
+      }
+    }
+    el.replaceChildren(...out);
   });
 
+  dash.draw('ch-view', (el) => {
+    if (el.contains(document.activeElement) && /INPUT|SELECT/.test(document.activeElement.tagName)) return; // 입력 중엔 다시 그리지 않음
+    const A = dash.data('acc_list');
+    if (A.status === 'error') return emptyMsg(el, '계정 목록(실적센터탭/계정목록.csv)을 불러오지 못했습니다.');
+    if (A.status !== 'ok' || dash.data('channels').status === 'loading') return emptyMsg(el, '불러오는 중…');
+    const a = nav.plat === '전체' ? null : accs().find((x) => x.id === nav.acc);
+    el.replaceChildren();
+    if (a) renderAccount(el, a); else renderAll(el);
+  });
+
+  function section(title, sub) { const s = mk('section'); const h = mk('h2', '', title); if (sub) h.append(mk('small', '', sub)); s.append(h); return s; }
+
+  function renderAll(el) {
+    const list = accs();
+    const s1 = section('자동 분석', '계정마다 지난주와 비교해 눈에 띄는 것');
+    const ul = mk('ul', 'ins'); insList(ul, list.flatMap(accInsights).filter((i) => i.lv !== 'info' || /주제가 다른/.test(i.text)).slice(0, 12)); s1.append(ul);
+    const s2 = section('계정 한눈에', '카드를 누르면 그 계정 분석으로 갑니다');
+    const cards = mk('div', 'cards');
+    list.forEach((a) => {
+      const s = accStats(a);
+      const c = mk('button', 'card'); c.type = 'button';
+      c.append(mk('span', 'p', `${a['플랫폼']}${a['설명'] ? ` · ${a['설명']}` : ''}`), mk('span', 'n', a['이름']));
+      const v = mk('span', 'v', s.fol === null ? '—' : f(s.fol)); v.append(mk('small', '', s.fol === null ? '' : ' 팔로워')); c.append(v);
+      const d = mk('span', 's');
+      if (s.d7 !== null) d.append(mk('b', s.d7 > 0 ? 'up' : s.d7 < 0 ? 'down' : '', `${signed(s.d7)} `), document.createTextNode('지난주 대비 · '));
+      d.append(document.createTextNode(s.view !== null ? `하루 조회 ${f1(s.view)}` : (s.h.length ? '조회 숫자 없음' : '수집 전')));
+      c.append(d, mk('span', 's', s.last ? `수집 ${s.last['날짜']}${s.age >= 4 ? ` (${s.age}일 전)` : ''}` : ''));
+      c.addEventListener('click', () => goAccount(a));
+      cards.append(c);
+    });
+    s2.append(cards);
+    const s3 = section('어디서 가장 많이 보나', '계정별 하루 평균 조회 · 통계 기간이 달라 하루 평균으로 맞춤');
+    const bar = mk('div', 'sm-chart'); s3.append(bar);
+    const s4 = section('팔로워 추이');
+    const ln = mk('div', 'sm-chart'); s4.append(ln);
+    el.append(s1, s2, s3, s4);
+    const views = list.map((a) => ({ a, s: accStats(a) })).filter((x) => x.s.view !== null).sort((x, y) => y.s.view - x.s.view);
+    hbar(bar, views, (x) => accLabel(x.a), (x) => x.s.view, '계정별 하루 평균 조회 막대 그래프', (x) => `${accLabel(x.a)} · 하루 평균 ${f1(x.s.view)}회 · ${x.s.last['날짜']} 기준`);
+    lines(ln, list.map((a) => ({ name: accLabel(a), pts: accStats(a).h.filter((r) => num(r['팔로워']) !== null).map((r) => ({ date: pDate(r['날짜']), v: num(r['팔로워']) })) })).filter((s) => s.pts.length).sort((x, y) => d3.max(y.pts, (p) => p.v) - d3.max(x.pts, (p) => p.v)), '계정별 팔로워 추이', '명');
+  }
+
+  function renderAccount(el, a) {
+    const s = accStats(a);
+    const head = mk('section');
+    const h = mk('div', 'acc-head'); h.append(mk('h2', '', `${a['플랫폼']} · ${a['이름']}`));
+    if (a['설명']) h.append(mk('span', 'note', a['설명']));
+    if (safeUrl(a['주소'])) h.append(link(safeUrl(a['주소']), '계정 열기 ↗'));
+    if (safeUrl(a['통계'])) h.append(link(safeUrl(a['통계']), '통계 열기 ↗'));
+    head.append(h);
+    const k = mk('div', 'kpis');
+    const kpi = (l, v, unit, d, dcls, sub) => { const x = mk('div', 'kpi'); x.append(mk('span', 'k-l', l)); const vv = mk('span', 'k-v', v); if (unit) vv.append(mk('small', '', unit)); x.append(vv); if (d) x.append(mk('span', `k-d ${dcls || ''}`, d)); if (sub) x.append(mk('span', 'k-s', sub)); return x; };
+    const vch = s.view !== null && s.viewPrev ? ((s.view - s.viewPrev) / s.viewPrev) * 100 : null;
+    k.append(
+      kpi('팔로워', s.fol === null ? '—' : f(s.fol), '명', s.d7 === null ? '' : `${signed(s.d7)} 지난주 대비`, s.d7 > 0 ? 'up' : s.d7 < 0 ? 'down' : '', s.d28 === null ? '' : `4주 ${signed(s.d28)}명`),
+      kpi('하루 조회', s.view === null ? '—' : f1(s.view), '회', vch === null ? '' : `${pctTxt(vch)} 일주일 전 대비`, vch > 0 ? 'up' : vch < 0 ? 'down' : ''),
+      kpi('최근 7일 게시물', f(s.posts7), '개', '', '', `기록된 게시물 전체 ${s.posts.length}개`),
+      kpi('마지막 수집', s.last ? s.last['날짜'].slice(5) : '—', '', s.age >= 4 ? `${s.age}일 전` : '', 'o', '평일 아침 자동'),
+    );
+    head.append(k);
+    const ul = mk('ul', 'ins'); ul.style.marginTop = '10px'; insList(ul, accInsights(a).map((i) => ({ ...i, who: '', go: null }))); head.append(ul);
+    el.append(head);
+
+    const tr = section('추이');
+    const ch = mk('div', 'sm-chart'); tr.append(ch); el.append(tr);
+    const folPts = s.h.filter((r) => num(r['팔로워']) !== null).map((r) => ({ date: pDate(r['날짜']), v: num(r['팔로워']) }));
+    const viewPts = s.h.filter((r) => dayViews(r) !== null).map((r) => ({ date: pDate(r['날짜']), v: dayViews(r) }));
+    lines(ch, [{ name: '팔로워', pts: folPts }], `${a['이름']} 팔로워 추이`, '명');
+    if (viewPts.length) { const ch2 = mk('div', 'sm-chart'); tr.append(mk('h3', '', '하루 조회'), ch2); lines(ch2, [{ name: '하루 조회', pts: viewPts, color: 'var(--info)' }], `${a['이름']} 하루 조회 추이`, '회'); }
+
+    if (a.id === 'blog_official') renderBlog(el);
+    if (a.id === 'yt_main') renderYoutube(el);
+    renderPosts(el, a, s.posts);
+
+    const sx = mk('section');
+    const fold = mk('details', 'fold box'); fold.append(mk('summary', '', '숫자 직접 넣기 (자동으로 못 가져온 날만)'));
+    const form = mk('form', 'sm-form');
+    form.innerHTML = '<label>날짜<input name="date" type="date" required></label><label>팔로워<input name="fol" type="number" min="0" inputmode="numeric"></label><label>최근 7일 조회수<input name="view" type="number" min="0" inputmode="numeric"></label><label>최근 7일 반응<input name="cmt" type="number" min="0" inputmode="numeric"></label><button class="btn" type="submit">저장</button>';
+    form.elements.date.value = today();
+    const msg = mk('p', 'note');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const el2 = form.elements; const val = (k2) => (el2[k2].value === '' ? null : Number(el2[k2].value));
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(el2.date.value)) return;
+      const row = { '날짜': el2.date.value, '채널': a.aliases[2] || a['이름'], '팔로워': val('fol'), '기간일수': 7, '조회수': val('view'), '반응': val('cmt'), '메모': '직접 입력' };
+      document.activeElement?.blur();
+      try { const db = await claude.use('db'); await db.doc(`data/team/channels/${el2.date.value}_${a.id}`).set(row); msg.className = 'ok-msg'; msg.textContent = '저장했습니다.'; }
+      catch { msg.className = 'fail-msg'; msg.textContent = '저장하지 못했습니다. 잠시 뒤 다시 해 주세요.'; }
+    });
+    fold.append(form, msg);
+    const hist = mk('details', 'fold'); hist.append(mk('summary', '', `날짜별 전체 기록 (${s.h.length}건)`));
+    const tw = mk('div', 'sm-tablewrap'); const t = mk('table', 'sm-table');
+    t.innerHTML = '<thead><tr><th>날짜</th><th class="num">팔로워</th><th class="num">기간(일)</th><th class="num">조회수</th><th class="num">조회한 사람</th><th class="num">반응</th><th>메모</th></tr></thead>';
+    const tb = mk('tbody');
+    [...s.h].reverse().forEach((r) => { const row = mk('tr'); row.append(td(r['날짜']), td(f(r['팔로워']), 'num'), td(f(r['기간일수']), 'num'), td(f(r['조회수']), 'num'), td(f(r['도달']), 'num'), td(f(r['반응']), 'num'), td(r['메모'] || '', 'memo')); tb.append(row); });
+    t.append(tb); tw.append(t); hist.append(tw);
+    sx.append(fold, hist);
+    el.append(sx);
+  }
+
+  function renderPosts(el, a, posts) {
+    const sec = section('게시물', '올린 다음 날(D+1)과 일주일 뒤(D+7) · 블로그는 발행 주의 주간 조회를 D+7로 씀');
+    el.append(sec);
+    if (!posts.length) { sec.append(mk('p', 'sm-msg-empty', '아직 이 계정의 게시물 기록이 없습니다. 아침 자동 작업이 게시물 성과를 모을 때 채워집니다.')); return; }
+    const pa = postAnalysis(posts);
+    if (pa.topics.length) {
+      const c = mk('div', 'sm-chart'); sec.append(mk('h3', '', '주제별 D+7 평균 조회'), c);
+      hbar(c, pa.topics.slice(0, 8), (t) => t.t, (t) => t.avg, '주제별 평균 조회', (t) => `${t.t} · 게시물 ${t.n}개 · 평균 ${f1(t.avg)}회`, '회');
+    }
+    sec.append(mk('h3', '', '게시물 순위 (D+7 조회 순)'));
+    const tw = mk('div', 'sm-tablewrap'); const t = mk('table', 'sm-table');
+    t.innerHTML = '<thead><tr><th>올린 날</th><th>게시물</th><th class="num">D+1</th><th class="num">D+7</th><th class="num">평균 대비</th><th class="num">저장</th><th class="num">팔로우</th></tr></thead>';
+    const tb = mk('tbody');
+    const rows = [...posts].sort((x, y) => (num(y['D7_조회']) ?? -1) - (num(x['D7_조회']) ?? -1) || String(y['게시일']).localeCompare(String(x['게시일'])));
+    rows.slice(0, 30).forEach((r) => {
+      const row = mk('tr'); const tt = mk('td'); const u = safeUrl(r['링크']);
+      tt.append(u ? link(u, r['제목'] || '(제목 없음)') : mk('span', '', r['제목'] || ''));
+      const sub = [r['기둥'] || r['주제'], r['형식'], r['연결작업'] && `연결: ${r['연결작업']}`].filter(Boolean).join(' · ');
+      tt.append(mk('div', 'memo', sub || '주제 없음'));
+      const ratio = pa.avg && num(r['D7_조회']) !== null ? num(r['D7_조회']) / pa.avg : null;
+      const rc = td(ratio === null ? '—' : `${ratio.toFixed(1)}배`, 'num strong'); if (ratio !== null && ratio >= 1.5) rc.classList.add('sm-pos'); if (ratio !== null && ratio < 0.5) rc.classList.add('sm-neg');
+      row.append(td(r['게시일'] || ''), tt, td(f(r['D1_조회']), 'num'), td(f(r['D7_조회']), 'num'), rc, td(f(r['D7_저장']), 'num'), td(f(r['D7_팔로우']), 'num'));
+      tb.append(row);
+    });
+    t.append(tb); tw.append(t); sec.append(tw);
+    if (rows.length > 30) sec.append(mk('p', 'note', `상위 30개만 보여 줍니다 (전체 ${rows.length}개).`));
+  }
+
+  // ───── 블로그(salib_official) 자세히 ─────
   dash.calc('blog_week', {
     inputs: ['blog'],
     fn: (blog) => {
-      const series = (k) => blog.filter((r) => r['지표'] === k && r['전체'] !== '' && r['전체'] != null).sort((a, b) => String(a['날짜']).localeCompare(String(b['날짜']))).map((r) => Number(r['전체']) || 0);
+      const series = (k) => blog.filter((r) => r['지표'] === k && r['전체'] != null).sort((a, b) => String(a['날짜']).localeCompare(String(b['날짜']))).map((r) => Number(r['전체']) || 0);
       const sum = (a) => a.reduce((s, x) => s + x, 0);
       const v = series('조회수_일간'), u = series('순방문자수_일간'), tm = series('평균사용시간_일간');
       const last = sum(v.slice(-7)), prev = sum(v.slice(-14, -7)), uv = sum(u.slice(-7));
-      return [{
-        '최근7일': last, '변화율': prev ? Math.round(((last - prev) / prev) * 1000) / 10 : null,
-        '순방문자7일': u.length ? uv : null, '1인조회': uv ? Math.round((last / uv) * 10) / 10 : null,
-        '평균사용초': tm.length ? Math.round(sum(tm.slice(-7)) / Math.min(7, tm.length)) : null,
-      }];
-    },
-  });
-  dash.calc('blog_kw', {
-    inputs: ['blog_inflow'],
-    fn: (rows) => rows.map((r) => ({ '검색어': r['상세유입경로'], '비율': Number(r['상세유입경로_비율']) })).filter((r) => r['검색어'] && r['검색어'] !== '기타').sort((a, b) => b['비율'] - a['비율']).slice(0, 15),
-  });
-  dash.calc('blog_sources', {
-    inputs: ['blog_inflow'],
-    fn: (rows) => {
-      const m = new Map(); rows.forEach((r) => { if (r['유입경로']) m.set(r['유입경로'], Number(r['비율'])); });
-      const list = [...m].map(([k, v]) => ({ '경로': k, '비율': v })).sort((a, b) => b['비율'] - a['비율']);
-      const search = Math.round(list.filter((r) => r['경로'].includes('검색')).reduce((s, r) => s + r['비율'], 0) * 10) / 10;
-      return list.map((r, i) => ({ ...r, '검색비율': i === 0 ? search : null }));
+      return [{ '최근7일': last, '변화율': prev ? Math.round(((last - prev) / prev) * 1000) / 10 : null, '순방문자7일': u.length ? uv : null, '1인조회': uv ? Math.round((last / uv) * 10) / 10 : null, '평균사용초': tm.length ? Math.round(sum(tm.slice(-7)) / Math.min(7, tm.length)) : null }];
     },
   });
   const mmss = (s) => (s == null ? '—' : `${Math.floor(s / 60)}분 ${String(s % 60).padStart(2, '0')}초`);
-  dash.draw('v-blog-uv', (el) => { const d = dash.data('blog_week'); el.textContent = d.status === 'ok' ? f(d.data[0]['순방문자7일']) : '—'; });
-  dash.draw('v-blog-ppv', (el) => { const d = dash.data('blog_week'); el.textContent = d.status === 'ok' ? f(d.data[0]['1인조회']) : '—'; });
-  dash.draw('v-blog-time', (el) => { const d = dash.data('blog_week'); el.textContent = d.status === 'ok' ? mmss(d.data[0]['평균사용초']) : '—'; });
-  dash.draw('v-blog-search', (el) => { const d = dash.data('blog_sources'); el.textContent = d.status === 'ok' && d.data[0] ? f(d.data[0]['검색비율']) : '—'; });
-  dash.draw('rank-body', (el) => {
-    const d = dash.data('blog_rank');
-    if (d.status === 'error') return failRow(el, 3, '순위 자료를 불러오지 못했습니다.');
-    if (d.status !== 'ok') return el.replaceChildren();
-    el.replaceChildren(...d.data.slice(0, 10).map((r, i) => {
-      const tr = document.createElement('tr');
-      const rk = document.createElement('td'); const b = document.createElement('span'); b.className = i < 3 ? 'sm-rank top' : 'sm-rank'; b.textContent = r['순위']; rk.append(b);
-      tr.append(rk, td(r['제목'], 'strong'), td(f(r['조회수']), 'num'));
-      return tr;
-    }));
-  });
-  dash.draw('kw-body', (el) => {
-    const d = dash.data('blog_kw');
-    if (d.status === 'error') return failRow(el, 2, '유입 자료를 불러오지 못했습니다.');
-    if (d.status !== 'ok') return el.replaceChildren();
-    const max = d.data[0]?.['비율'] || 1;
-    el.replaceChildren(...d.data.map((r) => {
-      const tr = document.createElement('tr');
-      const c = document.createElement('td'); c.className = 'num';
-      const bar = document.createElement('span'); bar.className = 'sm-bar';
-      const fill = document.createElement('i'); fill.style.width = `${(r['비율'] / max) * 100}%`;
-      const n = document.createElement('span'); n.textContent = `${r['비율'].toFixed(2)}%`;
-      bar.append(fill, n); c.append(bar);
-      tr.append(td(r['검색어'], 'strong'), c);
-      return tr;
-    }));
-  });
-  dash.draw('bar-sources', (el) => {
-    const d = dash.data('blog_sources');
-    if (d.status !== 'ok') return emptyMsg(el, d.status === 'error' ? '불러오지 못했습니다.' : '불러오는 중…');
-    hbar(el, d.data.slice(0, 6), (r) => r['경로'], (r) => r['비율'], '블로그 유입 경로 비율 막대 그래프', (r) => `${r['경로']} · ${r['비율']}%`, '%');
-  });
-  dash.draw('v-blog7', (el) => { const d = dash.data('blog_week'); if (d.status === 'ok') countUp(el, num(d.data[0]['최근7일']), (v) => f(Math.round(v))); else el.textContent = '—'; });
-  dash.draw('v-blog7c', (el) => {
-    const d = dash.data('blog_week'); const n = d.status === 'ok' ? d.data[0]['변화율'] : null;
-    el.classList.remove('up', 'down');
-    if (n === null) { el.textContent = '—'; return; }
-    el.classList.add(n >= 0 ? 'up' : 'down'); el.textContent = pct(n);
-  });
-  dash.draw('line-blog', (el) => {
-    const d = dash.data('blog');
-    if (d.status !== 'ok') return emptyMsg(el, d.status === 'error' ? '불러오지 못했습니다.' : '불러오는 중…');
-    const pts = d.data.filter((r) => r['지표'] === '조회수_일간' && /^\d{4}-\d{2}-\d{2}$/.test(String(r['날짜'])))
-      .map((r) => ({ date: d3.utcParse('%Y-%m-%d')(r['날짜']), v: Number(r['전체']) || 0 })).sort((a, b) => a.date - b.date);
-    if (!pts.length) return emptyMsg(el, '아직 블로그 자료가 없습니다.');
-    el.replaceChildren();
-    const avg = pts.map((p, i) => ({ date: p.date, v: d3.mean(pts.slice(Math.max(0, i - 6), i + 1), (q) => q.v) }));
-    const W = el.clientWidth || 340, H = 240, m = { t: 12, r: 20, b: 30, l: 48 };
-    const x = d3.scaleUtc().domain(d3.extent(pts, (p) => p.date)).range([m.l, W - m.r]);
-    const y = d3.scaleLinear().domain([0, d3.max(pts, (p) => p.v)]).nice().range([H - m.b, m.t]);
-    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', '네이버 블로그 일별 조회수와 7일 평균 그래프');
-    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor(W / 110))).tickFormat(d3.utcFormat('%m/%d')));
-    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r)).tickFormat((v) => nf.format(v))).call((g) => g.select('.domain').remove());
-    const area = svg.append('path').datum(avg).attr('d', d3.area().x((p) => x(p.date)).y0(y(0)).y1((p) => y(p.v))).style('fill', 'var(--acc)').attr('opacity', 0);
-    svg.append('path').datum(pts).attr('fill', 'none').style('stroke', 'var(--bar)').attr('stroke-width', 1.2).attr('opacity', 0.8).attr('d', d3.line().x((p) => x(p.date)).y((p) => y(p.v)));
-    const pth = svg.append('path').datum(avg).attr('fill', 'none').style('stroke', 'var(--acc)').attr('stroke-width', 2.5).attr('stroke-linejoin', 'round').attr('d', d3.line().x((p) => x(p.date)).y((p) => y(p.v)));
-    const L = pth.node().getTotalLength(); pth.style('stroke-dasharray', L).style('stroke-dashoffset', L);
-    tween(RM ? 1 : 1500, (k) => { pth.style('stroke-dashoffset', L * (1 - k)); area.attr('opacity', 0.1 * k); });
-    const last = pts[pts.length - 1];
-    svg.append('circle').attr('cx', x(last.date)).attr('cy', y(last.v)).attr('r', 5).style('fill', 'var(--acc)');
-    const tip = tooltip(el);
-    const bis = d3.bisector((p) => p.date).center;
-    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill', 'transparent')
-      .on('pointermove', (ev) => { const [mx] = d3.pointer(ev); const i = bis(pts, x.invert(mx)); tip.show(ev, `${d3.utcFormat('%m/%d')(pts[i].date)} · ${nf.format(pts[i].v)}회 · 7일 평균 ${nf.format(Math.round(avg[i].v))}회`); })
-      .on('pointerleave', () => tip.hide());
-    const lg = document.createElement('div'); lg.className = 'sm-legend';
-    [['var(--bar)', '하루 조회수'], ['var(--acc)', '7일 평균']].forEach(([c, t]) => { const s = document.createElement('span'); const i = document.createElement('i'); i.style.background = c; s.append(i, document.createTextNode(t)); lg.append(s); });
-    el.append(lg);
-  });
-
-  dash.draw('latest-body', (el) => {
-    const d = dash.data('ch_latest');
-    if (d.status === 'error') return failRow(el, 7, '채널 숫자를 불러오지 못했습니다.');
-    if (d.status !== 'ok') return el.replaceChildren();
-    el.replaceChildren(...d.data.map((r) => {
-      const tr = document.createElement('tr');
-      tr.append(td(r['채널'], 'strong'), td(f(r['팔로워']), 'num'), td(f(r['일평균조회수']), 'num strong'), td(f(r['도달']), 'num'), td(f(r['반응']), 'num'), td(r['날짜']), td(r['메모'], 'memo'));
-      return tr;
-    }));
-  });
-  dash.draw('ch-body', (el) => {
-    const d = dash.data('channels');
-    if (d.status === 'error') return failRow(el, 8, '채널 숫자를 불러오지 못했습니다.');
-    if (d.status !== 'ok') return el.replaceChildren();
-    const rows = [...d.data].sort((a, b) => String(b['날짜']).localeCompare(String(a['날짜'])) || String(a['채널']).localeCompare(String(b['채널'])));
-    el.replaceChildren(...rows.map((r) => {
-      const tr = document.createElement('tr');
-      tr.append(td(r['날짜']), td(r['채널'], 'strong'), td(f(r['팔로워']), 'num'), td(f(r['기간일수']), 'num'), td(f(r['조회수']), 'num'), td(f(r['도달']), 'num'), td(f(r['반응']), 'num'), td(r['메모'] ?? '', 'memo'));
-      return tr;
-    }));
-  });
-
-  dash.draw('v-yt-total', (el) => { const d = dash.data('yt_total'); el.textContent = d.status === 'ok' ? f(d.data) : '—'; });
-  dash.draw('v-yt-best', (el) => { const d = dash.data('yt_best'); el.textContent = d.status === 'ok' && d.data[0] ? d.data[0]['제목'] : '—'; });
-  dash.draw('yt-body', (el) => {
-    const d = dash.data('youtube');
-    if (d.status === 'error') return failRow(el, 4, '유튜브 자료를 불러오지 못했습니다.');
-    if (d.status !== 'ok') return el.replaceChildren();
-    const rows = [...d.data].sort((a, b) => num(b['조회수']) - num(a['조회수']));
+  function renderBlog(el) {
+    const sec = section('블로그 통계', '네이버 블로그 통계 엑셀 기준');
+    el.append(sec);
+    const W = dash.data('blog_week'), B = dash.data('blog'), I = dash.data('blog_inflow'), R = dash.data('blog_rank');
+    if (W.status === 'ok') {
+      const w = W.data[0]; const k = mk('div', 'kpis');
+      const kpi = (l, v, sub, cls) => { const x = mk('div', 'kpi'); x.append(mk('span', 'k-l', l), mk('span', 'k-v', v)); if (sub) x.append(mk('span', `k-s ${cls || ''}`, sub)); return x; };
+      const searchPct = I.status === 'ok' ? d3.sum([...new Map(I.data.filter((r) => r['유입경로'] && r['유입경로'].includes('검색')).map((r) => [r['유입경로'], Number(r['비율'])])).values()]) : null;
+      k.append(kpi('최근 7일 조회', f(w['최근7일']), w['변화율'] === null ? '' : `${pctTxt(w['변화율'])} 이전 7일 대비`, w['변화율'] >= 0 ? 'up' : 'down'), kpi('최근 7일 순방문자', f(w['순방문자7일']), `한 사람이 평균 ${f(w['1인조회'])}개 글`), kpi('평균 사용 시간', mmss(w['평균사용초'])), kpi('검색 유입', searchPct === null ? '—' : `${f1(searchPct)}%`, '네이버·다음 검색 합'));
+      sec.append(k);
+    }
+    const c = mk('div', 'sm-chart'); sec.append(mk('h3', '', '일별 조회수 (가는 선 = 하루, 굵은 선 = 7일 평균)'), c);
+    const g = mk('div', 'grid2');
+    const rankBox = mk('div'); rankBox.append(mk('h3', '', '많이 읽힌 글'));
+    const kwBox = mk('div'); kwBox.append(mk('h3', '', '들어온 검색어'));
+    g.append(rankBox, kwBox); sec.append(g);
+    const src = mk('div', 'sm-chart'); sec.append(mk('h3', '', '들어온 경로'), src);
+    if (B.status === 'ok') {
+      const pts = B.data.filter((r) => r['지표'] === '조회수_일간' && pDate(String(r['날짜']))).map((r) => ({ date: pDate(r['날짜']), v: Number(r['전체']) || 0 })).sort((x, y) => x.date - y.date);
+      const avg = pts.map((p, i) => ({ date: p.date, v: d3.mean(pts.slice(Math.max(0, i - 6), i + 1), (q) => q.v) }));
+      lines(c, [{ name: '하루 조회', pts, color: 'var(--bar)', thin: true }, { name: '7일 평균', pts: avg, color: 'var(--acc)' }], '블로그 일별 조회수', '회');
+    } else emptyMsg(c, B.status === 'error' ? '불러오지 못했습니다.' : '불러오는 중…');
+    const tableOf = (box, headHtml, rows) => { const tw = mk('div', 'sm-tablewrap'); const t = mk('table', 'sm-table'); t.innerHTML = headHtml; const tb = mk('tbody'); rows.forEach((r) => tb.append(r)); t.append(tb); tw.append(t); box.append(tw); };
+    if (R.status === 'ok') tableOf(rankBox, '<thead><tr><th>순위</th><th>제목</th><th class="num">조회수</th></tr></thead>', R.data.slice(0, 10).map((r, i) => { const row = mk('tr'); const rk = mk('td'); rk.append(mk('span', i < 3 ? 'sm-rank top' : 'sm-rank', r['순위'])); row.append(rk, td(r['제목'], 'strong'), td(f(r['조회수']), 'num')); return row; }));
+    if (I.status === 'ok') {
+      const kw = I.data.map((r) => ({ k: r['상세유입경로'], v: Number(r['상세유입경로_비율']) })).filter((r) => r.k && r.k !== '기타').sort((x, y) => y.v - x.v).slice(0, 12);
+      const max = kw[0]?.v || 1;
+      tableOf(kwBox, '<thead><tr><th>검색어</th><th class="num">비율</th></tr></thead>', kw.map((r) => { const row = mk('tr'); const cc = mk('td', 'num'); const bar = mk('span', 'sm-bar'); const fill = mk('i'); fill.style.width = `${(r.v / max) * 100}%`; bar.append(fill, mk('span', '', `${r.v.toFixed(2)}%`)); cc.append(bar); row.append(td(r.k, 'strong'), cc); return row; }));
+      const m = new Map(); I.data.forEach((r) => { if (r['유입경로']) m.set(r['유입경로'], Number(r['비율'])); });
+      hbar(src, [...m].map(([k2, v]) => ({ k: k2, v })).sort((x, y) => y.v - x.v).slice(0, 6), (r) => r.k, (r) => r.v, '블로그 유입 경로', (r) => `${r.k} · ${r.v}%`, '%');
+    }
+  }
+  function renderYoutube(el) {
+    const sec = section('영상별 반응', '최근 영상 15개 · 조회수 순');
+    el.append(sec);
+    const Y = dash.data('youtube');
+    if (Y.status !== 'ok') { sec.append(mk('p', 'sm-msg-empty', Y.status === 'error' ? '불러오지 못했습니다.' : '불러오는 중…')); return; }
+    const rows = [...Y.data].sort((a, b) => num(b['조회수']) - num(a['조회수']));
     const max = num(rows[0]?.['조회수']) || 1;
-    el.replaceChildren(...rows.map((r, i) => {
-      const tr = document.createElement('tr');
-      const title = document.createElement('td');
-      const rank = document.createElement('span'); rank.className = i < 3 ? 'sm-rank top' : 'sm-rank'; rank.textContent = `${i + 1}`;
-      const a = document.createElement('a');
-      const id = String(r['영상ID'] || '');
-      if (/^[A-Za-z0-9_-]+$/.test(id)) { a.href = `https://www.youtube.com/watch?v=${id}`; a.target = '_blank'; a.rel = 'noopener'; }
-      a.textContent = r['제목'];
-      title.append(rank, a);
-      const views = document.createElement('td');
-      const bar = document.createElement('span'); bar.className = 'sm-bar';
-      const fill = document.createElement('i'); fill.style.width = `${(num(r['조회수']) / max) * 100}%`;
-      const n = document.createElement('span'); n.textContent = f(r['조회수']);
-      bar.append(fill, n); views.append(bar);
-      tr.append(title, td(r['올린날']), views, td(f(r['좋아요']), 'num'));
+    const tw = mk('div', 'sm-tablewrap'); const t = mk('table', 'sm-table');
+    t.innerHTML = '<thead><tr><th>영상</th><th>올린 날</th><th>조회수</th><th class="num">좋아요</th></tr></thead>';
+    const tb = mk('tbody');
+    rows.forEach((r, i) => {
+      const row = mk('tr'); const title = mk('td'); title.append(mk('span', i < 3 ? 'sm-rank top' : 'sm-rank', `${i + 1}`));
+      const id = String(r['영상ID'] || ''); title.append(/^[A-Za-z0-9_-]+$/.test(id) ? link(`https://www.youtube.com/watch?v=${id}`, r['제목']) : mk('span', '', r['제목']));
+      const vc = mk('td'); const bar = mk('span', 'sm-bar'); const fill = mk('i'); fill.style.width = `${(num(r['조회수']) / max) * 100}%`; bar.append(fill, mk('span', '', f(r['조회수']))); vc.append(bar);
+      row.append(title, td(r['올린날']), vc, td(f(r['좋아요']), 'num')); tb.append(row);
+    });
+    t.append(tb); tw.append(t); sec.append(tw);
+  }
+
+  dash.draw('fresh-ch', (el) => { const d = dash.data('channels'); el.textContent = d.status === 'ok' && d.data.length ? d3.max(d.data, (r) => r['날짜']) : '—'; });
+
+  // ───── 경쟁사 ─────
+  const US = '샐리브';
+  function compRows() {
+    const d = dash.data('comp_log'); if (d.status !== 'ok') return null;
+    return [...d3.group(d.data, (r) => r['회사']).entries()].map(([co, rs]) => { const s = [...rs].sort((a, b) => String(a['날짜']).localeCompare(String(b['날짜']))); return { co, all: s, cur: s[s.length - 1], prev: s.length > 1 ? s[s.length - 2] : null }; });
+  }
+  function compInsights() {
+    const rows = compRows(); if (!rows) return [];
+    const out = []; const go = () => showTab('comp');
+    const last = d3.max(rows, (r) => r.cur['날짜']); const ag = ageDays(last);
+    if (ag !== null && ag >= 8) out.push({ lv: 'warn', who: '경쟁사', text: `경쟁사 기록이 ${ag}일 전(${last}) 것입니다. 월요일 주간 리뷰가 돌았는지 확인이 필요합니다.`, go });
+    const comps = dash.data('competitors').status === 'ok' ? dash.data('competitors').data : [];
+    rows.filter((r) => r.co !== US).forEach(({ co, cur, prev }) => {
+      if (cur['변화'] && ageDays(cur['날짜']) <= 10) {
+        const c = comps.find((x) => x['이름'] === co);
+        out.push({ lv: 'info', who: co, text: `${cur['변화']}${c && !c['우리대응'] ? ' — 우리 대응이 비어 있습니다' : ''}`, go });
+      }
+      const dr = prev && num(cur['리뷰수']) !== null && num(prev['리뷰수']) !== null ? num(cur['리뷰수']) - num(prev['리뷰수']) : null;
+      if (dr && dr >= 50) out.push({ lv: 'warn', who: co, text: `리뷰가 ${prev['날짜'].slice(5)}보다 ${signed(dr)}개 늘었습니다 (판매가 늘고 있다는 신호).`, go });
+      if (prev && num(cur['판매가']) !== null && num(prev['판매가']) !== null && num(cur['판매가']) < num(prev['판매가'])) out.push({ lv: 'warn', who: co, text: `판매가를 ${f(prev['판매가'])} → ${f(cur['판매가'])}원으로 내렸습니다.`, go });
+    });
+    const us = rows.find((r) => r.co === US); const ranked = rows.filter((r) => num(r.cur['검색순위']) !== null).sort((a, b) => num(a.cur['검색순위']) - num(b.cur['검색순위']));
+    if (us && num(us.cur['검색순위']) !== null) out.push({ lv: 'info', who: '우리', text: `검색 순위 ${us.cur['검색순위']}위 (기록된 ${ranked.length}곳 중 ${ranked.indexOf(us) + 1}번째)${us.prev && num(us.prev['검색순위']) !== null ? ` · 지난 기록 ${us.prev['검색순위']}위` : ''}`, go });
+    return out;
+  }
+  dash.draw('cmp-asof', (el) => { const r = compRows(); el.textContent = r ? (r.length ? `가장 최근 기록 ${d3.max(r, (x) => x.cur['날짜'])} · 회사 ${r.length}곳` : '아직 기록 없음') : '—'; });
+  dash.draw('cmp-ins', (el) => { const r = compRows(); if (!r) { el.replaceChildren(mk('li', '', '불러오는 중…')); return; } insList(el, compInsights().map((i) => ({ ...i, go: null }))); });
+  dash.draw('cmp-body', (el) => {
+    const rowsAll = compRows(); const C = dash.data('competitors');
+    if (dash.data('comp_log').status === 'error') return failRow(el, 9, '경쟁사 기록을 불러오지 못했습니다.');
+    if (!rowsAll) return el.replaceChildren();
+    if (!rowsAll.length) return failRow(el, 9, '아직 기록이 없습니다. 월요일 주간 리뷰 뒤에 채워집니다.');
+    if (el.contains(document.activeElement)) return;
+    const comps = C.status === 'ok' ? C.data : [];
+    const rows = [...rowsAll].sort((a, b) => (b.co === US) - (a.co === US) || (num(a.cur['검색순위']) ?? 999) - (num(b.cur['검색순위']) ?? 999));
+    el.replaceChildren(...rows.map(({ co, cur, prev }) => {
+      const tr = mk('tr'); if (co === US) tr.className = 'us';
+      const name = td(co === US ? `${co} (우리)` : co, 'strong'); name.append(mk('div', 'memo', `${cur['날짜']} 기록`));
+      const price = td(num(cur['판매가']) !== null ? `${f(cur['판매가'])}원` : '—', 'num'); if (cur['할인']) price.append(mk('div', 'memo', cur['할인']));
+      const rev = td(f(cur['리뷰수']), 'num');
+      const dr = prev && num(cur['리뷰수']) !== null && num(prev['리뷰수']) !== null ? num(cur['리뷰수']) - num(prev['리뷰수']) : null;
+      if (dr) rev.append(mk('div', dr > 0 ? 'memo sm-pos' : 'memo', `${signed(dr)} (${prev['날짜'].slice(5)} 대비)`));
+      const our = mk('td'); const comp = comps.find((c) => c['이름'] === co);
+      if (co === US) our.textContent = '—';
+      else if (!comp) { our.className = 'memo'; our.textContent = '아래 목록에 없는 회사'; }
+      else {
+        const inp = mk('input', 'cell'); inp.value = comp['우리대응'] || ''; inp.placeholder = '예: 리뷰 이벤트로 맞선다'; inp.setAttribute('aria-label', `${co} 우리 대응`);
+        inp.addEventListener('change', async () => { let ok = true; try { const db = await claude.use('db'); await db.doc(`data/team/competitors/${comp.id}`).update({ '우리대응': inp.value.trim(), '대응적은날': today() }); } catch { ok = false; } showFail(ok); });
+        our.append(inp);
+      }
+      tr.append(name, price, rev, td(num(cur['검색순위']) !== null ? `${cur['검색순위']}위` : '—', 'num'), td(cur['쿠폰이벤트'] || '—', 'memo'), td(cur['SNS활동'] || '—', 'memo'), td([cur['광고소재'], cur['소구점']].filter(Boolean).join(' · ') || '—', 'memo'), td(cur['변화'] || '—', 'memo'), our);
       return tr;
     }));
   });
-
-  document.querySelectorAll('#f-date').forEach((i) => { if (!i.value) i.value = d3.timeFormat('%Y-%m-%d')(new Date()); });
-  document.querySelectorAll('#channel-form').forEach((form) => {
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const fd = new FormData(form);
-      const date = String(fd.get('date') || '');
-      const ch = String(fd.get('ch') || '');
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !CH[ch]) return;
-      const val = (k) => { const v = fd.get(k); return v === '' || v === null ? null : Number(v); };
-      const row = { '날짜': date, '채널': CH[ch], '팔로워': val('fol'), '기간일수': 7, '조회수': val('view'), '반응': val('cmt'), '댓글': val('cmt'), '메모': '직접 입력' };
-      let ok = true;
-      try { const db = await claude.use('db'); await db.doc(`data/team/channels/${date}_${ch}`).set(row); } catch { ok = false; }
-      document.querySelectorAll('#saved-ok').forEach((p) => { p.hidden = !ok; });
-      document.querySelectorAll('#saved-fail').forEach((p) => { p.hidden = ok; });
-    });
+  let cmpMetric = '리뷰수';
+  dash.draw('cmp-seg', (el) => {
+    el.replaceChildren(...[['리뷰수', '리뷰 수'], ['판매가', '판매가'], ['검색순위', '검색 순위']].map(([k2, l]) => { const b = mk('button', '', l); b.type = 'button'; b.setAttribute('aria-pressed', String(cmpMetric === k2)); b.addEventListener('click', () => { cmpMetric = k2; dash.redraw(); }); return b; }));
   });
+  dash.draw('cmp-trend', (el) => {
+    const rows = compRows(); if (!rows) return emptyMsg(el, '불러오는 중…');
+    const series = rows.map((r) => ({ name: r.co === US ? `${r.co}(우리)` : r.co, color: r.co === US ? 'var(--acc)' : undefined, pts: r.all.filter((x) => num(x[cmpMetric]) !== null && pDate(String(x['날짜']))).map((x) => ({ date: pDate(x['날짜']), v: num(x[cmpMetric]) })) })).filter((s) => s.pts.length);
+    lines(el, series, `경쟁사 ${cmpMetric} 추이`, cmpMetric === '판매가' ? '원' : cmpMetric === '검색순위' ? '위' : '개');
+    if (cmpMetric === '검색순위') el.append(mk('p', 'note', '검색 순위는 숫자가 작을수록 위입니다.'));
+    if (series.length && series.every((s) => s.pts.length < 2)) el.append(mk('p', 'note', '아직 회사마다 기록이 1번뿐이라 점으로만 보입니다. 월요일마다 쌓이면 선이 됩니다.'));
+  });
+  const COMP_ST = ['후보', '비교 중', '뺌'];
+  dash.draw('comp-body', (el) => {
+    const d = dash.data('competitors');
+    if (d.status === 'error') return failRow(el, 4, '경쟁사 목록을 불러오지 못했습니다.');
+    if (d.status !== 'ok') return el.replaceChildren();
+    if (!d.data.length) return failRow(el, 4, '아직 경쟁사가 없습니다.');
+    const order = (r) => COMP_ST.indexOf(r['상태'] || '후보');
+    el.replaceChildren(...[...d.data].sort((a, b) => order(a) - order(b) || String(a['이름']).localeCompare(String(b['이름']))).map((r) => {
+      const tr = mk('tr'); if (r['상태'] === '뺌') tr.style.opacity = '0.5';
+      const links = mk('td');
+      [['쿠팡', r['쿠팡']], ['스마트스토어', r['스마트스토어']]].forEach(([k2, u]) => { if (safeUrl(u)) links.append(link(safeUrl(u), `${k2} ↗ `)); });
+      if (r['인스타']) links.append(document.createTextNode(String(r['인스타'])));
+      const stc = mk('td'); const sel = mk('select', 'mini'); sel.setAttribute('aria-label', `${r['이름']} 상태`);
+      COMP_ST.forEach((x) => sel.append(new Option(x))); sel.value = r['상태'] || '후보';
+      sel.addEventListener('change', async () => { let ok = true; try { const db = await claude.use('db'); await db.doc(`data/team/competitors/${r.id}`).update({ '상태': sel.value }); } catch { ok = false; } showFail(ok); });
+      stc.append(sel);
+      tr.append(td(r['이름'] || '', 'strong'), links, td(r['메모'] || '', 'memo'), stc);
+      return tr;
+    }));
+  });
+  document.querySelectorAll('#comp-form').forEach((form) => form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const v = (sel) => String(form.querySelector(sel)?.value || '').trim();
+    if (!v('#c-name')) return;
+    let ok = true;
+    try { const db = await claude.use('db'); await db.doc(`data/team/competitors/c_${Date.now()}`).set({ '이름': v('#c-name'), '쿠팡': v('#c-cp'), '스마트스토어': v('#c-ss'), '인스타': v('#c-ig'), '메모': v('#c-memo'), '상태': '비교 중', '추가한날': today(), '추가': '마케터' }); } catch { ok = false; }
+    showFail(ok); if (ok) form.reset();
+  }));
 
-  // 작업 등록부: store/actions.json 에 한 작업 한 칸. 변화 계산은 scripts/action_effects.py
-  const METRIC = { '상세페이지': '매출', '쿠폰/이벤트': '수량', '광고': '매출', '상품명': '수량', '가격': '수량', '기타': '매출' };
+  // ───── 작업 ─────
+  const METRIC = { '상세페이지': '매출', '쿠폰/이벤트': '수량', '광고': '매출', '상품명': '수량', '가격': '수량', '콘텐츠': '매출', '기타': '매출' };
+  const VERDICT = { '올랐다': 'up', '떨어졌다': 'down', '그대로': 'same' };
+  const CONCL = ['진행 중', '좋았다', '나빴다', '모르겠다'];
+  const CONCL_TAG = { '좋았다': 'tag t-ok', '나빴다': 'tag t-crit', '모르겠다': 'tag t-warn' };
+  const isProjRow = (r) => String(r.id || '').startsWith('과제:');
   let editing = null;
   var pendingProj = null;
-  const today = () => d3.timeFormat('%Y-%m-%d')(new Date());
+  function latestVerdict(effRows, id) {
+    const rs = effRows.filter((r) => r.id === id);
+    for (const n of ['D+30', 'D+14', 'D+7']) { const r = rs.find((x) => x['기간'] === n); if (r && r['판정'] && !String(r['판정']).startsWith('아직')) return { n, j: r['판정'], r }; }
+    return null;
+  }
+  const verdictText = (v) => (v ? `${v.n} ${v.j}` : '판단 전');
+  function addHistory(r, text) { return [...(Array.isArray(r['이력']) ? r['이력'] : []), { '날짜': today(), '내용': text }]; }
+  const body = ({ id, ...rest }) => rest;
+
+  dash.calc('type_score', {
+    inputs: ['effects'],
+    fn: (effects) => {
+      const rows = effects.filter((r) => !isProjRow(r)); const by = {};
+      [...new Set(rows.map((r) => r.id))].forEach((id) => {
+        const rs = rows.filter((r) => r.id === id); const kind = rs[0]['종류'] || '기타';
+        const v = latestVerdict(rs, id); const j = v ? v.j : null;
+        const o = by[kind] || (by[kind] = { '종류': kind, '작업수': 0, '올랐다': 0, '그대로': 0, '떨어졌다': 0, '판단전': 0 });
+        o['작업수'] += 1; if (j === '올랐다' || j === '그대로' || j === '떨어졌다') o[j] += 1; else o['판단전'] += 1;
+      });
+      return Object.values(by).sort((a, b) => b['작업수'] - a['작업수']);
+    },
+  });
+  function workInsights() {
+    const A = dash.data('actions'), E = dash.data('effects'), P = dash.data('projects'), S = dash.data('type_score'), PR = dash.data('proposals');
+    if (A.status !== 'ok') return [];
+    const out = []; const go = () => showTab('work');
+    const eff = E.status === 'ok' ? E.data : [];
+    const acts = A.data.filter((a) => a['상태'] !== '취소' && pDate(String(a['시작일'] || '')));
+    acts.forEach((a) => {
+      for (const n of [7, 14, 30]) {
+        const due = addDays(a['시작일'], n); const left = -ageDays(due);
+        const r = eff.find((x) => x.id === a.id && x['기간'] === `D+${n}`);
+        const judged = r && r['판정'] && !String(r['판정']).startsWith('아직');
+        if (judged && left <= 0 && left >= -4) out.push({ lv: r['판정'] === '올랐다' ? 'good' : r['판정'] === '떨어졌다' ? 'bad' : 'info', who: '작업', text: `'${a['무엇']}' (${a['상품군']}) D+${n} 판정: ${r['판정']}${r['매출변화율'] ? ` · 하루 매출 ${r['매출변화율']}` : ''}`, go });
+        else if (!judged && left >= 0 && left <= 3) out.push({ lv: 'info', who: '작업', text: `'${a['무엇']}' (${a['상품군']}) D+${n} 판정이 ${md(pDate(due))}에 나옵니다.`, go });
+      }
+    });
+    if (S.status === 'ok') S.data.forEach((s) => { const judged = s['올랐다'] + s['그대로'] + s['떨어졌다']; if (judged >= 2) out.push({ lv: 'info', who: '종류별', text: `${s['종류']} 작업은 판정 ${judged}번 중 ${s['올랐다']}번 올랐고 ${s['떨어졌다']}번 떨어졌습니다.`, go }); });
+    if (P.status === 'ok') P.data.filter((p) => (p['결론'] || '진행 중') === '진행 중').forEach((p) => {
+      const as = acts.filter((a) => a['과제id'] === p.id);
+      if (as.length && as.every((a) => a['상태'] === '끝')) out.push({ lv: 'warn', who: '과제', text: `'${p['이름']}' 작업이 모두 끝났습니다. 결론과 교훈을 적어 주세요.`, go });
+    });
+    if (PR.status === 'ok' && PR.data.length) {
+      const week = d3.max(PR.data, (r) => String(r['주차'] || '')); const ps = PR.data.filter((r) => String(r['주차'] || '') === week);
+      const done = ps.filter((p) => A.data.some((a) => a['제안'] && a['제안'] === p['제안'])).length;
+      if (ps.length - done > 0) out.push({ lv: 'info', who: '제안', text: `이번 주 제안 ${ps.length}개 중 ${ps.length - done}개를 아직 작업으로 등록하지 않았습니다.`, go });
+    }
+    if (!acts.some((a) => ageDays(a['시작일']) <= 14)) out.push({ lv: 'warn', who: '작업', text: '최근 2주 동안 새로 등록한 작업이 없습니다.', go });
+    return out;
+  }
+  dash.draw('work-ins', (el) => { if (dash.data('actions').status !== 'ok') { el.replaceChildren(mk('li', '', '불러오는 중…')); return; } insList(el, workInsights().map((i) => ({ ...i, go: null }))); });
+
+  // 맨 위 '이번 주 챙길 것': 세 탭의 분석에서 급한 것 3개
+  dash.draw('top-ins', (el) => {
+    if (dash.data('acc_list').status !== 'ok' || dash.data('channels').status !== 'ok') { el.replaceChildren(mk('li', '', '불러오는 중…')); return; }
+    const all = [...accs().flatMap(accInsights), ...compInsights(), ...workInsights()].filter((i) => i.lv !== 'info' || /판정이|등록하지|대응이 비어/.test(i.text));
+    insList(el, all.sort((a, b) => LV_ORDER[a.lv] - LV_ORDER[b.lv]).slice(0, 3));
+  });
+
+  // 등록 칸
   async function saveAction(id, data, merge) {
     let ok = true;
     try { const db = await claude.use('db'); const ref = db.doc(`data/team/actions/${id}`); await (merge ? ref.update(data) : ref.set(data)); } catch { ok = false; }
@@ -765,70 +948,42 @@
     document.querySelectorAll('#action-fail').forEach((p) => { p.hidden = ok; });
     return ok;
   }
-  function showKind(form) {
-    const kind = form.querySelector('#a-kind')?.value;
-    form.querySelectorAll('.a-kind').forEach((k) => { k.hidden = k.dataset.kind !== kind; });
+  async function saveProject(id, data) {
+    let ok = true;
+    try { const db = await claude.use('db'); await db.doc(`data/team/projects/${id}`).set(data); } catch { ok = false; }
+    showFail(ok); return ok;
   }
+  function showKind(form) { const kind = form.querySelector('#a-kind')?.value; form.querySelectorAll('.a-kind').forEach((k) => { k.hidden = k.dataset.kind !== kind; }); }
+  function syncProj(form) { const isNew = (form.querySelector('#a-proj')?.value || '__new') === '__new'; form.querySelectorAll('#a-proj-new-wrap').forEach((w) => { w.hidden = !isNew; }); }
   function resetForm(form) {
-    editing = null;
-    form.reset();
-    pendingProj = null;
-    form.querySelectorAll('#a-proj').forEach((s) => { s.value = '__new'; });
-    syncProj(form);
+    editing = null; form.reset(); pendingProj = null;
+    form.querySelectorAll('#a-proj').forEach((s) => { s.value = '__new'; }); syncProj(form);
     form.querySelectorAll('#a-start').forEach((i) => { i.value = today(); });
     form.querySelectorAll('#a-new').forEach((b) => { b.hidden = true; });
-    showKind(form);
-    dash.draw('a-editing');
+    showKind(form); dash.draw('a-editing');
+  }
+  function openRegister() {
+    showTab('work');
+    const box = document.getElementById('reg-box'); box.open = true;
+    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function followUp(pid, groups) {
+    const form = document.getElementById('action-form');
+    resetForm(form); pendingProj = pid;
+    form.querySelectorAll('#a-proj').forEach((s) => { if ([...s.options].some((o) => o.value === pid)) s.value = pid; }); syncProj(form);
+    const gs = String(groups || '').split(',').map((x) => x.trim());
+    form.querySelectorAll('input[name="grp"]').forEach((c) => { c.checked = gs.includes(c.value); });
+    openRegister();
   }
   dash.draw('a-editing', (el) => { el.textContent = editing ? `고치는 중: ${editing.data['시작일'] || ''} ${editing.data['무엇'] || ''} — 바꾼 뒤 '등록'을 누르면 덮어씁니다.` : ''; });
-  dash.draw('actions-body', (el) => {
-    const d = dash.data('actions');
-    if (d.status === 'error') return failRow(el, 6, '등록한 작업을 불러오지 못했습니다.');
-    if (d.status !== 'ok') return el.replaceChildren();
-    if (!d.data.length) return failRow(el, 6, '아직 등록한 작업이 없습니다.');
-    const rows = [...d.data].sort((a, b) => String(b['시작일']).localeCompare(String(a['시작일'])));
-    el.replaceChildren(...rows.map((r) => {
-      const tr = document.createElement('tr');
-      const what = td(r['무엇'] || '', 'strong');
-      if (r['메모']) { const m = document.createElement('div'); m.className = 'memo'; m.textContent = r['메모']; what.append(m); }
-      if (r['과제']) what.append(Object.assign(document.createElement('div'), { className: 'memo', textContent: `과제: ${r['과제']}` }));
-      const hist = Array.isArray(r['이력']) ? r['이력'] : [];
-      if (hist.length > 1) { const h = hist[hist.length - 1]; what.append(Object.assign(document.createElement('div'), { className: 'memo', textContent: `기록 ${hist.length}건 · 최근 ${h['날짜']} ${h['내용']}` })); }
-      const st = r['상태'] || '진행';
-      const stc = td(st === '끝' && r['끝난날'] ? `끝 (${r['끝난날']})` : st);
-      if (st === '취소') tr.style.opacity = '0.5';
-      const act = document.createElement('td');
-      const btn = (label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'mini'; b.textContent = label; b.addEventListener('click', fn); act.append(b); };
-      if (st !== '취소') {
-        btn('고치기', () => {
-          document.querySelectorAll('#action-form').forEach((form) => {
-            editing = { id: r.id, data: r };
-            form.querySelectorAll('#a-start').forEach((i) => { i.value = r['시작일'] || ''; });
-            form.querySelectorAll('#a-kind').forEach((i) => { i.value = r['종류'] || '기타'; });
-            showKind(form);
-            form.querySelectorAll(`.a-kind[data-kind="${CSS.escape(r['종류'] || '')}"] .a-item`).forEach((i) => { i.value = r['항목'] || i.value; });
-            form.querySelectorAll(`.a-kind[data-kind="${CSS.escape(r['종류'] || '')}"] .a-level`).forEach((i) => { i.value = r['정도'] || i.value; });
-            const gs = String(r['상품군'] || '').split(',').map((x) => x.trim());
-            form.querySelectorAll('input[name="grp"]').forEach((c) => { c.checked = gs.includes(c.value); });
-            const set = (sel, v) => form.querySelectorAll(sel).forEach((i) => { i.value = v || ''; });
-            set('#a-memo', r['메모']); set('#a-end', r['끝난날']); set('#a-hyp', r['가설']); set('#a-why', r['근거']); set('#a-from', r['제안']);
-            form.querySelectorAll('#a-more').forEach((x) => { x.open = !!(r['끝난날'] || r['가설'] || r['근거'] || r['제안']); });
-            pendingProj = r['과제id'] || null;
-            form.querySelectorAll('#a-proj').forEach((s) => { s.value = [...s.options].some((o) => o.value === r['과제id']) ? r['과제id'] : '__new'; });
-            syncProj(form);
-            form.querySelectorAll('#a-new').forEach((b) => { b.hidden = false; });
-            dash.draw('a-editing');
-            form.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          });
-        });
-        btn('후속 액션', () => followUp(r['과제id'] || '__new', r['상품군']));
-        if (st !== '끝') btn('오늘 끝내기', () => saveAction(r.id, { '상태': '끝', '끝난날': today(), '이력': addHistory(r, '끝냄') }, true));
-        btn('취소', () => saveAction(r.id, { '상태': '취소', '이력': addHistory(r, '취소') }, true));
-      }
-      tr.append(td(r['시작일'] || ''), td(r['종류'] || ''), td(r['상품군'] || ''), what, stc, act);
-      return tr;
-    }));
+  dash.draw('a-proj-opts', (sel) => {
+    const d = dash.data('projects'); const keep = pendingProj || sel.value;
+    const ps = (d.status === 'ok' ? [...d.data] : []).sort((a, b) => (a['결론'] === '진행 중' ? 0 : 1) - (b['결론'] === '진행 중' ? 0 : 1) || String(b['만든날']).localeCompare(String(a['만든날'])));
+    sel.replaceChildren(new Option('새 과제로 시작', '__new'), ...ps.map((p) => new Option(p['결론'] && p['결론'] !== '진행 중' ? `${p['이름']} (${p['결론']})` : p['이름'], p.id)));
+    sel.value = [...sel.options].some((o) => o.value === keep) ? keep : '__new';
+    const form = sel.closest('form'); if (form) syncProj(form);
   });
+  dash.draw('a-acc-opts', (sel) => { const keep = sel.value; sel.replaceChildren(...accs().map((a) => new Option(accLabel(a)))); if ([...sel.options].some((o) => o.value === keep)) sel.value = keep; });
   document.querySelectorAll('#action-form').forEach((form) => {
     resetForm(form);
     form.querySelectorAll('#a-kind').forEach((s) => s.addEventListener('change', () => showKind(form)));
@@ -837,16 +992,13 @@
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const v = (sel) => String(form.querySelector(sel)?.value || '').trim();
-      const start = v('#a-start');
-      const kind = v('#a-kind');
+      const start = v('#a-start'); const kind = v('#a-kind');
       const groups = [...form.querySelectorAll('input[name="grp"]:checked')].map((c) => c.value);
       document.querySelectorAll('#action-need').forEach((p) => { p.hidden = groups.length > 0; });
       if (!/^\d{4}-\d{2}-\d{2}$/.test(start) || !kind || !groups.length) return;
       const box = form.querySelector(`.a-kind[data-kind="${CSS.escape(kind)}"]`);
-      const item = box?.querySelector('.a-item')?.value || '';
-      const level = box?.querySelector('.a-level')?.value || '';
-      const memo = v('#a-memo');
-      const end = v('#a-end');
+      const item = box?.querySelector('.a-item')?.value || ''; const level = box?.querySelector('.a-level')?.value || '';
+      const memo = v('#a-memo'); const end = v('#a-end');
       const row = {
         '시작일': start, '종류': kind, '상품군': groups.includes('전체 상품') ? '전체 상품' : groups.join(', '),
         '항목': item, '정도': level, '무엇': [item, level].filter(Boolean).join(' · ') || memo || kind, '메모': memo,
@@ -859,12 +1011,8 @@
       const pd = dash.data('projects');
       let pname = (pd.status === 'ok' ? pd.data : []).find((p) => p.id === pid)?.['이름'];
       if (!pname) {
-        pname = v('#a-proj-new') || row['무엇'];
-        pid = `p_${Date.now()}`;
-        if (!(await saveProject(pid, { '이름': pname, '목표': row['가설'], '결론': '진행 중', '교훈': '', '만든날': today() }))) {
-          document.querySelectorAll('#action-fail').forEach((p) => { p.hidden = false; });
-          return;
-        }
+        pname = v('#a-proj-new') || row['무엇']; pid = `p_${Date.now()}`;
+        if (!(await saveProject(pid, { '이름': pname, '목표': row['가설'], '결론': '진행 중', '교훈': '', '만든날': today() }))) { document.querySelectorAll('#action-fail').forEach((p) => { p.hidden = false; }); return; }
       }
       row['과제id'] = pid; row['과제'] = pname;
       const KEYS = ['시작일', '종류', '상품군', '무엇', '메모', '끝난날', '가설', '근거', '과제'];
@@ -875,80 +1023,37 @@
     });
   });
 
-  // 작업 성과: 데이터/작업성과.csv, 작업 하나에 D+1·7·14·30 네 줄
-  const isProjRow = (r) => String(r.id || '').startsWith('과제:');
-  dash.draw('effects-body', (el) => {
-    const d = dash.data('effects');
-    if (d.status === 'error') return failRow(el, 6, '작업 성과를 불러오지 못했습니다.');
+  dash.draw('prop-body', (el) => {
+    const d = dash.data('proposals');
+    if (d.status === 'error') return failRow(el, 4, '제안을 불러오지 못했습니다.');
     if (d.status !== 'ok') return el.replaceChildren();
-    if (!d.data.length) return failRow(el, 6, "아직 계산한 작업이 없습니다. '올리기·입력' 탭에서 작업을 등록하면 다음 평일 10시 30분부터 나옵니다.");
-    const by = d3.group(d.data.filter((r) => !isProjRow(r)), (r) => r.id);
-    const ids = [...by.keys()].sort((a, b) => String(by.get(b)[0]['시작일']).localeCompare(String(by.get(a)[0]['시작일'])));
-    el.replaceChildren(...ids.map((id) => {
-      const rs = by.get(id); const r0 = rs[0];
-      const tr = document.createElement('tr');
-      const head = td(`${r0['시작일']} · ${r0['종류']}`, 'memo');
-      const b = document.createElement('div'); b.className = 'strong'; b.textContent = `${r0['상품군']} — ${r0['무엇']}`; head.prepend(b);
-      tr.append(head);
-      for (const n of ['D+1', 'D+7', 'D+14', 'D+30']) {
-        const r = rs.find((x) => x['기간'] === n) || {};
-        const c = td(r['판정'] || '—');
-        if (r['판정'] === '올랐다') c.className = 'sm-pos strong'; else if (r['판정'] === '떨어졌다') c.className = 'sm-neg strong';
-        const ch = r[r['볼지표'] === '수량' ? '수량변화율' : '매출변화율'];
-        if (ch) { const m = document.createElement('div'); m.className = 'memo'; m.textContent = `${r['볼지표']} ${ch} · 하루 ${f(Math.round(num(r['전_일평균매출']) / 1000))}→${f(Math.round(num(r['후_일평균매출']) / 1000))}천 원`; c.append(m); }
-        tr.append(c);
+    if (!d.data.length) return failRow(el, 4, '아직 제안이 없습니다. 월요일 10시 30분 주간 리뷰 뒤에 나옵니다.');
+    const A = dash.data('actions'); const acts = A.status === 'ok' ? A.data : [];
+    const week = d3.max(d.data, (r) => String(r['주차'] || ''));
+    const rows = d.data.filter((r) => String(r['주차'] || '') === week).sort((a, b) => num(a['순서']) - num(b['순서']));
+    el.replaceChildren(...rows.map((r) => {
+      const tr = mk('tr'); const what = td(r['제안'] || '', 'strong'); what.append(mk('div', 'memo', `${week} 주 · ${r['종류'] || ''}`));
+      const why = td(r['왜'] || '', 'memo'); if (r['근거']) why.append(mk('div', '', `근거: ${r['근거']}`));
+      const act = mk('td');
+      if (acts.some((a) => a['제안'] && a['제안'] === r['제안'])) act.append(mk('span', 'tag t-ok', '등록함'));
+      else {
+        const b = mk('button', 'mini', '작업으로 등록'); b.type = 'button';
+        b.addEventListener('click', () => {
+          const form = document.getElementById('action-form');
+          resetForm(form);
+          form.querySelectorAll('#a-kind').forEach((i) => { if ([...i.options].some((o) => o.value === r['종류'])) i.value = r['종류']; }); showKind(form);
+          const gs = String(r['상품군'] || '').split(',').map((x) => x.trim());
+          form.querySelectorAll('input[name="grp"]').forEach((c) => { c.checked = gs.includes(c.value); });
+          form.querySelector('#a-from').value = r['제안'] || ''; form.querySelector('#a-hyp').value = r['가설'] || '';
+          if (r['과제id']) { pendingProj = r['과제id']; form.querySelectorAll('#a-proj').forEach((s) => { if ([...s.options].some((o) => o.value === r['과제id'])) s.value = r['과제id']; }); syncProj(form); }
+          form.querySelector('#a-more').open = true;
+          openRegister();
+        });
+        act.append(b);
       }
-      const last = rs.filter((x) => x['전_기간']).pop() || r0;
-      tr.append(td([last['겹친작업'] && `겹침: ${last['겹친작업']}`, last['로켓참고'], last['메모']].filter(Boolean).join(' · '), 'memo'));
+      tr.append(what, why, td(r['상품군'] || ''), act);
       return tr;
     }));
-  });
-  // 과제 타임라인. 과제는 store/projects.json, 액션은 과제id 로 묶인다
-  const VERDICT = { '올랐다': 'up', '떨어졌다': 'down', '그대로': 'same' };
-  const CONCL = ['진행 중', '좋았다', '나빴다', '모르겠다'];
-  const CONCL_TAG = { '좋았다': 'tag t-ok', '나빴다': 'tag t-crit', '모르겠다': 'tag t-warn' };
-  const pDate = d3.utcParse('%Y-%m-%d');
-  const md = d3.utcFormat('%-m/%-d');
-  function latestVerdict(effRows, id) {
-    const rs = effRows.filter((r) => r.id === id);
-    for (const n of ['D+30', 'D+14', 'D+7']) {
-      const r = rs.find((x) => x['기간'] === n);
-      if (r && r['판정'] && !String(r['판정']).startsWith('아직')) return { n, j: r['판정'], r };
-    }
-    return null;
-  }
-  const verdictText = (v) => (v ? `${v.n} ${v.j}` : '판단 전');
-  function addHistory(r, text) { return [...(Array.isArray(r['이력']) ? r['이력'] : []), { '날짜': today(), '내용': text }]; }
-  const body = ({ id, ...rest }) => rest;
-  async function saveProject(id, data) {
-    let ok = true;
-    try { const db = await claude.use('db'); await db.doc(`data/team/projects/${id}`).set(data); } catch { ok = false; }
-    showFail(ok);
-    return ok;
-  }
-  function followUp(pid, groups) {
-    document.querySelectorAll('#action-form').forEach((form) => {
-      resetForm(form);
-      pendingProj = pid;
-      form.querySelectorAll('#a-proj').forEach((s) => { if ([...s.options].some((o) => o.value === pid)) s.value = pid; });
-      syncProj(form);
-      const gs = String(groups || '').split(',').map((x) => x.trim());
-      form.querySelectorAll('input[name="grp"]').forEach((c) => { c.checked = gs.includes(c.value); });
-    });
-    showTab('input'); dash.setLink('input');
-    document.querySelectorAll('#action-register').forEach((x) => x.scrollIntoView({ behavior: 'smooth', block: 'start' }));
-  }
-  function syncProj(form) {
-    const isNew = (form.querySelector('#a-proj')?.value || '__new') === '__new';
-    form.querySelectorAll('#a-proj-new-wrap').forEach((w) => { w.hidden = !isNew; });
-  }
-  dash.draw('a-proj-opts', (sel) => {
-    const d = dash.data('projects');
-    const keep = pendingProj || sel.value;
-    const ps = (d.status === 'ok' ? [...d.data] : []).sort((a, b) => (a['결론'] === '진행 중' ? 0 : 1) - (b['결론'] === '진행 중' ? 0 : 1) || String(b['만든날']).localeCompare(String(a['만든날'])));
-    sel.replaceChildren(new Option('새 과제로 시작', '__new'), ...ps.map((p) => new Option(p['결론'] && p['결론'] !== '진행 중' ? `${p['이름']} (${p['결론']})` : p['이름'], p.id)));
-    sel.value = [...sel.options].some((o) => o.value === keep) ? keep : '__new';
-    const form = sel.closest('form'); if (form) syncProj(form);
   });
 
   dash.draw('gantt', (el) => {
@@ -956,17 +1061,14 @@
     if (A.status === 'error') { el.textContent = '등록한 작업을 불러오지 못했습니다.'; return; }
     if (A.status !== 'ok') { el.textContent = '—'; return; }
     const acts = A.data.filter((a) => a['상태'] !== '취소' && pDate(String(a['시작일'] || '')));
-    if (!acts.length) { el.textContent = "아직 등록한 작업이 없습니다. '올리기·입력' 탭에서 첫 작업을 등록하면 여기에 막대가 생깁니다."; return; }
-    const eff = E.status === 'ok' ? E.data : [];
-    const projs = P.status === 'ok' ? P.data : [];
-    const now = pDate(today());
-    const dayMs = 864e5;
+    if (!acts.length) { el.textContent = "아직 등록한 작업이 없습니다. 위 '+ 작업 등록'으로 첫 작업을 등록하면 막대가 생깁니다."; return; }
+    const eff = E.status === 'ok' ? E.data : []; const projs = P.status === 'ok' ? P.data : [];
+    const now = pDate(today()); const dayMs = 864e5;
     const endOf = (a) => pDate(String(a['끝난날'] || '')) || null;
     const lo = new Date(Math.max(d3.min(acts, (a) => pDate(a['시작일'])) - 2 * dayMs, now - 120 * dayMs));
     const hi = new Date(Math.min(Math.max(+now + 7 * dayMs, d3.max(acts, (a) => +(endOf(a) || now))), +now + 35 * dayMs));
     const x = (dt) => Math.max(0, Math.min(100, ((dt - lo) / (hi - lo)) * 100));
     const tip = { show() {}, hide() {} };
-    const mk = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
     const row = (cls, lab, sub) => {
       const r = mk('div', `gt-row ${cls || ''}`); const l = mk('div', 'gt-lab');
       if (lab instanceof Node) l.append(lab); else l.textContent = lab;
@@ -975,8 +1077,7 @@
       r.append(l, t); return [r, t];
     };
     const bar = (track, s, e, v, label, tipText) => {
-      const open = !e;
-      const b = mk('div', `gt-bar ${v ? VERDICT[v.j] || 'wait' : 'wait'}${open ? ' open' : ''}`, label || '');
+      const b = mk('div', `gt-bar ${v ? VERDICT[v.j] || 'wait' : 'wait'}${!e ? ' open' : ''}`, label || '');
       const L = x(s); const R = x(e || now);
       b.style.left = `${L}%`; b.style.width = `${Math.max(R - L, 0.8)}%`;
       b.setAttribute('role', 'img'); b.setAttribute('aria-label', tipText);
@@ -989,29 +1090,22 @@
     d3.utcMonday.every(step).range(lo, hi).forEach((t) => { const k = x(t); if (k > 94) return; tt.append(Object.assign(mk('span', `gt-tick${k < 4 ? ' first' : ''}`, md(t)), { style: `left:${k}%` })); });
     out.push(tr);
     const byP = d3.group(acts, (a) => a['과제id'] || '');
-    const groups = [...byP.keys()].map((pid) => {
-      const p = projs.find((q) => q.id === pid);
-      const as = byP.get(pid).sort((a, b) => String(a['시작일']).localeCompare(String(b['시작일'])));
-      return { pid, p, as, last: d3.max(as, (a) => String(a['시작일'])) };
-    }).sort((a, b) => (!a.pid) - (!b.pid) || ((a.p?.['결론'] || '진행 중') === '진행 중' ? 0 : 1) - ((b.p?.['결론'] || '진행 중') === '진행 중' ? 0 : 1) || b.last.localeCompare(a.last));
+    const groups = [...byP.keys()].map((pid) => { const p = projs.find((q) => q.id === pid); const as = byP.get(pid).sort((a, b) => String(a['시작일']).localeCompare(String(b['시작일']))); return { pid, p, as, last: d3.max(as, (a) => String(a['시작일'])) }; })
+      .sort((a, b) => (!a.pid) - (!b.pid) || ((a.p?.['결론'] || '진행 중') === '진행 중' ? 0 : 1) - ((b.p?.['결론'] || '진행 중') === '진행 중' ? 0 : 1) || b.last.localeCompare(a.last));
     for (const g of groups) {
       const name = g.p?.['이름'] || g.as[0]['과제'] || (g.pid ? g.pid : '과제 없이 등록한 작업');
-      const s = pDate(g.as[0]['시작일']);
-      const ends = g.as.map(endOf);
-      const e = ends.every(Boolean) ? d3.max(ends) : null;
+      const s = pDate(g.as[0]['시작일']); const ends = g.as.map(endOf); const e = ends.every(Boolean) ? d3.max(ends) : null;
       const pv = g.pid ? latestVerdict(eff, g.as.length > 1 ? `과제:${g.pid}` : g.as[0].id) : null;
-      const lab = mk('span', '', name);
-      const concl = g.p?.['결론'];
+      const lab = mk('span', '', name); const concl = g.p?.['결론'];
       if (concl && concl !== '진행 중') lab.append(mk('span', CONCL_TAG[concl] || 'tag', concl));
-      const [pr, pt] = row('gt-proj', lab, `액션 ${g.as.length}개 · ${md(s)}부터 · 과제 전체 ${verdictText(pv)}`);
+      const [pr, pt] = row('gt-proj', lab, `작업 ${g.as.length}개 · ${md(s)}부터 · 과제 전체 ${verdictText(pv)}`);
       if (g.pid) bar(pt, s, e, pv, '', `${name} · ${md(s)}~${e ? md(e) : '진행 중'} · 과제 전체 ${verdictText(pv)}`);
       out.push(pr);
       g.as.forEach((a, i) => {
         const v = latestVerdict(eff, a.id);
-        const ae = endOf(a);
         const [ar, at] = row('', `${a['무엇'] || a['종류']}`, `${i + 1}번째 · ${a['종류']} · ${md(pDate(a['시작일']))}`);
         const ds = ['D+7', 'D+14', 'D+30'].map((n) => { const r = eff.find((q) => q.id === a.id && q['기간'] === n); return `${n} ${r ? String(r['판정']).replace(/\(.*\)/, '') : '—'}`; }).join(' / ');
-        bar(at, pDate(a['시작일']), ae, v, v ? v.j : '', `${a['무엇'] || a['종류']} · ${a['시작일']}~${a['끝난날'] || '진행 중'} · ${ds}`);
+        bar(at, pDate(a['시작일']), endOf(a), v, v ? v.j : '', `${a['무엇'] || a['종류']} · ${a['시작일']}~${a['끝난날'] || '진행 중'} · ${ds}`);
         out.push(ar);
       });
     }
@@ -1036,237 +1130,99 @@
     const P = dash.data('projects'); const A = dash.data('actions'); const E = dash.data('effects');
     if (P.status === 'error') return failRow(el, 6, '과제를 불러오지 못했습니다.');
     if (P.status !== 'ok') return el.replaceChildren();
-    if (!P.data.length) return failRow(el, 6, "아직 과제가 없습니다. '올리기·입력' 탭에서 작업을 등록할 때 새 과제를 만들 수 있습니다.");
-    if (el.contains(document.activeElement)) return; // 교훈을 적는 중이면 표를 다시 그리지 않음
+    if (!P.data.length) return failRow(el, 6, '아직 과제가 없습니다. 작업을 등록할 때 새 과제를 만들 수 있습니다.');
+    if (el.contains(document.activeElement)) return;
     const acts = A.status === 'ok' ? A.data.filter((a) => a['상태'] !== '취소') : [];
     const eff = E.status === 'ok' ? E.data : [];
     const rows = [...P.data].sort((a, b) => (a['결론'] === '진행 중' ? 0 : 1) - (b['결론'] === '진행 중' ? 0 : 1) || String(b['만든날']).localeCompare(String(a['만든날'])));
     el.replaceChildren(...rows.map((p) => {
-      const tr = document.createElement('tr');
+      const tr = mk('tr');
       const as = acts.filter((a) => a['과제id'] === p.id).sort((a, b) => String(a['시작일']).localeCompare(String(b['시작일'])));
-      const name = td(p['이름'] || '', 'strong');
-      if (p['목표']) name.append(Object.assign(document.createElement('div'), { className: 'memo', textContent: p['목표'] }));
+      const name = td(p['이름'] || '', 'strong'); if (p['목표']) name.append(mk('div', 'memo', p['목표']));
       const list = td(as.length ? `${as.length}개 · ${as[0]['시작일']}부터` : '아직 없음', 'memo');
-      as.forEach((a, i) => list.append(Object.assign(document.createElement('div'), { textContent: `${i + 1}. ${a['시작일'].slice(5)} ${a['무엇'] || a['종류']}` })));
+      as.forEach((a, i) => list.append(mk('div', '', `${i + 1}. ${a['시작일'].slice(5)} ${a['무엇'] || a['종류']}`)));
       const v = as.length ? latestVerdict(eff, as.length > 1 ? `과제:${p.id}` : as[0].id) : null;
       const res = td(verdictText(v));
       if (v && VERDICT[v.j] === 'up') res.className = 'sm-pos strong'; else if (v && VERDICT[v.j] === 'down') res.className = 'sm-neg strong';
-      if (v && v.r) { const ch = v.r['매출변화율']; if (ch) res.append(Object.assign(document.createElement('div'), { className: 'memo', textContent: `하루 매출 ${ch} (${v.r['전_기간']} 대비)` })); }
-      const cc = document.createElement('td');
-      const sel = document.createElement('select'); sel.className = 'cell'; sel.setAttribute('aria-label', `${p['이름']} 결론`);
+      if (v && v.r && v.r['매출변화율']) res.append(mk('div', 'memo', `하루 매출 ${v.r['매출변화율']} (${v.r['전_기간']} 대비)`));
+      const cc = mk('td'); const sel = mk('select', 'cell'); sel.setAttribute('aria-label', `${p['이름']} 결론`);
       CONCL.forEach((c) => sel.append(new Option(c))); sel.value = p['결론'] || '진행 중';
       sel.addEventListener('change', () => saveProject(p.id, { ...body(p), '결론': sel.value, '결론낸날': sel.value === '진행 중' ? '' : today() }));
       cc.append(sel);
-      const lc = document.createElement('td');
-      const inp = document.createElement('input'); inp.className = 'cell'; inp.value = p['교훈'] || ''; inp.placeholder = '예: 무료배송보다 쿠폰이 잘 먹혔다'; inp.setAttribute('aria-label', `${p['이름']} 교훈`);
-      inp.addEventListener('change', () => saveProject(p.id, { ...body(p), '교훈': inp.value.trim() }));
-      lc.append(inp);
-      const act = document.createElement('td');
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'mini'; b.textContent = '후속 액션 추가';
-      b.addEventListener('click', () => followUp(p.id, as.length ? as[as.length - 1]['상품군'] : ''));
-      act.append(b);
+      const lc = mk('td'); const inp = mk('input', 'cell'); inp.value = p['교훈'] || ''; inp.placeholder = '예: 무료배송보다 쿠폰이 잘 먹혔다'; inp.setAttribute('aria-label', `${p['이름']} 교훈`);
+      inp.addEventListener('change', () => saveProject(p.id, { ...body(p), '교훈': inp.value.trim() })); lc.append(inp);
+      const act = mk('td'); const b = mk('button', 'mini', '후속 작업 추가'); b.type = 'button';
+      b.addEventListener('click', () => followUp(p.id, as.length ? as[as.length - 1]['상품군'] : '')); act.append(b);
       tr.append(name, list, res, cc, lc, act);
       return tr;
     }));
   });
 
-  dash.calc('type_score', {
-    inputs: ['effects'],
-    fn: (effects) => {
-      const rows = effects.filter((r) => !String(r.id || '').startsWith('과제:'));
-      const ids = [...new Set(rows.map((r) => r.id))];
-      const by = {};
-      ids.forEach((id) => {
-        const rs = rows.filter((r) => r.id === id);
-        const kind = rs[0]['종류'] || '기타';
-        let j = null;
-        for (const n of ['D+30', 'D+14', 'D+7']) { const r = rs.find((x) => x['기간'] === n); if (r && r['판정'] && !String(r['판정']).startsWith('아직')) { j = r['판정']; break; } }
-        const o = by[kind] || (by[kind] = { '종류': kind, '작업수': 0, '올랐다': 0, '그대로': 0, '떨어졌다': 0, '판단전': 0 });
-        o['작업수'] += 1;
-        if (j === '올랐다' || j === '그대로' || j === '떨어졌다') o[j] += 1; else o['판단전'] += 1;
-      });
-      return Object.values(by).sort((a, b) => b['작업수'] - a['작업수']);
-    },
-  });
   dash.draw('score-body', (el) => {
     const d = dash.data('type_score');
     if (d.status === 'error') return failRow(el, 6, '성적을 계산하지 못했습니다.');
     if (d.status !== 'ok') return el.replaceChildren();
     if (!d.data.length) return failRow(el, 6, '아직 판정이 나온 작업이 없습니다.');
-    el.replaceChildren(...d.data.map((r) => {
-      const tr = document.createElement('tr');
-      tr.append(td(r['종류'], 'strong'), td(f(r['작업수']), 'num'), td(f(r['올랐다']), 'num sm-pos'), td(f(r['그대로']), 'num'), td(f(r['떨어졌다']), 'num sm-neg'), td(f(r['판단전']), 'num'));
-      return tr;
-    }));
+    el.replaceChildren(...d.data.map((r) => { const tr = mk('tr'); tr.append(td(r['종류'], 'strong'), td(f(r['작업수']), 'num'), td(f(r['올랐다']), 'num sm-pos'), td(f(r['그대로']), 'num'), td(f(r['떨어졌다']), 'num sm-neg'), td(f(r['판단전']), 'num')); return tr; }));
   });
-
-  // 경쟁사와 우리: 경쟁사_기록.csv 에서 회사마다 가장 최근 줄. 우리 대응은 store/competitors.json 의 '우리대응'
-  const US = '샐리브';
-  dash.draw('cmp-asof', (el) => {
-    const d = dash.data('comp_log');
-    if (d.status !== 'ok') { el.textContent = d.status === 'error' ? '경쟁사 기록을 불러오지 못했습니다.' : '—'; return; }
-    const last = d3.max(d.data, (r) => String(r['날짜'] || ''));
-    el.textContent = last ? `가장 최근 기록 ${last} · 회사 ${new Set(d.data.map((r) => r['회사'])).size}곳` : '아직 기록이 없습니다. 월요일 주간 리뷰 뒤에 채워집니다.';
-  });
-  dash.draw('cmp-body', (el) => {
-    const d = dash.data('comp_log'); const C = dash.data('competitors');
-    if (d.status === 'error') return failRow(el, 9, '경쟁사 기록을 불러오지 못했습니다.');
+  dash.draw('effects-body', (el) => {
+    const d = dash.data('effects');
+    if (d.status === 'error') return failRow(el, 6, '작업 결과를 불러오지 못했습니다.');
     if (d.status !== 'ok') return el.replaceChildren();
-    if (!d.data.length) return failRow(el, 9, '아직 기록이 없습니다. 월요일 주간 리뷰 뒤에 채워집니다.');
-    if (el.contains(document.activeElement)) return; // 대응을 적는 중이면 다시 그리지 않음
-    const comps = C.status === 'ok' ? C.data : [];
-    const byCo = d3.group(d.data, (r) => r['회사']);
-    const rows = [...byCo.entries()].map(([co, rs]) => { const s = [...rs].sort((a, b) => String(a['날짜']).localeCompare(String(b['날짜']))); return { co, cur: s[s.length - 1], prev: s.length > 1 ? s[s.length - 2] : null }; })
-      .sort((a, b) => (b.co === US) - (a.co === US) || (num(a.cur['검색순위']) ?? 999) - (num(b.cur['검색순위']) ?? 999));
-    el.replaceChildren(...rows.map(({ co, cur, prev }) => {
-      const tr = document.createElement('tr');
-      if (co === US) tr.className = 'us';
-      const name = td(co === US ? `${co} (우리)` : co, 'strong');
-      name.append(Object.assign(document.createElement('div'), { className: 'memo', textContent: `${cur['날짜']} 기록` }));
-      const price = td(num(cur['판매가']) !== null ? `${f(cur['판매가'])}원` : '—', 'num');
-      if (cur['할인']) price.append(Object.assign(document.createElement('div'), { className: 'memo', textContent: cur['할인'] }));
-      const rev = td(f(cur['리뷰수']), 'num');
-      const dr = prev && num(cur['리뷰수']) !== null && num(prev['리뷰수']) !== null ? num(cur['리뷰수']) - num(prev['리뷰수']) : null;
-      if (dr) rev.append(Object.assign(document.createElement('div'), { className: dr > 0 ? 'memo sm-pos' : 'memo', textContent: `${signed(dr)} (${prev['날짜'].slice(5)} 대비)` }));
-      const ad = td([cur['광고소재'], cur['소구점']].filter(Boolean).join(' · ') || '—', 'memo');
-      const ch = td(cur['변화'] || '—', 'memo');
-      const our = document.createElement('td');
-      const comp = comps.find((c) => c['이름'] === co);
-      if (co === US) our.textContent = '—';
-      else if (!comp) { our.className = 'memo'; our.textContent = "'올리기·입력'의 비교할 경쟁사에 없는 회사"; }
-      else {
-        const inp = document.createElement('input'); inp.className = 'cell'; inp.value = comp['우리대응'] || ''; inp.placeholder = '예: 우리는 리뷰 이벤트로 맞선다'; inp.setAttribute('aria-label', `${co} 우리 대응`);
-        inp.addEventListener('change', async () => {
-          let ok = true;
-          try { const db = await claude.use('db'); await db.doc(`data/team/competitors/${comp.id}`).update({ '우리대응': inp.value.trim(), '대응적은날': today() }); } catch { ok = false; }
-          showFail(ok);
-        });
-        our.append(inp);
+    if (!d.data.length) return failRow(el, 6, '아직 계산한 작업이 없습니다.');
+    const by = d3.group(d.data.filter((r) => !isProjRow(r)), (r) => r.id);
+    const ids = [...by.keys()].sort((a, b) => String(by.get(b)[0]['시작일']).localeCompare(String(by.get(a)[0]['시작일'])));
+    el.replaceChildren(...ids.map((id) => {
+      const rs = by.get(id); const r0 = rs[0]; const tr = mk('tr');
+      const head = td(`${r0['시작일']} · ${r0['종류']}`, 'memo'); head.prepend(mk('div', 'strong', `${r0['상품군']} — ${r0['무엇']}`)); tr.append(head);
+      for (const n of ['D+1', 'D+7', 'D+14', 'D+30']) {
+        const r = rs.find((x) => x['기간'] === n) || {}; const c = td(r['판정'] || '—');
+        if (r['판정'] === '올랐다') c.className = 'sm-pos strong'; else if (r['판정'] === '떨어졌다') c.className = 'sm-neg strong';
+        const ch = r[r['볼지표'] === '수량' ? '수량변화율' : '매출변화율'];
+        if (ch) c.append(mk('div', 'memo', `${r['볼지표']} ${ch} · 하루 ${f(Math.round(num(r['전_일평균매출']) / 1000))}→${f(Math.round(num(r['후_일평균매출']) / 1000))}천 원`));
+        tr.append(c);
       }
-      tr.append(name, price, rev, td(num(cur['검색순위']) !== null ? `${cur['검색순위']}위` : '—', 'num'), td(cur['쿠폰이벤트'] || '—', 'memo'), td(cur['SNS활동'] || '—', 'memo'), ad, ch, our);
+      const last = rs.filter((x) => x['전_기간']).pop() || r0;
+      tr.append(td([last['겹친작업'] && `겹침: ${last['겹친작업']}`, last['로켓참고'], last['메모']].filter(Boolean).join(' · '), 'memo'));
       return tr;
     }));
   });
-
-  // 경쟁사 목록: store/competitors.json (상태 후보·비교 중·뺌)
-  const COMP_ST = ['후보', '비교 중', '뺌'];
-  const safeUrl = (u) => (/^https?:\/\//.test(String(u || '')) ? String(u) : '');
-  dash.draw('comp-body', (el) => {
-    const d = dash.data('competitors');
-    if (d.status === 'error') return failRow(el, 4, '경쟁사 목록을 불러오지 못했습니다.');
+  dash.draw('actions-body', (el) => {
+    const d = dash.data('actions');
+    if (d.status === 'error') return failRow(el, 6, '등록한 작업을 불러오지 못했습니다.');
     if (d.status !== 'ok') return el.replaceChildren();
-    if (!d.data.length) return failRow(el, 4, '아직 경쟁사가 없습니다.');
-    const order = (r) => COMP_ST.indexOf(r['상태'] || '후보');
-    const rows = [...d.data].sort((a, b) => order(a) - order(b) || String(a['이름']).localeCompare(String(b['이름'])));
-    el.replaceChildren(...rows.map((r) => {
-      const tr = document.createElement('tr');
-      if (r['상태'] === '뺌') tr.style.opacity = '0.5';
-      const links = document.createElement('td');
-      [['쿠팡', r['쿠팡']], ['스마트스토어', r['스마트스토어']]].forEach(([k, u]) => { if (!safeUrl(u)) return; const a = document.createElement('a'); a.href = safeUrl(u); a.target = '_blank'; a.rel = 'noopener'; a.textContent = `${k} ↗ `; links.append(a); });
-      if (r['인스타']) links.append(document.createTextNode(String(r['인스타'])));
-      const stc = document.createElement('td');
-      const sel = document.createElement('select'); sel.className = 'mini'; sel.setAttribute('aria-label', `${r['이름']} 상태`);
-      COMP_ST.forEach((x) => sel.append(new Option(x)));
-      sel.value = r['상태'] || '후보';
-      sel.addEventListener('change', async () => {
-        let ok = true;
-        try { const db = await claude.use('db'); await db.doc(`data/team/competitors/${r.id}`).update({ '상태': sel.value }); } catch { ok = false; }
-        showFail(ok);
-      });
-      stc.append(sel);
-      tr.append(td(r['이름'] || '', 'strong'), links, td(r['메모'] || '', 'memo'), stc);
-      return tr;
-    }));
-  });
-  document.querySelectorAll('#comp-form').forEach((form) => {
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const v = (sel) => String(form.querySelector(sel)?.value || '').trim();
-      if (!v('#c-name')) return;
-      let ok = true;
-      try {
-        const db = await claude.use('db');
-        await db.doc(`data/team/competitors/c_${Date.now()}`).set({ '이름': v('#c-name'), '쿠팡': v('#c-cp'), '스마트스토어': v('#c-ss'), '인스타': v('#c-ig'), '메모': v('#c-memo'), '상태': '비교 중', '추가한날': today(), '추가': '마케터' });
-      } catch { ok = false; }
-      showFail(ok);
-      if (ok) form.reset();
-    });
-  });
-
-  // 이번 주 제안: store/proposals.json (월요일 주간 리뷰가 씀). 가장 최근 주차만
-  dash.draw('prop-body', (el) => {
-    const d = dash.data('proposals');
-    if (d.status === 'error') return failRow(el, 4, '제안을 불러오지 못했습니다.');
-    if (d.status !== 'ok') return el.replaceChildren();
-    if (!d.data.length) return failRow(el, 4, '아직 제안이 없습니다. 월요일 10시 30분 주간 리뷰 뒤에 나옵니다.');
-    const week = d3.max(d.data, (r) => String(r['주차'] || ''));
-    const rows = d.data.filter((r) => String(r['주차'] || '') === week).sort((a, b) => num(a['순서']) - num(b['순서']));
-    el.replaceChildren(...rows.map((r) => {
-      const tr = document.createElement('tr');
-      const what = td(r['제안'] || '', 'strong');
-      const sub = document.createElement('div'); sub.className = 'memo'; sub.textContent = `${week} 주 · ${r['종류'] || ''}`; what.append(sub);
-      const why = td(r['왜'] || '', 'memo');
-      if (r['근거']) { const g = document.createElement('div'); g.textContent = `근거: ${r['근거']}`; why.append(g); }
-      const act = document.createElement('td');
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'mini'; b.textContent = '등록 칸에 채우기';
-      b.addEventListener('click', () => {
-        document.querySelectorAll('#action-form').forEach((form) => {
-          resetForm(form);
-          form.querySelectorAll('#a-kind').forEach((i) => { if ([...i.options].some((o) => o.value === r['종류'])) i.value = r['종류']; });
-          showKind(form);
+    if (!d.data.length) return failRow(el, 6, '아직 등록한 작업이 없습니다.');
+    el.replaceChildren(...[...d.data].sort((a, b) => String(b['시작일']).localeCompare(String(a['시작일']))).map((r) => {
+      const tr = mk('tr'); const what = td(r['무엇'] || '', 'strong');
+      if (r['메모']) what.append(mk('div', 'memo', r['메모']));
+      if (r['과제']) what.append(mk('div', 'memo', `과제: ${r['과제']}`));
+      const hist = Array.isArray(r['이력']) ? r['이력'] : [];
+      if (hist.length > 1) { const h = hist[hist.length - 1]; what.append(mk('div', 'memo', `기록 ${hist.length}건 · 최근 ${h['날짜']} ${h['내용']}`)); }
+      const st = r['상태'] || '진행'; const stc = td(st === '끝' && r['끝난날'] ? `끝 (${r['끝난날']})` : st);
+      if (st === '취소') tr.style.opacity = '0.5';
+      const act = mk('td'); const btn = (label, fn) => { const b = mk('button', 'mini', label); b.type = 'button'; b.addEventListener('click', fn); act.append(b); };
+      if (st !== '취소') {
+        btn('고치기', () => {
+          const form = document.getElementById('action-form');
+          editing = { id: r.id, data: r };
+          form.querySelector('#a-start').value = r['시작일'] || ''; form.querySelector('#a-kind').value = r['종류'] || '기타'; showKind(form);
+          form.querySelectorAll(`.a-kind[data-kind="${CSS.escape(r['종류'] || '')}"] .a-item`).forEach((i) => { i.value = r['항목'] || i.value; });
+          form.querySelectorAll(`.a-kind[data-kind="${CSS.escape(r['종류'] || '')}"] .a-level`).forEach((i) => { i.value = r['정도'] || i.value; });
           const gs = String(r['상품군'] || '').split(',').map((x) => x.trim());
           form.querySelectorAll('input[name="grp"]').forEach((c) => { c.checked = gs.includes(c.value); });
-          form.querySelectorAll('#a-from').forEach((i) => { i.value = r['제안'] || ''; });
-          if (r['과제id']) { pendingProj = r['과제id']; form.querySelectorAll('#a-proj').forEach((s) => { if ([...s.options].some((o) => o.value === r['과제id'])) s.value = r['과제id']; }); syncProj(form); }
-          form.querySelectorAll('#a-hyp').forEach((i) => { i.value = r['가설'] || ''; });
-          form.querySelectorAll('#a-more').forEach((x) => { x.open = true; });
+          const set = (sel, v) => { form.querySelector(sel).value = v || ''; };
+          set('#a-memo', r['메모']); set('#a-end', r['끝난날']); set('#a-hyp', r['가설']); set('#a-why', r['근거']); set('#a-from', r['제안']);
+          form.querySelector('#a-more').open = !!(r['끝난날'] || r['가설'] || r['근거'] || r['제안']);
+          pendingProj = r['과제id'] || null;
+          form.querySelectorAll('#a-proj').forEach((s) => { s.value = [...s.options].some((o) => o.value === r['과제id']) ? r['과제id'] : '__new'; }); syncProj(form);
+          form.querySelector('#a-new').hidden = false;
+          dash.draw('a-editing'); openRegister();
         });
-        showTab('input'); dash.setLink('input');
-        document.querySelectorAll('#action-register').forEach((x) => x.scrollIntoView({ behavior: 'smooth', block: 'start' }));
-      });
-      act.append(b);
-      tr.append(what, why, td(r['상품군'] || ''), act);
-      return tr;
-    }));
-  });
-  // 게시물 성과: 기록/게시물성과.csv (scripts/post_performance.py)
-  dash.calc('post_summary', {
-    inputs: ['posts'],
-    fn: (posts) => {
-      const g = d3.rollups(posts.filter((r) => r['D7_조회'] !== null && r['D7_조회'] !== ''), (v) => ({ n: v.length, avg: Math.round(d3.mean(v, (r) => Number(r['D7_조회']))) }), (r) => r['채널'], (r) => r['기둥'] || '-', (r) => r['형식'] || '-');
-      const rows = [];
-      g.forEach(([c, a]) => a.forEach(([b, ff]) => ff.forEach(([fm, v]) => rows.push({ '채널': c, '기둥': b, '형식': fm, '게시물수': v.n, 'D7평균': v.avg }))));
-      return rows.sort((x, y) => y['D7평균'] - x['D7평균']);
-    },
-  });
-  dash.draw('post-sum-body', (el) => {
-    const d = dash.data('post_summary');
-    if (d.status === 'error') return failRow(el, 5, '불러오지 못했습니다.');
-    if (d.status !== 'ok' || !d.data) return el.replaceChildren();
-    if (!d.data.length) return failRow(el, 5, '아직 D+7 숫자가 나온 게시물이 없습니다. 올린 지 일주일이 지나면 채워집니다.');
-    el.replaceChildren(...d.data.map((r) => {
-      const tr = document.createElement('tr');
-      tr.append(td(r['채널']), td(r['기둥'], 'strong'), td(r['형식']), td(f(r['게시물수']), 'num'), td(f(r['D7평균']), 'num strong'));
-      return tr;
-    }));
-  });
-  dash.draw('post-body', (el) => {
-    const d = dash.data('posts');
-    if (d.status === 'error') return failRow(el, 8, '게시물 성과를 불러오지 못했습니다.');
-    if (d.status !== 'ok') return el.replaceChildren();
-    const since = d3.timeFormat('%Y-%m-%d')(d3.timeDay.offset(new Date(), -60));
-    const rows = d.data.filter((r) => String(r['게시일']) >= since).sort((a, b) => String(b['게시일']).localeCompare(String(a['게시일'])));
-    if (!rows.length) return failRow(el, 8, '최근 60일 게시물이 없습니다.');
-    const pc = (v) => (v === null || v === undefined || v === '' ? '—' : `${v}%`);
-    el.replaceChildren(...rows.map((r) => {
-      const tr = document.createElement('tr');
-      const t = document.createElement('td');
-      const u = safeUrl(r['링크']);
-      const a = document.createElement(u ? 'a' : 'span'); if (u) { a.href = u; a.target = '_blank'; a.rel = 'noopener'; } a.textContent = r['제목'] || '';
-      t.append(a);
-      const sub = [r['기둥'], r['형식'], r['연결작업'] && `연결: ${r['연결작업']}`].filter(Boolean).join(' · ');
-      if (sub) { const m = document.createElement('div'); m.className = 'memo'; m.textContent = sub; t.append(m); }
-      tr.append(td(r['게시일'] || ''), td(r['채널'] || ''), t, td(f(r['D1_조회']), 'num'), td(f(r['D7_조회']), 'num strong'), td(pc(r['D7_비팔로워비율']), 'num'), td(f(r['D7_저장']), 'num'), td(f(r['D7_팔로우']), 'num'));
+        btn('후속 작업', () => followUp(r['과제id'] || '__new', r['상품군']));
+        if (st !== '끝') btn('오늘 끝내기', () => saveAction(r.id, { '상태': '끝', '끝난날': today(), '이력': addHistory(r, '끝냄') }, true));
+        btn('취소', () => saveAction(r.id, { '상태': '취소', '이력': addHistory(r, '취소') }, true));
+      }
+      tr.append(td(r['시작일'] || ''), td(r['종류'] || ''), td(r['상품군'] || ''), what, stc, act);
       return tr;
     }));
   });
