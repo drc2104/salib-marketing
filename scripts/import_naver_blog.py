@@ -1,6 +1,6 @@
 """네이버 블로그 통계 '지표 다운로드' 엑셀을 읽어 데이터/블로그_일간.csv 에 합친다. 표준 라이브러리만.
 
-사용: python3 scripts/import_naver_blog.py [엑셀 또는 업로드 JSON 파일 ...]
+사용: python3 scripts/import_naver_blog.py [--into 블로그2] [엑셀 또는 업로드 JSON 파일 ...]
 파일을 안 주면 ~/Downloads 에서 네이버 블로그 통계 엑셀을 모두 찾는다.
 업로드 JSON 은 대시보드가 올린 {"name": 파일명, "b64": 엑셀 base64} 형식이다.
 - 날짜별 지표(조회수·순방문자수·평균 사용 시간 등, 첫 열이 '날짜'): 데이터/블로그_일간.csv 에 합친다.
@@ -154,4 +154,8 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["--selftest"]:
         selftest()
     else:
-        main(sys.argv[1:])
+        args = sys.argv[1:]
+        if args[:1] == ["--into"]:  # 다른 블로그: --into 블로그2 → 데이터/블로그2_일간.csv, 데이터/블로그2/
+            OUT, TABLES = ROOT / "데이터" / f"{args[1]}_일간.csv", ROOT / "데이터" / args[1]
+            args = args[2:]
+        main(args)

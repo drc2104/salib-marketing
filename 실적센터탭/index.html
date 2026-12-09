@@ -317,7 +317,7 @@
    claude.use('db').doc('data/team/<c>/<id>').set|update(내용): /api/salib 에 POST 해서 깃허브 store/<c>.json 에 저장. */
 (function () {
   const API = window.SALIB_API || '/api/salib';
-  const FILES = ['blog', 'blog_inflow', 'blog_rank', 'youtube', 'effects', 'posts', 'comp_log', 'accounts'];
+  const FILES = ['blog', 'blog_inflow', 'blog_rank', 'blog2', 'blog2_inflow', 'blog2_rank', 'youtube', 'effects', 'posts', 'comp_log', 'accounts'];
   const STORE = ['channels', 'actions', 'competitors', 'projects', 'proposals'];
   const st = {}, calcs = {}, draws = new Map();
   async function load(id) {
@@ -496,9 +496,16 @@
   const dayViews = (r) => (num(r['조회수']) !== null && num(r['기간일수']) > 0 ? num(r['조회수']) / num(r['기간일수']) : null);
 
   // 계정 하나의 숫자 요약 + 자동 분석 문장
+  // 블로그는 채널 기록 대신 통계 엑셀(매일 자동)로 7일 합 줄을 만든다
+  const BLOG_SRC = { blog_official: 'blog', blog_info: 'blog2' };
+  function blogSeries(src, k) { const d = dash.data(src); return (d.status === 'ok' ? d.data : []).filter((r) => r['지표'] === k && r['전체'] != null && pDate(String(r['날짜']))).sort((x, y) => String(x['날짜']).localeCompare(String(y['날짜']))); }
+  function blogHist(src) {
+    const v = blogSeries(src, '조회수_일간'); const u = new Map(blogSeries(src, '순방문자수_일간').map((r) => [r['날짜'], Number(r['전체']) || 0]));
+    return v.slice(6).map((r, i) => { const w = v.slice(i, i + 7); return { '날짜': r['날짜'], '기간일수': 7, '조회수': d3.sum(w, (x) => Number(x['전체']) || 0), '도달': d3.sum(w, (x) => u.get(x['날짜']) || 0), '팔로워': null, '메모': '블로그 통계 7일 합' }; });
+  }
   function accStats(a) {
     const C = dash.data('channels'), P = dash.data('posts');
-    const h = (C.status === 'ok' ? C.data : []).filter((r) => accOf(r['채널'])?.id === a.id && pDate(String(r['날짜'] || ''))).sort((x, y) => String(x['날짜']).localeCompare(String(y['날짜'])));
+    const h = BLOG_SRC[a.id] ? blogHist(BLOG_SRC[a.id]) : (C.status === 'ok' ? C.data : []).filter((r) => accOf(r['채널'])?.id === a.id && pDate(String(r['날짜'] || ''))).sort((x, y) => String(x['날짜']).localeCompare(String(y['날짜'])));
     const withF = h.filter((r) => num(r['팔로워']) !== null);
     const lastF = withF[withF.length - 1];
     const fBefore = (days) => lastF && [...withF].reverse().find((r) => r['날짜'] <= addDays(lastF['날짜'], -days));
@@ -524,12 +531,12 @@
     const topic = (r) => r['기둥'] || r['주제'] || '';
     const topics = d3.rollups(withD7.filter((r) => topic(r)), (v) => ({ n: v.length, avg: d3.mean(v, (r) => num(r['D7_조회'])) }), topic)
       .map(([t, v]) => ({ t, ...v })).sort((x, y) => y.avg - x.avg);
-    return { withD7, avg, topics, untagged: posts.filter((r) => !topic(r)).length };
+    return { withD7, avg, topics };
   }
   function accInsights(a) {
     const s = accStats(a); const out = []; const who = accLabel(a); const go = () => goAccount(a);
     const add = (lv, text) => out.push({ lv, who, text, go });
-    if (!s.h.length) { add('info', `${a['설명'] ? a['설명'] + ' · ' : ''}아직 숫자가 자동으로 들어오지 않습니다. 수집을 연결하거나 아래 '숫자 직접 넣기'로 적어 주세요.`); return out; }
+    if (!s.h.length) { add('info', `${a['설명'] ? a['설명'] + ' · ' : ''}아직 자동 수집이 연결되지 않았습니다.`); return out; }
     if (s.age !== null && s.age >= 4) add('warn', `${s.age}일째 새 숫자가 없습니다 (마지막 ${s.last['날짜']}). 수집이 멈췄는지 확인이 필요합니다.`);
     if (s.d7 !== null && s.d7 !== 0) add(s.d7 > 0 ? 'good' : 'warn', `팔로워 지난주보다 ${signed(s.d7)}명${s.d7base ? ` (${pctTxt((s.d7 / s.d7base) * 100)})` : ''}${s.d28 !== null ? ` · 4주 ${signed(s.d28)}명` : ''}`);
     if (s.view !== null && s.viewPrev) {
@@ -547,13 +554,10 @@
       const rest = pa.topics.slice(1); const restAvg = d3.sum(rest, (t) => t.avg * t.n) / d3.sum(rest, (t) => t.n);
       if (restAvg && pa.topics[0].avg / restAvg >= 1.3) add('info', `'${pa.topics[0].t}' 주제가 다른 주제보다 ${(pa.topics[0].avg / restAvg).toFixed(1)}배 많이 읽힙니다 (${pa.topics[0].n}개 평균)`);
     }
-    if (pa.untagged >= 3) add('info', `주제가 안 붙은 게시물 ${pa.untagged}개 — 주제가 붙어야 무엇이 먹히는지 자동으로 비교됩니다.`);
     if (s.posts.length && s.posts7 === 0) add('info', '최근 7일 올린 게시물이 없습니다.');
-    if (a.id === 'blog_official') {
-      const b = dash.data('blog_week');
-      if (b.status === 'ok' && b.data[0]['변화율'] !== null && Math.abs(b.data[0]['변화율']) >= 15) add(b.data[0]['변화율'] > 0 ? 'good' : 'warn', `최근 7일 조회 ${f(b.data[0]['최근7일'])}회, 이전 7일보다 ${pctTxt(b.data[0]['변화율'])}`);
-      const bl = dash.data('blog');
-      if (bl.status === 'ok' && bl.data.length) { const ag = ageDays(d3.max(bl.data, (r) => r['날짜'])); if (ag >= 7) add('warn', `블로그 통계가 ${ag}일 전까지만 있습니다.`); }
+    if (BLOG_SRC[a.id]) {
+      const w = blogWeek(BLOG_SRC[a.id]);
+      if (w && w['변화율'] !== null && Math.abs(w['변화율']) >= 15) add(w['변화율'] > 0 ? 'good' : 'warn', `최근 7일 조회 ${f(w['최근7일'])}회, 이전 7일보다 ${pctTxt(w['변화율'])}`);
     }
     if (a.id === 'yt_main') {
       const y = dash.data('youtube');
@@ -653,36 +657,21 @@
     const ch = mk('div', 'sm-chart'); tr.append(ch); el.append(tr);
     const folPts = s.h.filter((r) => num(r['팔로워']) !== null).map((r) => ({ date: pDate(r['날짜']), v: num(r['팔로워']) }));
     const viewPts = s.h.filter((r) => dayViews(r) !== null).map((r) => ({ date: pDate(r['날짜']), v: dayViews(r) }));
-    lines(ch, [{ name: '팔로워', pts: folPts }], `${a['이름']} 팔로워 추이`, '명');
+    if (folPts.length || !viewPts.length) lines(ch, [{ name: '팔로워', pts: folPts }], `${a['이름']} 팔로워 추이`, '명');
     if (viewPts.length) { const ch2 = mk('div', 'sm-chart'); tr.append(mk('h3', '', '하루 조회'), ch2); lines(ch2, [{ name: '하루 조회', pts: viewPts, color: 'var(--info)' }], `${a['이름']} 하루 조회 추이`, '회'); }
 
-    if (a.id === 'blog_official') renderBlog(el);
+    if (BLOG_SRC[a.id]) renderBlog(el, BLOG_SRC[a.id]);
     if (a.id === 'yt_main') renderYoutube(el);
     renderPosts(el, a, s.posts);
 
     const sx = mk('section');
-    const fold = mk('details', 'fold box'); fold.append(mk('summary', '', '숫자 직접 넣기 (자동으로 못 가져온 날만)'));
-    const form = mk('form', 'sm-form');
-    form.innerHTML = '<label>날짜<input name="date" type="date" required></label><label>팔로워<input name="fol" type="number" min="0" inputmode="numeric"></label><label>최근 7일 조회수<input name="view" type="number" min="0" inputmode="numeric"></label><label>최근 7일 반응<input name="cmt" type="number" min="0" inputmode="numeric"></label><button class="btn" type="submit">저장</button>';
-    form.elements.date.value = today();
-    const msg = mk('p', 'note');
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const el2 = form.elements; const val = (k2) => (el2[k2].value === '' ? null : Number(el2[k2].value));
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(el2.date.value)) return;
-      const row = { '날짜': el2.date.value, '채널': a.aliases[2] || a['이름'], '팔로워': val('fol'), '기간일수': 7, '조회수': val('view'), '반응': val('cmt'), '메모': '직접 입력' };
-      document.activeElement?.blur();
-      try { const db = await claude.use('db'); await db.doc(`data/team/channels/${el2.date.value}_${a.id}`).set(row); msg.className = 'ok-msg'; msg.textContent = '저장했습니다.'; }
-      catch { msg.className = 'fail-msg'; msg.textContent = '저장하지 못했습니다. 잠시 뒤 다시 해 주세요.'; }
-    });
-    fold.append(form, msg);
     const hist = mk('details', 'fold'); hist.append(mk('summary', '', `날짜별 전체 기록 (${s.h.length}건)`));
     const tw = mk('div', 'sm-tablewrap'); const t = mk('table', 'sm-table');
     t.innerHTML = '<thead><tr><th>날짜</th><th class="num">팔로워</th><th class="num">기간(일)</th><th class="num">조회수</th><th class="num">조회한 사람</th><th class="num">반응</th><th>메모</th></tr></thead>';
     const tb = mk('tbody');
     [...s.h].reverse().forEach((r) => { const row = mk('tr'); row.append(td(r['날짜']), td(f(r['팔로워']), 'num'), td(f(r['기간일수']), 'num'), td(f(r['조회수']), 'num'), td(f(r['도달']), 'num'), td(f(r['반응']), 'num'), td(r['메모'] || '', 'memo')); tb.append(row); });
     t.append(tb); tw.append(t); hist.append(tw);
-    sx.append(fold, hist);
+    sx.append(hist);
     el.append(sx);
   }
 
@@ -704,7 +693,7 @@
       const row = mk('tr'); const tt = mk('td'); const u = safeUrl(r['링크']);
       tt.append(u ? link(u, r['제목'] || '(제목 없음)') : mk('span', '', r['제목'] || ''));
       const sub = [r['기둥'] || r['주제'], r['형식'], r['연결작업'] && `연결: ${r['연결작업']}`].filter(Boolean).join(' · ');
-      tt.append(mk('div', 'memo', sub || '주제 없음'));
+      if (sub) tt.append(mk('div', 'memo', sub));
       const ratio = pa.avg && num(r['D7_조회']) !== null ? num(r['D7_조회']) / pa.avg : null;
       const rc = td(ratio === null ? '—' : `${ratio.toFixed(1)}배`, 'num strong'); if (ratio !== null && ratio >= 1.5) rc.classList.add('sm-pos'); if (ratio !== null && ratio < 0.5) rc.classList.add('sm-neg');
       row.append(td(r['게시일'] || ''), tt, td(f(r['D1_조회']), 'num'), td(f(r['D7_조회']), 'num'), rc, td(f(r['D7_저장']), 'num'), td(f(r['D7_팔로우']), 'num'));
@@ -715,23 +704,21 @@
   }
 
   // ───── 블로그(salib_official) 자세히 ─────
-  dash.calc('blog_week', {
-    inputs: ['blog'],
-    fn: (blog) => {
-      const series = (k) => blog.filter((r) => r['지표'] === k && r['전체'] != null).sort((a, b) => String(a['날짜']).localeCompare(String(b['날짜']))).map((r) => Number(r['전체']) || 0);
-      const sum = (a) => a.reduce((s, x) => s + x, 0);
-      const v = series('조회수_일간'), u = series('순방문자수_일간'), tm = series('평균사용시간_일간');
-      const last = sum(v.slice(-7)), prev = sum(v.slice(-14, -7)), uv = sum(u.slice(-7));
-      return [{ '최근7일': last, '변화율': prev ? Math.round(((last - prev) / prev) * 1000) / 10 : null, '순방문자7일': u.length ? uv : null, '1인조회': uv ? Math.round((last / uv) * 10) / 10 : null, '평균사용초': tm.length ? Math.round(sum(tm.slice(-7)) / Math.min(7, tm.length)) : null }];
-    },
-  });
+  function blogWeek(src) {
+    const sum = (a) => a.reduce((x, y) => x + y, 0);
+    const ser = (k) => blogSeries(src, k).map((r) => Number(r['전체']) || 0);
+    const v = ser('조회수_일간'), u = ser('순방문자수_일간'), tm = ser('평균사용시간_일간');
+    if (!v.length) return null;
+    const last = sum(v.slice(-7)), prev = sum(v.slice(-14, -7)), uv = sum(u.slice(-7));
+    return { '최근7일': last, '변화율': prev ? Math.round(((last - prev) / prev) * 1000) / 10 : null, '순방문자7일': u.length ? uv : null, '1인조회': uv ? Math.round((last / uv) * 10) / 10 : null, '평균사용초': tm.length ? Math.round(sum(tm.slice(-7)) / Math.min(7, tm.length)) : null };
+  }
   const mmss = (s) => (s == null ? '—' : `${Math.floor(s / 60)}분 ${String(s % 60).padStart(2, '0')}초`);
-  function renderBlog(el) {
+  function renderBlog(el, src) {
     const sec = section('블로그 통계', '네이버 블로그 통계 엑셀 기준');
     el.append(sec);
-    const W = dash.data('blog_week'), B = dash.data('blog'), I = dash.data('blog_inflow'), R = dash.data('blog_rank');
-    if (W.status === 'ok') {
-      const w = W.data[0]; const k = mk('div', 'kpis');
+    const w = blogWeek(src), B = dash.data(src), I = dash.data(`${src}_inflow`), R = dash.data(`${src}_rank`);
+    if (w) {
+      const k = mk('div', 'kpis');
       const kpi = (l, v, sub, cls) => { const x = mk('div', 'kpi'); x.append(mk('span', 'k-l', l), mk('span', 'k-v', v)); if (sub) x.append(mk('span', `k-s ${cls || ''}`, sub)); return x; };
       const searchPct = I.status === 'ok' ? d3.sum([...new Map(I.data.filter((r) => r['유입경로'] && r['유입경로'].includes('검색')).map((r) => [r['유입경로'], Number(r['비율'])])).values()]) : null;
       k.append(kpi('최근 7일 조회', f(w['최근7일']), w['변화율'] === null ? '' : `${pctTxt(w['변화율'])} 이전 7일 대비`, w['변화율'] >= 0 ? 'up' : 'down'), kpi('최근 7일 순방문자', f(w['순방문자7일']), `한 사람이 평균 ${f(w['1인조회'])}개 글`), kpi('평균 사용 시간', mmss(w['평균사용초'])), kpi('검색 유입', searchPct === null ? '—' : `${f1(searchPct)}%`, '네이버·다음 검색 합'));
@@ -742,7 +729,7 @@
     const rankBox = mk('div'); rankBox.append(mk('h3', '', '많이 읽힌 글'));
     const kwBox = mk('div'); kwBox.append(mk('h3', '', '들어온 검색어'));
     g.append(rankBox, kwBox); sec.append(g);
-    const src = mk('div', 'sm-chart'); sec.append(mk('h3', '', '들어온 경로'), src);
+    const srcBox = mk('div', 'sm-chart'); sec.append(mk('h3', '', '들어온 경로'), srcBox);
     if (B.status === 'ok') {
       const pts = B.data.filter((r) => r['지표'] === '조회수_일간' && pDate(String(r['날짜']))).map((r) => ({ date: pDate(r['날짜']), v: Number(r['전체']) || 0 })).sort((x, y) => x.date - y.date);
       const avg = pts.map((p, i) => ({ date: p.date, v: d3.mean(pts.slice(Math.max(0, i - 6), i + 1), (q) => q.v) }));
@@ -755,7 +742,7 @@
       const max = kw[0]?.v || 1;
       tableOf(kwBox, '<thead><tr><th>검색어</th><th class="num">비율</th></tr></thead>', kw.map((r) => { const row = mk('tr'); const cc = mk('td', 'num'); const bar = mk('span', 'sm-bar'); const fill = mk('i'); fill.style.width = `${(r.v / max) * 100}%`; bar.append(fill, mk('span', '', `${r.v.toFixed(2)}%`)); cc.append(bar); row.append(td(r.k, 'strong'), cc); return row; }));
       const m = new Map(); I.data.forEach((r) => { if (r['유입경로']) m.set(r['유입경로'], Number(r['비율'])); });
-      hbar(src, [...m].map(([k2, v]) => ({ k: k2, v })).sort((x, y) => y.v - x.v).slice(0, 6), (r) => r.k, (r) => r.v, '블로그 유입 경로', (r) => `${r.k} · ${r.v}%`, '%');
+      hbar(srcBox, [...m].map(([k2, v]) => ({ k: k2, v })).sort((x, y) => y.v - x.v).slice(0, 6), (r) => r.k, (r) => r.v, '블로그 유입 경로', (r) => `${r.k} · ${r.v}%`, '%');
     }
   }
   function renderYoutube(el) {

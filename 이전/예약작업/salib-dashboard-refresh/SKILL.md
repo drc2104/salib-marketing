@@ -116,6 +116,10 @@ Claude in Chrome(mcp__claude-in-chrome__) 도구를 쓴다. 먼저 tabs_context_
 1-1. `데이터/블로그/` 의 표 CSV 가 이번에 새로 쓰였으면 asset 으로 올리고 대시보드 데이터셋의 `source.url`·`updated`·description 의 기간을 A-6 방식으로 갱신한다: `유입분석_주간.csv` → `datasets/blog_inflow`, `조회수 순위_주간.csv` → `datasets/blog_rank`. 그 밖의 새 표 파일이 생기면 화면은 고치지 않고 보고에 "새 블로그 표 <이름> 이 들어왔으니 화면에 넣을지 물어보세요"라고 적는다.
 (매 실행마다 자동으로 받으므로 마케터가 엑셀을 올릴 필요는 없다. 대시보드 올리기 칸은 자동 받기가 막혔을 때의 예비용.)
 2. 새 날짜가 있으면 `데이터/블로그_일간.csv` 를 asset 으로 올리고 `datasets/blog` 를 A-6과 같은 방식으로 갱신한다(description 의 기간을 파일의 첫 날짜 ~ 마지막 날짜로).
+2-1. **정보형 블로그 kdh6173121 (2026-12-09 대표 지시: 블로그도 매일 자동, 사람이 넣지 않음).** 블로그 팩토리 블로그2 로그인으로 받는다:
+   `cd "C:/Users/herb4/클로드 폴더/blog_factory" && BLOG_FACTORY_HOME="C:\Users\herb4\BlogFactory_info" PYTHONPATH=".deps;.;src" PYTHONIOENCODING=utf-8 py -3 autopilot_cli.py stats` → `C:/Users/herb4/BlogFactory_info/stats/*.xlsx`.
+   그다음 저장소에서 `py -3 scripts/import_naver_blog.py --into 블로그2 C:/Users/herb4/BlogFactory_info/stats/*.xlsx` → `데이터/블로그2_일간.csv`, `데이터/블로그2/*.csv`. 이 파일들은 D 단계 커밋에 넣는다(실적센터 탭이 깃허브에서 바로 읽음, 대시보드 asset 은 올리지 않는다). "[실패] 네이버 로그인 필요"면 보고 맨 위에 "정보형 블로그 로그인 필요: BlogFactory_info\블로그2_네이버_직접로그인.bat 실행"이라고 적는다. 블로그2 글 예약 발행 시각(08:20·16:20)과 겹치면 같은 브라우저 프로필을 쓰므로 실패할 수 있다 — 한 번만 다시 해 보고 안 되면 보고에 적고 넘어간다.
+   (실적센터 탭은 두 블로그 모두 이 통계 CSV로 7일 합을 직접 계산하므로 `data/team/channels` 에 블로그2 줄은 쓰지 않는다.)
 3. `데이터/블로그_일간.csv` 의 '조회수_일간' 마지막 7일 합을 구해 `data/team/channels` 에 문서 id `<마지막 날짜>_blog` 로 쓴다: `{"날짜": 마지막 날짜, "채널": "네이버 블로그", "팔로워": null, "기간일수": 7, "조회수": 7일 합, "도달": null, "반응": null, "프로필방문": null, "댓글": null, "메모": "최근 7일 N회(이전 7일 M회)"}`. 이미 있으면 읽고 ifVersion 으로 update.
 
 ## K. 게시물 성과 (10시 실행에서만, C2 뒤. 2026-12-01 부사장님 피드백)
