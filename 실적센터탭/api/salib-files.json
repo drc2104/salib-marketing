@@ -1,0 +1,13 @@
+{
+  "files": {
+    "blog": "데이터/블로그_일간.csv",
+    "blog_inflow": "데이터/블로그/유입분석_주간.csv",
+    "blog_rank": "데이터/블로그/조회수 순위_주간.csv",
+    "youtube": "데이터/youtube.csv",
+    "effects": "데이터/작업성과.csv",
+    "posts": "기록/게시물성과.csv",
+    "comp_log": "데이터/경쟁사_기록.csv"
+  },
+  "store": ["channels", "actions", "competitors", "projects", "proposals"],
+  "storeDir": "실적센터탭/store"
+}
