@@ -110,7 +110,7 @@ Claude in Chrome(mcp__claude-in-chrome__) 도구를 쓴다. 먼저 tabs_context_
 
 ## C2. 네이버 블로그 (블로그 팩토리 로그인으로 통계 엑셀 받기. 2026-12-07 대표 지시)
 블로그 사이트를 크롬으로 열지 않는다. 블로그 팩토리가 글 올릴 때 쓰는 salib_official 로그인 브라우저로 '지표 다운로드' 엑셀 5개(조회수·순방문자수·평균 사용 시간 일간 90일, 유입분석·조회수 순위 주간)를 받는다. 이 PC는 브랜드 블로그 글을 올리지 않고 통계만 받는다.
-0. `cd "C:/Users/herb4/클로드 폴더/blog_factory" && PYTHONPATH=".deps;.;src" PYTHONIOENCODING=utf-8 python autopilot_cli.py stats` (BLOG_FACTORY_HOME 을 넣지 않는다 — 넣으면 블로그2 통계가 받아진다). 결과는 `C:/Users/herb4/BlogFactory/stats/*.xlsx`. 첫 줄이 "[실패] 네이버 로그인 필요"면 보고 맨 위에 "브랜드 블로그 로그인 필요: 바탕화면\클로드작업\07_프로그램\블로그팩토리_데이터\브랜드블로그_통계용_네이버로그인.bat 실행"이라고 적고 아래 1번은 다운로드 폴더 엑셀만으로 한다.
+0. `cd "C:/Users/herb4/클로드 폴더/blog_factory" && PYTHONPATH=".deps;.;src" PYTHONIOENCODING=utf-8 py -3 autopilot_cli.py stats` (BLOG_FACTORY_HOME 을 넣지 않는다 — 넣으면 블로그2 통계가 받아진다). 결과는 `C:/Users/herb4/BlogFactory/stats/*.xlsx`. 첫 줄이 "[실패] 네이버 로그인 필요"면 보고 맨 위에 "브랜드 블로그 로그인 필요: 바탕화면\클로드작업\07_프로그램\블로그팩토리_데이터\브랜드블로그_통계용_네이버로그인.bat 실행"이라고 적고 아래 1번은 다운로드 폴더 엑셀만으로 한다.
 0-1. 대시보드 `data/team/blog_uploads` 에 '상태'가 "대기"인 문서가 있으면 read_asset(assetId) 으로 받은 JSON 의 `b64` 를 풀어 `데이터/블로그/올린파일/<파일명>` 으로 저장한다. 읽힌 문서는 상태를 "반영됨", 못 읽은 문서는 "읽지 못함"으로 update(ifVersion) 한다.
 1. `python3 scripts/import_naver_blog.py C:/Users/herb4/BlogFactory/stats/*.xlsx ~/Downloads/*.xlsx 데이터/블로그/올린파일/*.xlsx` 를 실행한다. 다 읽은 `데이터/블로그/올린파일/` 은 비운다. 출력에서 "→ 지표이름"으로 읽힌 파일과 못 읽힌 파일을 구분한다. "새 날짜 0개"이고 새 표 파일도 없으면 2~3번은 건너뛴다. 마지막 날짜가 3일 넘게 지났으면 보고에 "블로그 통계가 멈춤(로그인 확인)"이라고 적는다.
 1-1. `데이터/블로그/` 의 표 CSV 가 이번에 새로 쓰였으면 asset 으로 올리고 대시보드 데이터셋의 `source.url`·`updated`·description 의 기간을 A-6 방식으로 갱신한다: `유입분석_주간.csv` → `datasets/blog_inflow`, `조회수 순위_주간.csv` → `datasets/blog_rank`. 그 밖의 새 표 파일이 생기면 화면은 고치지 않고 보고에 "새 블로그 표 <이름> 이 들어왔으니 화면에 넣을지 물어보세요"라고 적는다.
