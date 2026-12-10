@@ -6,5 +6,6 @@ ig_care,인스타,care,돌봄 정보 계정,인스타그램(bside)|인스타(car
 yt_main,유튜브,salib1947,브랜드 채널,유튜브|유튜브(salib1947),https://www.youtube.com/@salib1947,https://studio.youtube.com/channel/UCpGgCiEk6ari9FepSPKOw5Q/analytics/tab-overview/period-default
 yt_2,유튜브,salib_care,서브 채널,유튜브2|유튜브(2)|유튜브(care)|유튜브(salib_care)|salib_care,https://www.youtube.com/@salib_care,https://studio.youtube.com/
 tiktok,틱톡,틱톡,,틱톡,,https://www.tiktok.com/tiktokstudio/analytics
-threads,스레드,스레드,,스레드,https://www.threads.com/,https://www.threads.com/insights
+threads,스레드,official,브랜드 공식 계정,스레드|스레드(official),https://www.threads.com/@salib__official,https://www.threads.com/insights
+threads_care,스레드,care,돌봄 정보 계정,스레드(care),https://www.threads.com/@salib__care,https://www.threads.com/insights
 x,X,SALIB_X,,X,https://x.com/SALIB_X,https://x.com/SALIB_X
