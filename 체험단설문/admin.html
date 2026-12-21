@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>체험단 응답 관리</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--bg:#fff;--ink:#1d1d1f;--sub:#6b6b70;--line:#e4e2df;--brand:#7a3e5a;--soft:#f6eef2;--warn:#c2410c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:26px;margin:0 0 12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input{font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;min-height:44px;flex:1 1 200px}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 14px;min-height:44px;background:var(--brand);color:#fff;font-weight:600}
+button.ghost{background:var(--soft);color:var(--brand)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:16px 0}
+.stats div{background:var(--soft);border-radius:12px;padding:12px}
+.stats b{display:block;font-size:28px;color:var(--brand)}
+.card{border:1.5px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.card h2{font-size:17px;margin:0 0 6px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tag{font-size:13px;color:var(--sub)}
+.warn{color:var(--warn);font-weight:600}
+.draft{white-space:pre-wrap;background:var(--soft);border-radius:10px;padding:12px;margin:8px 0}
+details{font-size:14px;color:var(--sub)}
+.msg{color:var(--sub);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+  <h1>체험단 응답 관리</h1>
+  <div class="row">
+    <input id="key" type="password" placeholder="관리자 비밀번호 (Apps Script ADMIN_KEY)" autocomplete="off">
+    <button id="load">응답 불러오기</button>
+    <button class="ghost" id="exp">JSON 복사</button>
+  </div>
+  <p class="msg" id="msg"></p>
+  <div class="stats" id="stats"></div>
+  <div id="list"></div>
+</main>
+<script src="config.js"></script>
+<script src="engine.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  let rows = [];
+  // 이 기기에서 한 응답(시험용·엔드포인트 없을 때)
+  const local = () => Object.keys(localStorage).filter(k => k.startsWith('rc-')).map(k => { try { return JSON.parse(localStorage.getItem(k)).resp; } catch (e) { return null; } }).filter(Boolean);
+  async function load() {
+    const url = window.RC_CONFIG && RC_CONFIG.endpoint;
+    let remote = [];
+    if (url) {
+      try { $('msg').textContent = '불러오는 중…'; remote = await (await fetch(url + '?key=' + encodeURIComponent($('key').value))).json(); }
+      catch (e) { $('msg').textContent = '응답 저장소를 읽지 못했어요: ' + e.message; }
+    }
+    const byId = {}; for (const r of local().concat(remote)) byId[r.i] = r;
+    rows = Object.values(byId).sort((a, b) => String(b.d).localeCompare(a.d));
+    if (!url) $('msg').textContent = '응답 저장소(config.js endpoint)가 아직 없어서 이 기기에서 한 응답만 보여요.';
+    else if (remote.length) $('msg').textContent = `응답 ${remote.length}건을 불러왔어요.`;
+    draw();
+  }
+  function draw() {
+    // 초안끼리 문장 유사도, 응답끼리 소재 중복
+    const info = rows.map((r, i) => {
+      let s = 0, sw = '', a = 0, aw = '';
+      rows.forEach((o, j) => { if (i === j) return; const x = RC.sim(r.draft, o.draft); if (x > s) { s = x; sw = o.i; } const y = RC.answerSim(r, o); if (y > a) { a = y; aw = o.i; } });
+      return { s, sw, a, aw };
+    });
+    const byP = {}; rows.forEach(r => byP[r.p] = (byP[r.p] || 0) + 1);
+    $('stats').innerHTML = [['응답', rows.length], ['초안', rows.filter(r => r.draft).length], ['중복 의심', info.filter(x => x.s >= .35 || x.a >= .8).length]]
+      .concat(Object.entries(byP)).map(([k, v]) => `<div>${k.replace(/[<>&]/g, '')}<b>${v}</b></div>`).join('');
+    $('list').textContent = '';
+    rows.forEach((r, i) => {
+      const c = document.createElement('div'); c.className = 'card';
+      const h = document.createElement('h2'); h.textContent = `${r.i} · ${(RC.PRODUCTS[r.p] || {}).name || r.p}`;
+      const t = document.createElement('span'); t.className = 'tag'; t.textContent = `${r.d} · 질문 ${r.asked.length}개`; h.append(t);
+      const d = document.createElement('div'); d.className = 'draft'; d.textContent = r.draft;
+      const chk = document.createElement('p'); const x = info[i];
+      chk.className = x.s >= .35 || x.a >= .8 ? 'warn' : 'tag';
+      chk.textContent = `문장 유사도 최고 ${x.s.toFixed(2)}${x.sw ? ' (' + x.sw + ')' : ''} · 응답 겹침 ${x.a.toFixed(2)}${x.aw ? ' (' + x.aw + ')' : ''}${x.a >= .8 ? ' — 같은 응답 재사용 의심' : ''}`;
+      const b = document.createElement('button'); b.textContent = '초안 복사';
+      b.onclick = () => navigator.clipboard.writeText(r.draft).then(() => b.textContent = '복사됨', () => b.textContent = '복사 실패');
+      const det = document.createElement('details'); const sm = document.createElement('summary'); sm.textContent = '고른 답 보기';
+      const pre = document.createElement('div'); pre.textContent = r.asked.map(q => `${RC.QM[q].title} → ${(r.a[q] || []).join(', ')}`).join('\n'); pre.style.whiteSpace = 'pre-wrap';
+      det.append(sm, pre); c.append(h, d, chk, b, det); $('list').append(c);
+    });
+    if (!rows.length) $('list').innerHTML = '<p class="msg">아직 응답이 없어요.</p>';
+  }
+  try { $('key').value = localStorage.getItem('rc-admin-key') || ''; } catch (e) {}
+  $('load').onclick = () => { try { localStorage.setItem('rc-admin-key', $('key').value); } catch (e) {} load(); };
+  $('exp').onclick = () => navigator.clipboard.writeText(JSON.stringify(rows)).then(() => $('msg').textContent = 'JSON을 복사했어요. 클로드에게 붙여 넣으면 관리대장에 기록해요.');
+  load();
+}
+</script>
+</body>
+</html>

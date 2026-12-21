@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>샐리브 체험단 설문</title>
+<meta name="claude:search" content="체험단이 객관식 버튼만 눌러 답하는 모바일 설문과, 답으로 리뷰 초안을 만들고 복사·검토하는 관리 화면이 한 페이지에 있는 도구. 체험단 배정, 설문, 응답 현황, 초안 중복 검사를 한곳에서 한다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#18161a);--ink:light-dark(#1d1d1f,#f2eff1);--sub:light-dark(#6b6b70,#a8a3a7);--line:light-dark(#e4e2df,#3a353a);--brand:light-dark(#7a3e5a,#d79ab7);--on:light-dark(#fff,#18161a);--soft:light-dark(#f6eef2,#2a2228);--card:light-dark(#fff,#211e22);--warn:light-dark(#c2410c,#fb923c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,system-ui,sans-serif;overflow-x:clip}
+main{max-width:860px;margin:0 auto;padding:16px 16px 120px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+h1{font-size:clamp(24px,5vw,34px);line-height:1.15;margin:8px 0 6px}
+.sub{color:var(--sub);font-size:14px;margin:0 0 14px}
+nav{display:flex;gap:6px;overflow-x:auto;margin:10px 0 16px;border-bottom:1.5px solid var(--line)}
+nav a{flex:none;padding:12px 14px;color:var(--sub);text-decoration:none;font-weight:600;border-bottom:3px solid transparent;margin-bottom:-1.5px}
+nav a[aria-current=page]{color:var(--brand);border-color:var(--brand)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:22px;padding:10px 14px;min-height:44px}
+.chip[aria-pressed=true]{border-color:var(--brand);background:var(--soft);color:var(--brand);font-weight:700}
+.go{border:0;border-radius:12px;background:var(--brand);color:var(--on);font-weight:700;padding:12px 16px;min-height:48px}
+.go:disabled{opacity:.4}
+.ghost{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;min-height:44px;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:10px 0 18px}
+.stats div{background:var(--soft);border-radius:12px;padding:12px;font-size:14px;color:var(--sub)}
+.stats b{display:block;font-size:30px;line-height:1.1;color:var(--brand)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--sub);font-weight:600;font-size:13px}
+td a{color:var(--brand);font-weight:600}
+.card{border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:14px;margin:12px 0}
+.card h2{font-size:17px;margin:0 0 4px}
+.draft{white-space:pre-wrap;background:var(--soft);border-radius:10px;padding:12px;margin:8px 0}
+.warn{color:var(--warn);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+details{font-size:14px;color:var(--sub);margin-top:6px}
+.empty{color:var(--sub);padding:20px 0}
+/* 목록·선택 */
+.tools{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:6px}
+.tools .sp{flex:1}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--card);padding:8px 12px;min-height:40px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--soft);color:var(--brand);font-weight:700}
+.del{border:1.5px solid var(--warn);color:var(--warn);background:var(--card);border-radius:10px;padding:8px 12px;min-height:40px;font-size:14px;font-weight:700}
+.del.sure{background:var(--warn);color:var(--on)}
+.del:disabled{opacity:.35}
+.ck{width:22px;height:22px;accent-color:var(--brand);cursor:pointer;flex:none}
+.dc{display:grid;grid-template-columns:auto 1fr;gap:12px;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:14px;margin:10px 0}
+.dc.on{border-color:var(--brand);background:var(--soft)}
+.dc .hd{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;color:var(--sub)}
+.dc .hd b{color:var(--ink);font-size:16px;margin-right:4px}
+.tag{font-size:12px;padding:2px 8px;border-radius:20px;background:var(--soft);color:var(--sub);white-space:nowrap}
+.tag.t{background:light-dark(#fff4e5,#3a2a14);color:var(--warn)}
+.tag.ok{background:light-dark(#e8f5ee,#16301f);color:light-dark(#17723f,#7fd3a0)}
+.tag.bad{background:light-dark(#fde8e8,#3a1a1a);color:var(--warn);font-weight:700}
+.dc .txt{white-space:pre-wrap;font-size:15px;line-height:1.75;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:10px 0 8px;max-height:230px;overflow:hidden;position:relative}
+.dc .txt.open{max-height:none}
+.dc .txt:not(.open)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:48px;background:linear-gradient(transparent,var(--bg))}
+.dc .acts{display:flex;flex-wrap:wrap;gap:6px}
+.dc .acts button{border:1.5px solid var(--line);background:var(--card);border-radius:9px;padding:6px 10px;min-height:38px;font-size:14px}
+.dc .acts .cp{background:var(--brand);border-color:var(--brand);color:var(--on);font-weight:700}
+.dc .acts [aria-pressed=true]{color:var(--brand);border-color:var(--brand)}
+.dc .note{font-size:13px;color:var(--sub);margin:8px 0 0}
+/* 일정·현황 */
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:8px 0}
+.cal .dw{font-size:12px;color:var(--sub);text-align:center;padding:4px 0}
+.cal .day{min-height:78px;border:1px solid var(--line);border-radius:8px;padding:4px;background:var(--card);font-size:12px}
+.cal .day.out{opacity:.35}.cal .day.today{border-color:var(--brand);border-width:2px}
+.cal .day .dn{color:var(--sub);font-size:11px}
+.ev{display:block;width:100%;text-align:left;border-radius:6px;padding:3px 5px;margin-top:3px;font-size:12px;line-height:1.3;border:1.5px solid var(--brand);background:var(--brand);color:var(--on);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev.pro{background:var(--card);color:var(--brand);border-style:dashed}
+.ev.done{background:var(--line);border-color:var(--line);color:var(--sub)}
+.calh{display:flex;align-items:center;gap:8px;margin-top:18px}.calh h2{font-size:18px;margin:0;flex:1}
+.need{font-size:12px;padding:2px 8px;border-radius:20px;font-weight:700}
+.need.y{background:light-dark(#fde8e8,#3a1a1a);color:var(--warn)}.need.n{background:light-dark(#e8f5ee,#16301f);color:light-dark(#17723f,#7fd3a0)}
+.why{margin:4px 0 0;padding-left:18px;font-size:13px;color:var(--sub)}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:2px solid var(--brand);border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px #0003;max-width:860px;margin:0 auto}
+.cfg{display:flex;flex-wrap:wrap;gap:10px;font-size:14px}.cfg label{display:flex;align-items:center;gap:6px}.cfg input{width:64px;font:inherit;padding:6px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+@media(max-width:600px){.cal .day{min-height:64px}.ev{font-size:11px;padding:2px 3px}}
+/* 설문 */
+.sv{max-width:520px;margin:0 auto}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--brand);transition:width .25s}
+.meta{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--sub);margin-top:6px}
+.back{border:0;background:none;padding:10px 0;color:var(--sub);min-height:44px}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:15px 16px;min-height:56px;font-size:17px}
+.opt[aria-pressed=true]{border-color:var(--brand);background:var(--soft);font-weight:700}
+.opt[aria-pressed=true]::after{content:"✓";float:right;color:var(--brand)}
+.foot{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:24px 16px calc(16px + env(safe-area-inset-bottom))}
+.foot .go{display:block;width:100%;max-width:488px;margin:0 auto;min-height:56px;font-size:17px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#1d1d1f;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--sub)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+  table.cp tr.grp td { background: var(--soft, rgba(0,0,0,.04)); padding-top: 12px; }
+</style>
+</head>
+<body>
+<main id="app"><h1>불러오는 중…</h1></main>
+<div class="foot" id="foot" hidden><button class="go" id="next">다음</button></div>
+<div class="toast" id="toast" role="status"></div>
+<script src="alt.js"></script>
+<script src="planner.js"></script>
+<script src="engine.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const toast = m => { $('toast').textContent = m; $('toast').classList.add('on'); setTimeout(() => $('toast').classList.remove('on'), 1600); };
+  const copy = t => navigator.clipboard.writeText(t).then(() => toast('복사했어요'), () => toast('복사가 막혔어요. 길게 눌러 복사해 주세요'));
+  const today = () => new Date().toLocaleDateString('sv');
+  let db = null, panel = [], resp = {}, reviews = [], loaded = { p: false, r: false };
+  let stat = null, camps = [], pcfg = {}, calM = null, pickEv = null; // 일정·현황
+  let sel = { p: null, n: 5 };
+  const picked = new Set(), opened = new Set(); let show = '전체', sure = false; // 선택·펼침·보기 필터 (다시 그려도 유지)
+  async function delIds(ids) {
+    for (const id of ids) {
+      try { await db.doc('resp/' + id).delete(); await db.doc('panel/' + id).delete(); picked.delete(id); }
+      catch (e) { toast('삭제 실패: ' + (e.code || e.message)); return; }
+    }
+    toast(`${ids.length}건 삭제했어요`); sure = false; route(true);
+  }
+  // 선택 도구 줄: 전체 선택 · 선택 삭제(두 번 눌러 확인) · 시험 응답 전부 삭제
+  function tools(ids, testIds, extra = '') {
+    const all = ids.length && ids.every(i => picked.has(i)), n = ids.filter(i => picked.has(i)).length;
+    return `<div class="tools"><label class="row" style="gap:6px;font-size:14px"><input type="checkbox" class="ck" id="all" ${all ? 'checked' : ''}>전체 선택</label>${extra}<span class="sp"></span>
+      <button class="del ${sure ? 'sure' : ''}" id="delsel" ${n ? '' : 'disabled'}>${sure ? `정말 ${n}건 삭제?` : `선택 삭제 (${n})`}</button>
+      <button class="del" id="deltest" ${testIds.length ? '' : 'disabled'}>시험 응답 전부 삭제 (${testIds.length})</button></div>`;
+  }
+  function bindTools(ids, testIds) {
+    $('all').onchange = e => { ids.forEach(i => e.target.checked ? picked.add(i) : picked.delete(i)); sure = false; route(true); };
+    $('delsel').onclick = () => { const x = ids.filter(i => picked.has(i)); if (!sure) { sure = true; return route(true); } delIds(x); };
+    $('deltest').onclick = e => { if (e.target.dataset.s) return delIds(testIds); e.target.dataset.s = 1; e.target.classList.add('sure'); e.target.textContent = `정말 시험 응답 ${testIds.length}건 삭제?`; };
+  }
+  const onPick = (id, on) => { on ? picked.add(id) : picked.delete(id); sure = false; route(true); };
+
+  // ── 데이터 ──
+  async function boot() {
+    fetch('reviews.json').then(r => r.json()).then(x => { reviews = x; route(); }).catch(() => {});
+    db = await window.claude?.use?.('db');
+    if (!db) { $('app').innerHTML = '<h1>저장소에 연결할 수 없어요</h1><p class="sub">claude.ai에 로그인한 상태로 열어 주세요.</p>'; return; }
+    const timer = setTimeout(() => { if (!loaded.p) toast('데이터를 아직 못 받았어요. 잠시 뒤 다시 보여 드릴게요'); }, 10000);
+    db.collection('panel').onSnapshot(s => { panel = s.docs.map(d => d.data()); if (!s.metadata.fromCache) { loaded.p = true; clearTimeout(timer); } route(true); }, e => toast('배정 목록 오류: ' + e.code));
+    db.collection('stat').onSnapshot(s => { stat = s.docs.find(d => d.id === 'latest')?.data() || null; route(true); }, e => toast('현황 오류: ' + e.code));
+    db.collection('camp').onSnapshot(s => { camps = s.docs.map(d => d.data()); route(true); }, e => toast('일정 오류: ' + e.code));
+    db.collection('cfg').onSnapshot(s => { pcfg = s.docs.find(d => d.id === 'plan')?.data() || {}; route(true); }, () => {});
+    db.collection('resp').onSnapshot(s => { resp = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); loaded.r = !s.metadata.fromCache || loaded.r; route(true); }, e => toast('응답 오류: ' + e.code));
+  }
+  let saving = Promise.resolve();
+  const save = (id, data) => (saving = saving.then(() => db.doc('resp/' + id).set(data)).catch(e => toast('저장 실패: ' + e.code)));
+
+  // ── 화면 전환 (#admin #status #drafts #s-<관리번호>) ──
+  let sv = null; // 진행 중인 설문 상태
+  function route(fromData) {
+    const h = location.hash.slice(1) || 'plan';
+    if (h.startsWith('s-')) { if (!fromData || !sv) survey(h.slice(2)); return; }
+    sv = null; $('foot').hidden = true;
+    if (h !== 'plan') { pickEv = null; document.querySelector('.sheet')?.remove(); }
+    const tabs = [['plan', '일정·현황'], ['admin', '체험단 배정'], ['status', '설문 현황'], ['drafts', '응답·초안']];
+    $('app').innerHTML = `<h1>체험단 관리</h1><p class="sub">리뷰 현황 → 체험단 일정 → 배정 → 버튼만 눌러 응답 → 리뷰 초안. 사내 시험용.</p>
+      <nav>${tabs.map(([k, t]) => `<a href="#${k}" ${k === h ? 'aria-current="page"' : ''}>${t}</a>`).join('')}</nav><section id="v"></section>`;
+    ({ plan, admin, status, drafts }[h] || plan)();
+  }
+  addEventListener('hashchange', () => route());
+
+  // ── 일정·현황: 매일 새벽 수집한 리뷰 현황(stat/latest) → 분석 → 몰리지 않게 나눈 일정 제안 + 확정 일정(camp/*) ──
+  const PKEYS = Object.keys(RC.PRODUCTS);
+  function plan() {
+    const cfg = { ...RP.DEFAULT, ...pcfg }, td = today();
+    if (!calM) calM = td.slice(0, 7);
+    const an = stat ? RP.analyze(stat, cfg) : []; // 쿠팡 판매 페이지마다 따로 (상품별로 합치지 않음)
+    const nm = p => RC.PRODUCTS[p]?.short || RP.NAMES[p] || p;
+    const pgOf = c => (stat?.cp || []).find(x => x.id === c.pg);
+    const label = c => { const g = pgOf(c); return g ? `${nm(g.p)} ${g.구성 || ''}` : nm(c.p); };
+    const fixed = camps.filter(c => c.st !== '취소');
+    const pro = stat ? RP.schedule(an.filter(a => RC.PRODUCTS[a.p]), fixed, td, cfg).filter(x => !camps.some(c => c.id === x.id)) : []; // 설문 없는 상품(맥시·미디)은 일정 제안 안 함
+    const all = fixed.concat(pro);
+    const st = stat?.status || {};
+    $('v').innerHTML = `
+      <p class="sub" style="margin:0 0 8px">${stat ? `리뷰 수집 ${esc(stat.updated)} · ` + RP.CHS.map(ch => `${ch} ${esc(st[ch]?.state || '기록 없음')}`).join(' · ') + (/로그인/.test(st.쿠팡?.state || '') ? ' <span class="warn">— 쿠팡은 다른 채널 기준으로 추정 중. Aside 브라우저에서 쿠팡 윙 로그인이 필요해요</span>' : '') : '아직 새벽 수집 결과가 없어요. 매일 새벽 5시에 쿠팡·스마트스토어·자사몰 리뷰를 모아 여기에 올려요.'}</p>
+      <div class="calh"><button class="ghost" id="pm">‹</button><h2>${calM.replace('-', '년 ')}월 체험단 일정</h2><button class="ghost" id="nm">›</button></div>
+      <p class="sub" style="margin:2px 0 0">진한 칸 = 확정·진행, 점선 = 자동 제안(눌러서 확정). 판매 페이지마다 따로 잡아요. 한 주 최대 ${cfg.weekCamps}회차·${cfg.weekPeople}명, 한 회차 최대 ${cfg.roundMax}명 — 필요 인원이 많으면 같은 페이지는 ${cfg.gapWeeks}주 간격으로 나눠서 모집해요.</p>
+      <div class="cal" id="cal"></div><div id="wk"></div>
+      <h2 style="font-size:18px;margin:26px 0 2px">쿠팡 판매 페이지별 리뷰 관리 <span class="sub" style="font-size:13px;font-weight:400">(등록 상품 ${(stat?.cp || []).length}개 · 급한 순)</span></h2>
+      ${stat ? `<p class="sub" style="font-size:12px;margin:0 0 6px">페이지마다 따로 봐요 · 평점은 그 페이지의 별점 분포로 계산 · 빨간 숫자 = 3점 이하 · '–' = 아직 페이지를 안 읽음(밤마다 12개씩)</p>
+        <table class="stack cp"><thead><tr><th>판매 페이지</th><th>구성·배송</th><th>가격</th><th>누적 리뷰</th><th>평점 (5→1점 %)</th><th>최근 30일</th><th>마지막 리뷰</th><th>체험단</th></tr></thead><tbody>${an.map(x => {
+          const lw = (stat.lows || []).filter(l => l.pg === x.id);
+          return `<tr><td data-l="판매 페이지"><span class="sub" style="font-size:12px">${esc(nm(x.p))}</span><br><a href="https://www.coupang.com/vp/products/${esc(x.id)}" target="_blank" rel="noopener">${esc(x.name)}</a>${x.attrs ? `<span class="sub" style="display:block;font-size:12px">${esc(x.attrs)}</span>` : ''}${lw.map(l => `<span class="warn" style="display:block;font-size:12px">${esc(l.d.slice(5))} ★${l.s} ${esc(l.t || '(글 없이 별점만)')}</span>`).join('')}</td>
+            <td data-l="구성·배송">${esc(x.구성 || '')} · ${esc(x.배송 || '')}</td><td data-l="가격">${x.가격 ? x.가격.toLocaleString() + '원' : ''}</td><td data-l="누적 리뷰"><b>${x.total ?? '–'}</b></td>
+            <td data-l="평점">${x.rating != null ? `<span class="${x.rating < cfg.goodRating ? 'warn' : ''}">★${x.rating}</span>${x.dist ? `<span class="sub" style="display:block;font-size:11px">${esc(x.dist.join('/'))}</span>` : ''}` : '–'}</td>
+            <td data-l="최근 30일">${x.read ? `${x.n30 || 0}${x.low30 ? ` <span class="warn">(${x.low30})</span>` : ''}` : '–'}</td><td data-l="마지막 리뷰">${esc(x.last || '–')}</td>
+            <td data-l="체험단"><span class="need ${x.need ? 'y' : 'n'}" title="${esc(x.why.join(' / '))}">${x.need ? `필요 · 총 ${x.size}명` : '여유'}</span>${x.need ? `<span class="sub" style="display:block;font-size:12px">${RC.PRODUCTS[x.p] ? `${Math.ceil(x.size / cfg.roundMax)}회로 나눠서` : '설문 준비 필요'}</span>` : ''}</td></tr>`;
+        }).join('')}</tbody></table>
+        <details><summary><b>왜 필요한가 (페이지별 분석)</b></summary>${an.filter(a => a.need).map(a => `<p style="margin:10px 0 0"><b>${esc(nm(a.p))} · ${esc(a.name)}</b> <span class="sub">점수 ${a.score}</span></p><ul class="why">${a.why.map(w => `<li>${esc(w)}</li>`).join('')}</ul>`).join('') || '<p>지금은 급한 페이지가 없어요.</p>'}</details>` : ''}
+      <details style="margin-top:14px"><summary>배분 기준 바꾸기</summary><div class="cfg" style="margin-top:8px">
+        ${[['targetTotal', '페이지별 누적 리뷰 목표'], ['target30', '페이지별 30일 새 리뷰 목표'], ['goodRating', '목표 평점'], ['roundMax', '한 회차 최대 인원'], ['gapWeeks', '같은 페이지 회차 간격(주)'], ['weekPeople', '주당 최대 인원'], ['weekCamps', '주당 최대 회차']].map(([k, t]) => `<label>${t}<input type="number" min="1" step="any" data-cfg="${k}" value="${cfg[k]}"></label>`).join('')}
+        <button class="ghost" id="cfgsave">저장</button></div></details>`;
+    // 달력
+    const [Y, M] = calM.split('-').map(Number), first = new Date(Date.UTC(Y, M - 1, 1)), start = RP.monday(first.toISOString().slice(0, 10));
+    let h = ['월', '화', '수', '목', '금', '토', '일'].map(d => `<div class="dw">${d}</div>`).join('');
+    for (let i = 0; i < 42; i++) {
+      const d = RP.addDays(start, i); if (i >= 35 && d.slice(0, 7) !== calM) break;
+      const evs = all.filter(c => c.date === d);
+      h += `<div class="day ${d.slice(0, 7) !== calM ? 'out' : ''} ${d === td ? 'today' : ''}"><span class="dn">${+d.slice(8)}</span>${evs.map(c =>
+        `<button class="ev ${c.st === '제안' ? 'pro' : c.st === '완료' ? 'done' : ''}" data-ev="${esc(c.id)}" title="${esc(c.st)}">${esc(label(c))} ${c.n}명</button>`).join('')}</div>`;
+    }
+    $('cal').innerHTML = h;
+    // 주별 부담
+    const wk = {}; for (const c of all) { const w = RP.monday(c.date); if (w.slice(0, 7) === calM || RP.addDays(w, 6).slice(0, 7) === calM) (wk[w] ||= []).push(c); }
+    $('wk').innerHTML = Object.keys(wk).sort().map(w => { const n = wk[w].reduce((a, c) => a + c.n, 0);
+      return `<p class="sub" style="margin:4px 0">${w.slice(5).replace('-', '/')} 주: ${wk[w].length}회차 · ${n}명 ${n > cfg.weekPeople ? '<span class="warn">— 많아요</span>' : ''}</p>`; }).join('');
+    $('pm').onclick = () => { const d = new Date(Date.UTC(Y, M - 2, 1)); calM = d.toISOString().slice(0, 7); route(true); };
+    $('nm').onclick = () => { const d = new Date(Date.UTC(Y, M, 1)); calM = d.toISOString().slice(0, 7); route(true); };
+    $('cal').querySelectorAll('[data-ev]').forEach(b => b.onclick = () => { pickEv = all.find(c => c.id === b.dataset.ev); route(true); });
+    $('v').querySelector('#cfgsave').onclick = () => { const o = {}; $('v').querySelectorAll('[data-cfg]').forEach(i => o[i.dataset.cfg] = Math.max(1, +i.value || 1)); db.doc('cfg/plan').set(o).then(() => toast('기준을 바꿨어요'), e => toast(e.code)); };
+    // 일정 상세
+    document.querySelector('.sheet')?.remove();
+    if (pickEv) {
+      const c = all.find(x => x.id === pickEv.id) || pickEv, el = document.createElement('div'); el.className = 'sheet';
+      const save = (x) => db.doc('camp/' + x.id).set(x).catch(e => toast(e.code));
+      el.innerHTML = `<div class="row" style="justify-content:space-between"><b style="font-size:18px">${esc(pgOf(c)?.name || RC.PRODUCTS[c.p]?.name)} · ${c.n}명</b><button class="ghost" data-x>닫기</button></div>
+        <p class="sub" style="margin:4px 0">${esc(c.date)} · ${esc(c.st)}${c.pg ? ` · <a href="https://www.coupang.com/vp/products/${esc(c.pg)}" target="_blank" rel="noopener">이 페이지에서 구매·리뷰</a>` : ''}</p><p style="font-size:14px;margin:6px 0 12px"></p>
+        <div class="row">${c.st === '제안' ? '<button class="go" data-a="ok">이 일정 확정</button>' : ''}${['제안', '확정'].includes(c.st) ? '<button class="go" data-a="make">설문 만들러 가기</button><button class="ghost" data-a="later">1주 미루기</button>' : ''}
+        ${c.st === '진행' ? '<button class="ghost" data-a="done">완료로 표시</button>' : ''}${c.st !== '제안' ? '<button class="ghost" data-a="cancel">취소</button>' : ''}
+        <label class="row" style="gap:4px;font-size:14px">인원 <input type="number" min="1" value="${c.n}" style="width:60px;font:inherit;padding:6px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)" data-n></label></div>`;
+      el.querySelector('p+p').textContent = c.why || '';
+      const base = () => { const n = Math.max(1, +el.querySelector('[data-n]').value || c.n); const { st, ...rest } = c; return { ...rest, n, why: c.why || '' }; };
+      el.querySelector('[data-x]').onclick = () => { pickEv = null; route(true); };
+      const on = (a, f) => { const b = el.querySelector(`[data-a=${a}]`); if (b) b.onclick = f; };
+      on('ok', () => { save({ ...base(), st: '확정' }); pickEv = null; toast('확정했어요'); });
+      on('later', () => { const x = base(), date = RP.addDays(x.date, 7); if (c.st !== '제안') save({ ...c, st: '취소' }); save({ ...x, id: `${x.pg || x.p}-${date}`, date, st: '확정' }); pickEv = null; toast('1주 미뤘어요'); });
+      on('make', () => { const x = base(); save({ ...x, st: '확정' }); sel = { p: x.p, n: x.n, camp: x.id, pg: x.pg, campLabel: `${x.date} ${pgOf(x)?.name || ''}` }; pickEv = null; location.hash = 'admin'; });
+      on('done', () => { save({ ...c, st: '완료' }); pickEv = null; });
+      on('cancel', () => { save({ ...c, st: '취소' }); pickEv = null; toast('취소했어요 (다음 제안에 다시 반영돼요)'); });
+      document.body.append(el);
+    }
+  }
+
+  // 체험단 배정
+  function admin() {
+    const P = RC.PRODUCTS;
+    $('v').innerHTML = `<p><b>제품</b></p><div class="chips">${Object.entries(P).map(([k, p]) => `<button class="chip" data-p="${k}" aria-pressed="${sel.p === k}">${esc(p.name)}</button>`).join('')}</div>
+      ${sel.camp ? `<p class="sub">📅 일정 ${esc(sel.campLabel || sel.camp)}에서 넘어왔어요. 만들면 그 일정이 '진행'으로 바뀌어요.${sel.pg ? ` 체험단에게는 <a href="https://www.coupang.com/vp/products/${esc(sel.pg)}" target="_blank" rel="noopener">이 쿠팡 페이지</a>에서 구매·리뷰하도록 안내하세요.` : ''}</p>` : ''}
+      <p><b>인원</b></p><div class="chips">${[...new Set([1, 3, 5, 10, sel.n])].sort((a, b) => a - b).map(n => `<button class="chip" data-n="${n}" aria-pressed="${sel.n === n}">${n}명</button>`).join('')}</div>
+      <button class="go" id="mk" ${sel.p && loaded.p ? '' : 'disabled'}>설문 ${sel.n}개 만들기</button>
+      <h2 style="font-size:18px;margin:26px 0 6px">배정된 체험단</h2>
+      <div class="row" style="margin-bottom:8px"><button class="ghost" id="rnd" ${panel.some(r => !resp[r.i]?.done) ? '' : 'disabled'}>🎲 미응답 전부 무작위로 답하기 (시험용)</button></div><div id="plist"></div>`;
+    $('v').querySelectorAll('[data-p]').forEach(b => b.onclick = () => { sel.p = b.dataset.p; route(); });
+    $('v').querySelectorAll('[data-n]').forEach(b => b.onclick = () => { sel.n = +b.dataset.n; route(); });
+    $('mk').onclick = make;
+    $('rnd').onclick = randomFill;
+    const rows = panel.slice().sort((a, b) => b.i.localeCompare(a.i)), ids = rows.map(r => r.i), testIds = ids.filter(i => resp[i]?.test);
+    $('plist').innerHTML = rows.length ? tools(ids, testIds) + `<table class="stack"><thead><tr><th></th><th>관리번호</th><th>제품</th><th>상태</th><th>설문</th></tr></thead><tbody>${rows.map(r =>
+      `<tr><td><input type="checkbox" class="ck" data-k="${esc(r.i)}" ${picked.has(r.i) ? 'checked' : ''} aria-label="${esc(r.i)} 선택"></td><td>${esc(r.i)}${resp[r.i]?.test ? ' <span class="tag t">시험</span>' : ''}</td><td>${esc(P[r.p]?.short)}</td><td>${stateOf(r.i)}</td><td><a href="#s-${esc(r.i)}">설문 열기</a></td></tr>`).join('')}</tbody></table>` : '<p class="empty">아직 배정한 체험단이 없어요.</p>';
+    if (rows.length) { bindTools(ids, testIds); $('plist').querySelectorAll('[data-k]').forEach(c => c.onchange = () => onPick(c.dataset.k, c.checked)); }
+  }
+  const stateOf = i => { const r = resp[i]; return !r ? '미응답' : !r.done ? '응답 중' : r.used ? '사용' : r.review === '검토 완료' ? '검토 완료' : '초안 생성'; };
+  // 시험용 자동 응답: test 표시 → 관리대장(cli)에는 안 들어간다
+  async function randomFill() {
+    $('rnd').disabled = true;
+    const todo = panel.filter(r => !resp[r.i]?.done);
+    for (const cfg of todo) {
+      const seed = cfg.i + '|' + Date.now(), a = RC.randomAnswers(cfg, seed);
+      const d = { i: cfg.i, p: cfg.p, d: today(), asked: RC.sequence(cfg, a), a, pos: 0, done: true, test: true, draft: RC.draft({ i: cfg.i, p: cfg.p, a }), review: '검토 전', used: false };
+      try { await db.doc('resp/' + cfg.i).set(d); } catch (e) { toast('저장 실패: ' + e.code); break; }
+    }
+    toast(`${todo.length}건을 무작위로 답했어요`);
+  }
+  async function make() {
+    $('mk').disabled = true;
+    const p = sel.p, code = RC.PRODUCTS[p].code, ymd = today().slice(2).replace(/-/g, ''), pre = `${code}-${ymd}-`;
+    const hist = {}; // 최근 50명에게 배정된 질문 → 적게 나간 질문 우선
+    panel.slice().sort((a, b) => a.i.localeCompare(b.i)).slice(-50).forEach(r => r.x.slice(0, r.n).forEach(q => hist[q] = (hist[q] || 0) + 1));
+    let k = panel.filter(r => r.i.startsWith(pre)).length;
+    for (let j = 0; j < sel.n; j++) {
+      const id = pre + String(++k).padStart(2, '0'), cfg = RC.plan(p, id, hist);
+      cfg.x.slice(0, cfg.n).forEach(q => hist[q] = (hist[q] || 0) + 1);
+      try { await db.doc('panel/' + id).set({ ...cfg, date: today() }); } catch (e) { toast('만들기 실패: ' + e.code); break; }
+    }
+    toast(`${RC.PRODUCTS[p].short} 설문 ${sel.n}개를 만들었어요`);
+    if (sel.camp) { db.doc('camp/' + sel.camp).update({ st: '진행' }).catch(e => toast(e.code)); sel.camp = null; }
+  }
+
+  // 현황
+  function status() {
+    const P = RC.PRODUCTS, by = {};
+    for (const r of panel) { const b = by[r.p] ||= { 배정: 0, 미응답: 0, '응답 중': 0, '초안 생성': 0, '검토 완료': 0, 사용: 0 }; b.배정++; b[stateOf(r.i)]++; }
+    const all = Object.values(by).reduce((a, b) => { for (const k in b) a[k] = (a[k] || 0) + b[k]; return a; }, {});
+    $('v').innerHTML = `<div class="stats">${['배정', '미응답', '응답 중', '초안 생성', '검토 완료', '사용'].map(k => `<div>${k}<b>${all[k] || 0}</b></div>`).join('')}</div>
+      ${Object.keys(by).length ? `<table class="stack"><thead><tr><th>제품</th><th>배정</th><th>미응답</th><th>응답 중</th><th>초안</th><th>검토 완료</th><th>사용</th></tr></thead><tbody>${Object.entries(by).map(([p, b]) =>
+      `<tr><td>${esc(P[p]?.short || p)}</td><td>${b.배정}</td><td>${b.미응답}</td><td>${b['응답 중']}</td><td>${b['초안 생성']}</td><td>${b['검토 완료']}</td><td>${b.사용}</td></tr>`).join('')}</tbody></table>` : '<p class="empty">배정된 체험단이 없어요.</p>'}`;
+  }
+
+  // 응답·초안 + 중복 검사. 초안은 저장된 글이 아니라 고른 답으로 매번 새로 만든다(엔진을 고치면 바로 반영)
+  function drafts() {
+    let done = Object.entries(resp).filter(([, r]) => r.done).sort((a, b) => b[0].localeCompare(a[0]));
+    const ALL = RC.draftAll(done.map(([, r]) => r)); // 모든 응답을 관리번호 순으로: 앞 초안과 말투·형식이 안 겹치게
+    const testIds = done.filter(([, r]) => r.test).map(([i]) => i);
+    if (show === '시험') done = done.filter(([, r]) => r.test); else if (show === '실제') done = done.filter(([, r]) => !r.test);
+    const ids = done.map(([i]) => i);
+    const seg = `<div class="seg">${['전체', '실제', '시험'].map(k => `<button data-show="${k}" aria-pressed="${show === k}">${k}</button>`).join('')}</div>`;
+    $('v').innerHTML = tools(ids, testIds, seg) + (done.length ? '' : '<p class="empty">완료된 응답이 아직 없어요.</p>');
+    bindTools(ids, testIds);
+    $('v').querySelectorAll('[data-show]').forEach(b => b.onclick = () => { show = b.dataset.show; sure = false; route(true); });
+    const texts = Object.fromEntries(done.map(([id]) => [id, ALL[id].text]));
+    for (const [id, r] of done) {
+      const t = texts[id];
+      let s = 0, sw = '', a = 0, aw = '';
+      for (const v of reviews) { const x = RC.sim(t, v.t); if (x > s) { s = x; sw = (v.src ? '경쟁사 ' + v.src : '기존 리뷰'); } }
+      for (const [oid, o] of done) if (oid !== id) { const x = RC.sim(t, texts[oid]); if (x > s) { s = x; sw = '초안 ' + oid; } const y = RC.answerSim(r, o); if (y > a) { a = y; aw = oid; } }
+      const bad = s >= .35 || a >= .8, st = stateOf(id);
+      const c = document.createElement('div'); c.className = 'dc' + (picked.has(id) ? ' on' : '');
+      c.innerHTML = `<input type="checkbox" class="ck" ${picked.has(id) ? 'checked' : ''} aria-label="${esc(id)} 선택">
+        <div><div class="hd"><b>${esc(id)}</b><span class="tag">${esc(RC.PRODUCTS[r.p]?.short)}</span><span class="tag">${esc(r.a.q1?.[0] || '')}</span>
+          ${r.test ? '<span class="tag t">시험</span>' : ''}<span class="tag ${st === '검토 완료' || st === '사용' ? 'ok' : ''}">${esc(st)}</span>
+          <span class="tag ${bad ? 'bad' : 'ok'}" title="${esc(sw)}">${bad ? '중복 의심' : '중복 없음'} ${s.toFixed(2)}</span><span>${t.length}자</span></div>
+        <div class="txt ${opened.has(id) ? 'open' : ''}"></div>
+        <div class="acts"><button class="cp" data-a="copy">복사</button><button data-a="more">${opened.has(id) ? '접기' : '전체 보기'}</button>
+          <button data-a="rev" aria-pressed="${r.review === '검토 완료'}">${r.review === '검토 완료' ? '✓ 검토 완료' : '검토 완료'}</button>
+          <button data-a="use" aria-pressed="${!!r.used}">${r.used ? '✓ 사용함' : '사용함'}</button></div>
+        <p class="note"></p></div>`;
+      c.querySelector('.txt').textContent = t;
+      const cons = RC.consOf(r);
+      c.querySelector('.note').textContent = [`가장 비슷한 글: ${sw || '없음'}`, a >= .5 ? `응답 겹침 ${a.toFixed(2)} (${aw})${a >= .8 ? ' — 같은 응답 재사용 의심' : ''}` : '', cons.length ? `고른 아쉬운 점(초안엔 안 넣음): ${cons.join(' · ')}` : ''].filter(Boolean).join('  ·  ');
+      if (cons.length) { const b = document.createElement('button'); b.textContent = '아쉬운 점 넣은 판 복사'; b.onclick = () => copy(RC.draft(r, { withCons: true, prof: ALL[id].prof })); c.querySelector('.acts').append(b); }
+      c.querySelector('.ck').onchange = e => onPick(id, e.target.checked);
+      c.querySelector('[data-a=copy]').onclick = () => copy(t);
+      c.querySelector('[data-a=more]').onclick = () => { opened.has(id) ? opened.delete(id) : opened.add(id); route(true); };
+      c.querySelector('[data-a=rev]').onclick = () => db.doc('resp/' + id).update({ review: r.review === '검토 완료' ? '검토 전' : '검토 완료' }).catch(e => toast(e.code));
+      c.querySelector('[data-a=use]').onclick = () => db.doc('resp/' + id).update({ used: !r.used }).catch(e => toast(e.code));
+      $('v').append(c);
+    }
+  }
+
+  // ── 설문 ──
+  function survey(id) {
+    const cfg = panel.find(r => r.i === id);
+    if (!cfg || !loaded.r) { $('app').innerHTML = loaded.p && loaded.r ? '<h1>설문을 찾을 수 없어요</h1><p class="sub"><a href="#admin">처음으로</a></p>' : '<h1>설문을 불러오는 중…</h1>'; return; }
+    const r = resp[id];
+    sv = { cfg, a: r ? { ...r.a } : {}, pos: r?.pos || 0, done: !!r?.done, draft: r?.draft || '' };
+    $('app').innerHTML = `<div class="sv"><div class="bar"><i id="prog" style="width:0"></i></div>
+      <div class="meta"><button class="back" id="back">← 이전</button><span id="count"></span></div><div id="q"></div></div>`;
+    $('back').onclick = () => { if (sv.pos > 0) { sv.pos--; persist(); draw(); } else location.hash = 'admin'; };
+    draw();
+  }
+  const persist = () => save(sv.cfg.i, { i: sv.cfg.i, p: sv.cfg.p, d: today(), asked: RC.sequence(sv.cfg, sv.a), a: sv.a, pos: sv.pos, done: sv.done, draft: sv.draft, review: resp[sv.cfg.i]?.review || '검토 전', used: !!resp[sv.cfg.i]?.used });
+  function draw() {
+    if (sv.done) return finish();
+    const seq = RC.sequence(sv.cfg, sv.a);
+    for (const q of Object.keys(sv.a)) if (!seq.includes(q)) delete sv.a[q]; // 앞 답을 바꿔 빠진 질문의 답은 지운다
+    sv.pos = Math.min(sv.pos, seq.length - 1);
+    const qid = seq[sv.pos], q = RC.QM[qid], total = seq.includes('…') ? 10 : seq.length;
+    $('prog').style.width = (sv.pos / total * 100) + '%';
+    $('count').textContent = `${sv.pos + 1} / ${total}`;
+    $('back').textContent = sv.pos ? '← 이전' : '← 목록';
+    const cur = sv.a[qid] || [], opts = RC.options(qid, sv.cfg, sv.a);
+    $('q').innerHTML = `<h1>${esc(q.title)}</h1><p class="sub">${q.m ? (q.max ? `최대 ${q.max}개까지 고를 수 있어요` : '여러 개 골라도 돼요') : '하나만 골라 주세요'}</p>
+      <div class="opts" role="group">${opts.map((o, i) => `<button class="opt" data-i="${i}" aria-pressed="${cur.includes(o.t)}">${esc(o.t)}</button>`).join('')}</div>`;
+    $('foot').hidden = !q.m;
+    $('next').disabled = !cur.length;
+    $('next').textContent = sv.pos === seq.length - 1 ? '완료하고 리뷰 초안 보기' : '다음';
+    $('q').querySelectorAll('.opt').forEach(b => b.onclick = () => {
+      const t = opts[+b.dataset.i].t, before = sv.a[qid] || [], nx = RC.toggle(qid, before, t);
+      if (q.max && nx === before && !before.includes(t)) toast(`최대 ${q.max}개까지예요`);
+      if (nx.length) sv.a[qid] = nx; else delete sv.a[qid];
+      if (!q.m) { persist(); return setTimeout(advance, 180); } // 하나 고르면 바로 다음
+      persist(); draw();
+    });
+  }
+  function advance() {
+    const seq = RC.sequence(sv.cfg, sv.a);
+    if (sv.pos >= seq.length - 1) {
+      sv.done = true; sv.draft = RC.draft({ i: sv.cfg.i, p: sv.cfg.p, a: sv.a });
+      persist(); return finish();
+    }
+    sv.pos++; persist(); draw(); scrollTo(0, 0);
+  }
+  function finish() {
+    $('prog').style.width = '100%'; $('count').textContent = '완료'; $('back').textContent = '← 목록'; $('back').onclick = () => location.hash = 'admin';
+    $('q').innerHTML = `<h1>응답 고맙습니다</h1><p class="sub">고르신 답으로 만든 리뷰 초안이에요. 사실과 다른 곳은 고쳐서 올려 주세요.</p><div class="draft" id="dr"></div>`;
+    const me = { i: sv.cfg.i, p: sv.cfg.p, a: sv.a, done: true };
+    const ALL = RC.draftAll(Object.values(resp).filter(r => r.done && r.i !== me.i).concat(me)); // 다른 초안과 안 겹치게
+    sv.draft = ALL[me.i].text; sv.prof = ALL[me.i].prof;
+    $('dr').textContent = sv.draft;
+    const cons = RC.consOf({ a: sv.a });
+    if (cons.length) { const n = document.createElement('div'); n.className = 'card'; n.innerHTML = '<b>고르신 아쉬운 점</b><p class="sub" style="margin:4px 0 8px"></p><button class="ghost">아쉬운 점도 넣은 초안 복사</button>';
+      n.querySelector('p').textContent = cons.join(' · ') + ' — 넣을지는 직접 정해 주세요.'; n.querySelector('button').onclick = () => copy(RC.draft({ i: sv.cfg.i, p: sv.cfg.p, a: sv.a }, { withCons: true, prof: sv.prof })); $('q').append(n); }
+    $('foot').hidden = false; $('next').disabled = false; $('next').textContent = '초안 복사';
+  }
+  $('next').onclick = () => { if (!sv) return; if (sv.done) return copy(sv.draft); persist(); advance(); };
+
+  route(); boot();
+}
+</script>
+</body>
+</html>

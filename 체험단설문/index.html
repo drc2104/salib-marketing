@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>샐리브 체험 설문</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--bg:#fff;--ink:#1d1d1f;--sub:#6b6b70;--line:#e4e2df;--brand:#7a3e5a;--soft:#f6eef2}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Pretendard,system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:16px 16px 120px;min-height:100dvh}
+header{position:sticky;top:0;background:var(--bg);padding:12px 0 10px;z-index:1}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--brand);transition:width .25s}
+.meta{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--sub);margin-top:8px}
+button{font:inherit;color:inherit;cursor:pointer}
+.back{border:0;background:none;padding:10px 0;color:var(--sub);min-height:44px}
+.back[hidden]{display:inline-block;visibility:hidden}
+h1{font-size:24px;line-height:1.3;margin:18px 0 6px}
+.hint{color:var(--sub);font-size:14px;margin:0 0 16px}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:15px 16px;min-height:56px;font-size:17px}
+.opt[aria-pressed=true]{border-color:var(--brand);background:var(--soft);font-weight:600}
+.opt[aria-pressed=true]::after{content:"✓";float:right;color:var(--brand)}
+.foot{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:24px 16px calc(16px + env(safe-area-inset-bottom))}
+.next{display:block;width:100%;max-width:488px;margin:0 auto;border:0;border-radius:14px;background:var(--brand);color:#fff;font-weight:700;padding:16px;min-height:56px}
+.next:disabled{background:#cfc6cb}
+.done{white-space:pre-wrap;background:var(--soft);border-radius:14px;padding:16px;font-size:16px}
+.ok{color:var(--brand);font-weight:700}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#1d1d1f;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .2s}
+.toast.on{opacity:1}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="bar"><i id="prog" style="width:0"></i></div>
+    <div class="meta"><button class="back" id="back" hidden>← 이전</button><span id="count"></span></div>
+  </header>
+  <section id="view"><h1>설문을 불러오는 중…</h1></section>
+</main>
+<div class="foot" id="foot" hidden><button class="next" id="next" disabled>다음</button></div>
+<div class="toast" id="toast" role="status"></div>
+<script src="config.js"></script>
+<script src="engine.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const toast = m => { $('toast').textContent = m; $('toast').classList.add('on'); setTimeout(() => $('toast').classList.remove('on'), 1600); };
+  let cfg;
+  try { cfg = RC.decode(new URLSearchParams(location.search).get('c') || ''); } catch (e) { cfg = null; }
+  const KEY = cfg && 'rc-' + cfg.i;
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } };
+  const st = (cfg && load()) || { a: {}, pos: 0, sent: false };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }; // 응답 자동 저장
+
+  function render() {
+    if (!cfg || !RC.PRODUCTS[cfg.p]) { $('view').innerHTML = '<h1>설문 주소가 올바르지 않아요</h1><p class="hint">받으신 링크를 다시 눌러 주세요.</p>'; return; }
+    if (st.sent) return finish();
+    const seq = RC.sequence(cfg, st.a);
+    // 앞 질문 답을 바꿔 순서가 달라지면, 더 이상 안 묻는 질문의 답은 지운다
+    for (const q of Object.keys(st.a)) if (!seq.includes(q)) delete st.a[q];
+    st.pos = Math.min(st.pos, seq.length - 1);
+    const qid = seq[st.pos], q = RC.QM[qid];
+    const total = seq.includes('…') ? 10 : seq.length;
+    $('prog').style.width = (st.pos / total * 100) + '%';
+    $('count').textContent = (st.pos + 1) + ' / ' + total;
+    $('back').hidden = st.pos === 0;
+    const cur = st.a[qid] || [];
+    const opts = RC.options(qid, cfg, st.a);
+    $('view').innerHTML = `<h1>${esc(q.title)}</h1><p class="hint">${q.m ? (q.max ? `최대 ${q.max}개까지 고를 수 있어요` : '여러 개 골라도 돼요') : '하나만 골라 주세요'}</p>
+      <div class="opts" role="group">${opts.map((o, i) => `<button class="opt" data-i="${i}" aria-pressed="${cur.includes(o.t)}">${esc(o.t)}</button>`).join('')}</div>`;
+    $('foot').hidden = !q.m;
+    $('next').disabled = !cur.length;
+    $('next').textContent = st.pos === seq.length - 1 ? '완료하고 리뷰 초안 보기' : '다음';
+    $('view').querySelectorAll('.opt').forEach(b => b.onclick = () => {
+      const t = opts[+b.dataset.i].t, before = st.a[qid] || [];
+      const next = RC.toggle(qid, before, t);
+      if (q.max && next === before && !before.includes(t)) toast(`최대 ${q.max}개까지예요`);
+      st.a[qid] = next; if (!next.length) delete st.a[qid];
+      save();
+      if (!q.m) return setTimeout(advance, 180); // 하나 고르면 바로 다음으로
+      render();
+    });
+  }
+  function advance() {
+    const seq = RC.sequence(cfg, st.a);
+    if (st.pos >= seq.length - 1) return submit();
+    st.pos++; save(); render(); scrollTo(0, 0);
+  }
+  async function submit() {
+    const resp = { i: cfg.i, p: cfg.p, d: new Date().toLocaleDateString('sv'), asked: RC.sequence(cfg, st.a), a: st.a };
+    resp.draft = RC.draft(resp);
+    st.resp = resp; st.sent = true; save();
+    const url = window.RC_CONFIG && RC_CONFIG.endpoint;
+    if (url) try { await fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(resp) }); st.uploaded = true; save(); } catch (e) { st.uploaded = false; save(); }
+    finish();
+  }
+  function finish() {
+    $('prog').style.width = '100%'; $('count').textContent = '완료'; $('back').hidden = true;
+    $('view').innerHTML = `<h1>응답 고맙습니다</h1><p class="hint">고르신 답으로 만든 리뷰 초안이에요. 사실과 다른 곳은 고쳐서 올려 주세요.</p>
+      <div class="done" id="draft"></div>`;
+    $('draft').textContent = st.resp.draft;
+    $('foot').hidden = false; $('next').disabled = false; $('next').textContent = '초안 복사';
+  }
+  $('next').onclick = () => {
+    if (st.sent) return navigator.clipboard.writeText(st.resp.draft).then(() => toast('복사했어요'), () => toast('길게 눌러 복사해 주세요'));
+    advance();
+  };
+  $('back').onclick = () => { if (st.pos > 0) { st.pos--; save(); render(); } };
+  render();
+}
+</script>
+</body>
+</html>
