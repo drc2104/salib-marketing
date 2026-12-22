@@ -770,8 +770,9 @@
   const US = '샐리브';
   function compRows() {
     const d = dash.data('comp_log'); if (d.status !== 'ok') return null;
-    return [...d3.group(d.data, (r) => r['회사']).entries()].map(([co, rs]) => { const s = [...rs].sort((a, b) => String(a['날짜']).localeCompare(String(b['날짜']))); return { co, all: s, cur: s[s.length - 1], prev: s.length > 1 ? s[s.length - 2] : null }; });
+    return [...d3.group(d.data, (r) => r['회사']).entries()].map(([co, rs]) => { const s = [...rs].sort((a, b) => String(a['날짜']).localeCompare(String(b['날짜']))); const cur = s[s.length - 1]; const same = s.filter((x) => (x['상품명'] || '') === (cur['상품명'] || '')); return { co, all: s, same, cur, prev: same.length > 1 ? same[same.length - 2] : null }; });
   }
+  const r0 = (co) => (compRows() || []).find((x) => x.co === co)?.all || [];
   function compInsights() {
     const rows = compRows(); if (!rows) return [];
     const out = []; const go = () => showTab('comp');
@@ -791,7 +792,7 @@
     if (us && num(us.cur['검색순위']) !== null) out.push({ lv: 'info', who: '우리', text: `검색 순위 ${us.cur['검색순위']}위 (기록된 ${ranked.length}곳 중 ${ranked.indexOf(us) + 1}번째)${us.prev && num(us.prev['검색순위']) !== null ? ` · 지난 기록 ${us.prev['검색순위']}위` : ''}`, go });
     return out;
   }
-  dash.draw('cmp-asof', (el) => { const r = compRows(); el.textContent = r ? (r.length ? `가장 최근 기록 ${d3.max(r, (x) => x.cur['날짜'])} · 회사 ${r.length}곳` : '아직 기록 없음') : '—'; });
+  dash.draw('cmp-asof', (el) => { const r = compRows(); el.textContent = r ? (r.length ? `가장 최근 기록 ${d3.max(r, (x) => x.cur['날짜'])} · 회사 ${r.length}곳 · 기준: 쿠팡 '요실금팬티' 검색, 회사별 대표 상품 1개 · 증감은 같은 상품끼리만` : '아직 기록 없음') : '—'; });
   dash.draw('cmp-ins', (el) => { const r = compRows(); if (!r) { el.replaceChildren(mk('li', '', '불러오는 중…')); return; } insList(el, compInsights().map((i) => ({ ...i, go: null }))); });
   dash.draw('cmp-body', (el) => {
     const rowsAll = compRows(); const C = dash.data('competitors');
@@ -803,7 +804,7 @@
     const rows = [...rowsAll].sort((a, b) => (b.co === US) - (a.co === US) || (num(a.cur['검색순위']) ?? 999) - (num(b.cur['검색순위']) ?? 999));
     el.replaceChildren(...rows.map(({ co, cur, prev }) => {
       const tr = mk('tr'); if (co === US) tr.className = 'us';
-      const name = td(co === US ? `${co} (우리)` : co, 'strong'); name.append(mk('div', 'memo', `${cur['날짜']} 기록`));
+      const name = td(co === US ? `${co} (우리)` : co, 'strong'); name.append(mk('div', 'memo', `${cur['날짜']} 기록`)); if (cur['상품명']) name.append(mk('div', 'memo', `비교 상품: ${cur['상품명']}`)); if (prev === null && r0(co).length > 1) name.append(mk('div', 'memo', '지난 기록은 다른 상품이라 증감 비교 안 함'));
       const price = td(num(cur['판매가']) !== null ? `${f(cur['판매가'])}원` : '—', 'num'); if (cur['할인']) price.append(mk('div', 'memo', cur['할인']));
       const rev = td(f(cur['리뷰수']), 'num');
       const dr = prev && num(cur['리뷰수']) !== null && num(prev['리뷰수']) !== null ? num(cur['리뷰수']) - num(prev['리뷰수']) : null;
@@ -826,7 +827,7 @@
   });
   dash.draw('cmp-trend', (el) => {
     const rows = compRows(); if (!rows) return emptyMsg(el, '불러오는 중…');
-    const series = rows.map((r) => ({ name: r.co === US ? `${r.co}(우리)` : r.co, color: r.co === US ? 'var(--acc)' : undefined, pts: r.all.filter((x) => num(x[cmpMetric]) !== null && pDate(String(x['날짜']))).map((x) => ({ date: pDate(x['날짜']), v: num(x[cmpMetric]) })) })).filter((s) => s.pts.length);
+    const series = rows.map((r) => ({ name: r.co === US ? `${r.co}(우리)` : r.co, color: r.co === US ? 'var(--acc)' : undefined, pts: r.same.filter((x) => num(x[cmpMetric]) !== null && pDate(String(x['날짜']))).map((x) => ({ date: pDate(x['날짜']), v: num(x[cmpMetric]) })) })).filter((s) => s.pts.length);
     lines(el, series, `경쟁사 ${cmpMetric} 추이`, cmpMetric === '판매가' ? '원' : cmpMetric === '검색순위' ? '위' : '개');
     if (cmpMetric === '검색순위') el.append(mk('p', 'note', '검색 순위는 숫자가 작을수록 위입니다.'));
     if (series.length && series.every((s) => s.pts.length < 2)) el.append(mk('p', 'note', '아직 회사마다 기록이 1번뿐이라 점으로만 보입니다. 월요일마다 쌓이면 선이 됩니다.'));
