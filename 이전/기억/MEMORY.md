@@ -4,4 +4,4 @@
 - [쇼츠 계획](shorts-plan.md) — Claude 제작 쇼츠 요일별 형식, 나중에 힉스필드 연결
 - [CLI 자동화](cli-automation.md) — 2026-12-03부터 작업 스케줄러+CLI 대화형 창, 대시보드 권한 제약
 - [크롬 JS 결과 1,000자 제한](chrome-js-output-limit.md) — 긴 결과는 Blob 다운로드로 받기
-- [쿠팡 리뷰 읽기 차단](coupang-review-block.md) — 하룻밤 15개·60초 간격이면 통과(12-23), 스마트스토어 로그인 풀림
+- [쿠팡 리뷰 읽기 차단](coupang-review-block.md) — 하룻밤 15개·60초 간격이면 통과(12-23·24), 스마트스토어 로그인 풀림
