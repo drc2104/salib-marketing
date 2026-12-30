@@ -67,22 +67,27 @@ if (process.argv.includes('--coupang-next')) { // 오늘 밤 읽을 쿠팡 페�
   assert(RP.analyze({ updated: '2026-12-21', cp: [pg('a', { rating: 3.6 })] })[0].why.some(w => /평점 3.6/.test(w)), '낮은 평점');
   const an = RP.analyze({ updated: '2026-12-21', cp: [pg('많음'), pg('적음', { total: 1, n30: 0, last: '' })] });
   assert.equal(an[0].id, '적음', '리뷰 적은 페이지가 먼저'); assert.equal(an.find(a => a.id === '많음').need, false, '리뷰 많은 페이지는 여유');
-  // 일정: 판매 페이지마다 따로, 주당 인원·회차 수 제한, 같은 페이지 간격
-  const many = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'].map((id, i) => ({ key: id, id, p: '안심퀸', score: 30 - i, size: 9, need: true, why: [] }));
-  const camps = [{ pg: 'p4', p: '안심퀸', date: '2026-12-30', n: 5, st: '확정' }];
-  const sc = RP.schedule(many, camps, '2026-12-21');
-  const wk = {}; for (const c of sc.concat(camps)) { const w = RP.monday(c.date); (wk[w] ||= []).push(c); }
-  for (const w in wk) { assert(wk[w].length <= 2, w + ' 회차 수'); assert(wk[w].reduce((a, c) => a + c.n, 0) <= 6 + 5, w + ' 인원'); }
-  assert(sc.every(c => c.n <= 3 && c.pg), '한 회차 3명 이하, 판매 페이지 표시');
-  for (const a of many) assert(sc.filter(c => c.pg === a.key).reduce((s, c) => s + c.n, 0) + (a.key === 'p4' ? 5 : 0) <= a.size, a.key + ' 총인원');
-  const byP = {}; for (const c of sc.concat(camps)) (byP[c.pg] ||= []).push(c.date);
-  for (const p in byP) { const d = byP[p].sort(); for (let i = 1; i < d.length; i++) assert((new Date(d[i]) - new Date(d[i - 1])) / 864e5 >= 10, p + ' 간격 ' + d); }
-  assert(sc.every(c => c.date > '2026-12-27'), '다음 주부터');
-  console.log('selftest ok — 제안', sc.length, '건:', sc.map(c => `${c.date} ${c.pg} ${c.n}명`).join(', '));
+  // 일정(12-22 2차): 급한 3페이지 집중, 페이지마다 30일 5건·5일 간격, 주 5건, 하루 리뷰 2개, 리뷰 = 제공 + 3~5일
+  const many = Array.from({ length: 10 }, (_, i) => ({ key: 'p' + i, id: 'p' + i, p: '안심퀸', rank: i + 1, size: i < 2 ? 4 : 9, need: true, why: [] }));
+  const camps = [{ pg: 'p0', p: '안심퀸', date: '2026-12-26', n: 1, st: '확정' }];
+  const sc = RP.schedule(many, camps, '2026-12-22'), all = sc.concat(camps.map(c => ({ ...c, rev: RP.addDays(c.date, 3) })));
+  const grp = k => all.reduce((o, c) => ((o[k(c)] ||= []).push(c), o), {});
+  for (const [w, xs] of Object.entries(grp(c => RP.monday(c.date)))) assert(xs.length <= 5, w + ' 주 5건');
+  for (const [pg, xs] of Object.entries(grp(c => c.pg))) { const d = xs.map(c => c.date).sort(); for (let i = 1; i < d.length; i++) assert(RP.days(d[i - 1], d[i]) >= 5, pg + ' 5일 간격 ' + d); for (let i = 5; i < d.length; i++) assert(RP.days(d[i - 5], d[i]) >= 30, pg + ' 30일 5건'); }
+  assert(Object.values(grp(c => c.rev)).every(x => x.length <= 2), '하루 리뷰 2개');
+  assert(sc.every(c => RP.days(c.date, c.rev) >= 3 && RP.days(c.date, c.rev) <= 5), '리뷰 = 제공+3~5일');
+  const first2w = sc.filter(c => c.date < '2027-01-04'); assert(new Set(first2w.map(c => c.pg)).size <= 3, '처음엔 급한 3페이지만 ' + [...new Set(first2w.map(c => c.pg))]);
+  assert.equal(sc.filter(c => c.pg === 'p0').length, 3, 'p0 은 필요 4건 중 확정 1건 빼고 3건');
+  assert(sc.some(c => c.pg === 'p3'), '앞 페이지가 다 차면 다음 페이지가 들어옴');
+  const d0 = RP.suggestDue('2026-12-28', 'a', []), gap = d => RP.days('2026-12-28', d);
+  assert(gap(d0) >= 3 && gap(d0) <= 5, '리뷰 날 = 제공+3~5일 ' + d0);
+  assert.notEqual(RP.suggestDue('2026-12-28', 'a', [{ pg: 'b', due: d0 }, { pg: 'c', due: d0 }]), d0, '하루 2개 차면 다른 날');
+  assert.equal(RP.analyze({ updated: '2026-12-21', cp: [pg('x', { total: 20, rating: 4.9 }), pg('y', { total: 20, low30: 1 })] })[0].id, 'y', '3점 이하 있으면 1등급');
+  console.log('selftest ok — 제안', sc.length, '건');
 } else {
   const s = build(), out = path.join(BASE, '체험단', '리뷰현황.json');
   fs.writeFileSync(out, JSON.stringify(s));
   console.log('저장:', out);
-  for (const a of RP.analyze(s)) console.log(`${a.need ? '필요' : '여유'} [${a.id}] ${a.name} (${a.구성 || ''} ${a.배송 || ''}) 리뷰 ${a.total}개${a.rating != null ? ' ★' + a.rating : ''} — 권장 ${a.need ? a.size + '명' : '-'} — ${a.why.join(' / ')}`);
+  for (const a of RP.analyze(s)) console.log(`${a.rank}. ${a.tierName} [${a.id}] ${a.name} (${a.구성 || ''} ${a.배송 || ''}) 리뷰 ${a.total}개${a.rating != null ? ' ★' + a.rating : ''} — 권장 ${a.need ? a.size + '명' : '-'} — ${a.why.join(' / ')}`);
 }
 module.exports = { build };

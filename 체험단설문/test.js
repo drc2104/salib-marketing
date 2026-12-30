@@ -72,5 +72,31 @@ for (const p of Object.keys(E.PRODUCTS)) for (let i = 0; i < 30; i++) {
   for (const [q, v] of Object.entries(a)) for (const t of v) { const o = E.QM[q].opts.find(x => x.t === t); assert(!o.no || !v.includes(o.no), '반대 선택지 동시: ' + t); if (o.ex) assert.equal(v.length, 1); }
   assert(E.draft({ i: 'R' + i, p, a }).length > 30);
 }
+// 9) 다양성: 같은 제품 무작위 응답 20개 → 줄바꿈·이모티콘·어미·특수 습관이 사람마다 다르고, 이웃 초안끼리 덜 비슷하게
+const EMOJI_RE = /\p{Extended_Pictographic}/gu, TICS = ['~', '^^', 'ㅎㅎ', 'ㅋㅋ', '!!', '♡', ':)', 'ㅠㅠ', '..'];
+const endOf = t => { const c = {}; for (const m of t.replace(/#\S+/g, '').matchAll(/(니다|네요|더라구요|요|다|[음함임됨])(?=[.\s~!^ㅎㅋㅠ♡:)]|$)/gmu)) { const k = /[음함임됨]/.test(m[1]) ? '음' : m[1]; c[k] = (c[k] || 0) + 1; }
+  return Object.entries(c).sort((a, b) => b[1] - a[1])[0]?.[0] || '?'; };
+for (const p of Object.keys(E.PRODUCTS)) {
+  const list = Array.from({ length: 20 }, (_, i) => ({ i: 'V' + String(i).padStart(2, '0'), p, a: E.randomAnswers(E.plan(p, 'V' + i), 'V' + i) }));
+  const all = E.draftAll(list), T = Object.keys(all).sort().map(k => all[k].text);
+  assert.deepEqual(E.draftAll(list), all, '같은 응답이면 같은 초안');
+  const line = new Set(), emo = new Set(), end = new Set(), tic = new Set();
+  for (const t of T) {
+    assert(!/\s$/.test(t), '끝에 빈 줄·공백 없음');
+    const n = t.split('\n').length; line.add((/\n\n/.test(t) ? '문단' : '붙임') + (n <= 3 ? '짧음' : n <= 9 ? '중간' : '김'));
+    const e = (t.match(EMOJI_RE) || []).length; emo.add(e === 0 ? 0 : e === 1 ? 1 : 2);
+    end.add(endOf(t));
+    const h = TICS.filter(x => new RegExp(x.replace(/[.^)]/g, '\\$&') + '(?=\\s|$| ?\\p{Extended_Pictographic})', 'u').test(t)); // 문장 끝에 붙은 것만 (1~3시간 같은 내용은 빼고)
+    tic.add(h.join() || '없음');
+    assert(h.length <= 2, '특수 습관은 한 초안에 2종까지: ' + h + '\n' + t);
+  }
+  assert(line.size >= 3 && emo.size >= 3 && end.size >= 3 && tic.size >= 3, p + ' 다양성 부족 ' + JSON.stringify([[...line], [...emo], [...end], [...tic]]));
+  const sims = T.slice(1).map((t, i) => E.sim(T[i], t));
+  assert(Math.max(...sims) < 0.35, p + ' 이웃 초안이 너무 비슷함 ' + Math.max(...sims));
+  if (process.argv.includes('-v')) console.log(p, '줄', line.size, '이모티콘', emo.size, '어미', [...end].join('/'), '습관', tic.size, '이웃 유사도 평균', (sims.reduce((a, b) => a + b) / sims.length).toFixed(3), '최대', Math.max(...sims).toFixed(3));
+}
+// 예전에 저장된 성향(emo에 특수문자)도 그대로 받아 준다
+{ const old = { tone: '해요', layout: '문단', mark: '', vocab: '', emo: '^^', title: '그냥', close: '없음', join: 0, dot: '마침표' };
+  const t = E.draft(sample[0], { prof: old }); assert(t.includes('^^') && !/undefined/.test(t)); }
 if (process.argv.includes('-v')) drafts.forEach((d, i) => console.log(`\n── ${sample[i].i} ${sample[i].p}\n${d}`));
 console.log('test ok');

@@ -29,3 +29,9 @@ if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyCont
 
 $result = if ($done) { '완료' } elseif ($p.HasExited) { '창이 먼저 닫힘(보고 없음)' } else { "시간 초과(${MaxMinutes}분)" }
 Add-Content -Encoding utf8 $runLog "$(Get-Date -Format 'yyyy-MM-dd HH:mm') 끝 ${Slot}시: $result"
+
+# 새벽 리뷰 수집이 끝나면 결과 창을 띄워 둔다(12-22 지시 "결과 끝나면 창 열어줘"): 체험단 관리 사이트 + 보고 파일
+if ($Slot -eq 'review') {
+  Start-Process 'https://claude.ai/artifact/KRmYZzQiVhdCNDrtQpeffG'  # 12-30부터 체험단은 마케팅 대시보드 '리뷰·체험단' 탭
+  if ($done) { Start-Process notepad.exe -ArgumentList ('"' + (Join-Path $repo $report) + '"') }
+}

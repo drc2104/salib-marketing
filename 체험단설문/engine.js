@@ -388,7 +388,7 @@
     if (fam) { const subj = fill('{w가} '); let n = 0; for (const x of order) for (let i = 0; i < (S[x] || []).length; i++) if (S[x][i].includes(subj) && n++ >= 2) S[x][i] = S[x][i].replace(subj, ''); } // 주어 반복은 두 번까지
     const negBare = new Set([...negSet, ...cons]);
     // 작성자 성향: 앞서 만든 초안들(opts.avoid)과 최대한 다르게
-    const pr = opts.prof || persona(rng(resp.i + '|persona'), opts.avoid || []);
+    const pr = opts.prof ? normProf(opts.prof) : persona(rng(resp.i + '|persona'), opts.avoid || []);
     // 마무리
     const okAgain = S.again.length && !consOf(resp).some(t => S.again.join().includes(t));
     const FOR = { 어머니: '부모님', 아버지: '부모님', 할머니: '어르신', 할아버지: '어르신', 배우자: w, '기타 가족': '가족' };
@@ -422,14 +422,27 @@
         const b = g.map(x => S[x]).filter(b => b && b.length).flat(); if (b.length) out.push(b); }
       const mid = middle.filter(x => x !== start && S[x] && S[x].length).map(x => S[x]);
       for (let i = 0; i < mid.length; i += 2) out.push(mid.slice(i, i + 2).flat());
+      const nMid = Math.ceil(mid.length / 2), nIntro = out.length - nMid;
       const outro = tail.concat(['reco']).map(x => S[x]).filter(b => b && b.length).flat();
       if (outro.length) out.push(outro);
       const ps = out.map(p => conv(p));
       if (pr.layout === '한줄씩') body = ps.map(p => p.join('\n')).join('\n\n');
-      else if (pr.layout === '문단짧게') body = ps.flatMap(p => { const o = []; for (let i = 0; i < p.length; i += 2) o.push(p.slice(i, i + 2).join(' ')); return o; }).join('\n\n');
+      else if (pr.layout === '한줄붙임') body = ps.flat().join('\n'); // 문장마다 줄바꿈, 빈 줄 없음
+      else if (pr.layout === '통글') body = ps.flat().join(' '); // 한 덩어리
+      else if (pr.layout === '목록') { // 도입·마무리는 글로, 본문은 - · ✔ 1) 목록으로
+        let n = 0; const li = s => (pr.mark === '1)' ? `${++n})` : pr.mark) + ' ' + s;
+        const pre = ps.slice(0, nIntro).flat().join(' '), items = ps.slice(nIntro, nIntro + nMid).flat().map(li), post = ps.slice(nIntro + nMid).flat().join(' ');
+        body = [pre, items.join('\n'), post].filter(Boolean).join('\n\n');
+      }
+      else if (pr.layout === '문단짧게') { const per = 2 + (r() < .4 ? 1 : 0); // 2~3문장 문단
+        body = ps.flatMap(p => { const o = []; for (let i = 0; i < p.length; i += per) o.push(p.slice(i, i + per).join(' ')); return o; }).join('\n\n'); }
       else body = ps.map(p => p.join(' ')).join('\n\n');
     }
-    if (EMO[pr.emo] && !body.includes(EMO[pr.emo].trim())) body = body.replace(/[.]?$/, EMO[pr.emo]); // 이모티콘 쓰는 사람이면 한 번은
+    body = body.replace(/\s+$/, '');
+    const TE = TICEND[pr.tic];
+    if (TE && !body.includes(TE.trim())) body = body.replace(/[.]*((\s*\p{Extended_Pictographic})*)$/u, TE + '$1'); // 특수 습관 쓰는 사람이면 한 번은 (끝 이모티콘 앞에)
+    if (pr.emo !== '없음' && (pr.emoAt !== '중간' || !body.includes(pr.emo))) // 끝에 하나 / 반복(👍👍) / 중간에 못 넣었으면 끝에
+      body = body.replace(/[.]$/, '') + ' ' + (pr.emoAt === '반복' ? pr.emo.repeat(2 + (r() < .3 ? 1 : 0)) : pr.emo);
     if (tags) body += '\n\n' + tags;
     // 제목 (쿠팡 111건 중 76%가 첫 줄 제목) — 고른 장점에서만 만든다
     const tOpts = [];
@@ -441,8 +454,8 @@
     if (fam && S.react.length && start !== 'react') tOpts.push(fill('{w가} 좋아하세요')); // 반응으로 시작하면 제목과 겹친다
     if (okAgain && cl !== '재구매') tOpts.push('재구매 의사 있어요');
     if (!tOpts.length) tOpts.push(fam ? fill('{w께} 드렸어요') : '잘 입고 있어요');
-    let title = speak([pick(r, tOpts)], { ...pr, emo: '없음', dot: '없음', join: 0 }, r, () => false)[0];
-    title = pr.title === '느낌표' ? title + '!' : pr.title === '괄호' ? `[${title}]` : pr.title === '별' ? `★ ${title} ★` : pr.title === '이모지' ? pick(r, ['👍', '😊', '✨', '💜']) + ' ' + title : pr.title === '없음' ? '' : title;
+    let title = speak([pick(r, tOpts)], { ...pr, emo: '없음', emoAt: '', tic: '없음', dot: '없음', join: 0 }, r, () => false)[0];
+    title = pr.title === '느낌표' ? title + '!' : pr.title === '괄호' ? `[${title}]` : pr.title === '별' ? `★ ${title} ★` : pr.title === '이모지' ? (pr.emo !== '없음' ? pr.emo : pick(r, ['👍', '😊', '✨', '💜'])) + ' ' + title : pr.title === '없음' ? '' : title;
     return { text: (title ? title + '\n' : '') + body, prof: pr }; // 협찬 표시는 체험단이 직접 넣는다 (2026-12-21 사용자 결정)
   }
   const draft = (resp, opts) => draftX(resp, opts).text;
@@ -457,50 +470,75 @@
   const consOf = resp => Object.entries(resp.a).flatMap(([q, v]) => v.filter(t => QM[q]?.opts.find(o => o.t === t)?.neg));
 
   // ── 작성자 성향 (실제 리뷰 193건에서 본 방식들: 데이터/체험단/분석_경쟁사.md) ──
-  // 문장 내용은 고른 답 그대로, 바뀌는 건 어미·문단·항목 머리·이모티콘·제목·마무리뿐
+  // 문장 내용은 고른 답 그대로, 바뀌는 건 어미·줄바꿈·항목 머리·이모티콘·특수 습관·말버릇·제목·마무리뿐
+  const EMOJI = ['😊', '🙂', '👍', '✨', '💕', '🥰', '😄', '🙏'];
+  const TIC = ['~', '^^', 'ㅎㅎ', 'ㅋㅋ', '!!', '♡', ':)', 'ㅠㅠ만'];
   const PERSONA = {
-    tone: ['해요', '습니다', '네요', '메모', '더라구요'],
-    layout: ['문단', '문단짧게', '한줄씩', '항목형', '항목한줄'],
+    tone: ['해요', '습니다', '네요', '메모', '더라구요', '반말'],
+    layout: ['문단', '문단짧게', '한줄씩', '한줄붙임', '통글', '목록', '항목형', '항목한줄'],
     mark: ['✅', '⭕', '▪️', '■', '✔️', '[]', '【】', '<>', '번호', '-'],
     vocab: [0, 1, 2],
-    emo: ['없음', '^^', 'ㅎㅎ', ':)', '~', '!', '😊', '👍', '♡', 'ㅠㅠ만'],
+    emo: ['없음'].concat(EMOJI), // 이모티콘 종류 (안 쓰는 사람이 가장 많게: persona()에서 60%)
+    emoAt: ['끝', '중간', '반복'], // 끝에 하나 / 문장 몇 개 뒤 / 끝에 👍👍
+    tic: ['없음'].concat(TIC), // 특수문자·인터넷 말투 (쓰는 사람은 한 가지만 일관되게)
+    word: ['기본', '거같', '생각외로', '예상보다'], // 말버릇: 것 같→거 같, 생각보다→생각외로/예상보다
     title: ['그냥', '느낌표', '괄호', '별', '없음', '이모지'],
     close: ['추천', '재구매', '도움', '해시태그', '없음'],
     join: [0, .35, .6],
     dot: ['마침표', '없음', '섞음', '점점'],
   };
-  const KEY = { tone: 3, layout: 3, emo: 2, title: 2, close: 2, mark: 1, vocab: 1, join: 1, dot: 1 };
+  const KEY = { tone: 3, layout: 3, emo: 2, tic: 2, title: 2, close: 2, emoAt: 1, word: 1, mark: 1, vocab: 1, join: 1, dot: 1 };
+  const FREE = x => x === '없음' || x === ''; // 안 쓰는 건 여러 명이 겹쳐도 티가 안 난다 → 겹침 벌점 없음
   function persona(r, avoid) {
     const cnt = {}; for (const q of avoid) for (const d in KEY) cnt[d + q[d]] = (cnt[d + q[d]] || 0) + 1;
     let best = null, bs = -Infinity;
     for (let k = 0; k < 400; k++) {
       const p = Object.fromEntries(Object.keys(PERSONA).map(d => [d, pick(r, PERSONA[d])]));
-      if (['문단', '문단짧게', '항목한줄'].includes(p.layout) && ['없음', '섞음'].includes(p.dot)) p.dot = pick(r, ['마침표', '점점']); // 문단 글에 마침표가 없으면 안 읽힌다
-      if (!['항목형', '항목한줄'].includes(p.layout)) { p.mark = ''; p.vocab = ''; }
+      p.emo = r() < .6 ? '없음' : pick(r, EMOJI); p.tic = r() < .5 ? '없음' : pick(r, TIC);
+      if (['문단', '문단짧게', '통글', '목록', '항목형', '항목한줄'].includes(p.layout) && ['없음', '섞음'].includes(p.dot)) p.dot = pick(r, ['마침표', '점점']); // 문장이 한 줄에 이어지면 마침표가 있어야 읽힌다
+      if (p.emo !== '없음' && p.tic !== '없음' && p.dot === '점점') p.dot = '마침표'; // 특수 습관은 한 초안에 2종까지
+      if (p.emo === '없음') p.emoAt = '';
+      if (!['항목형', '항목한줄', '목록'].includes(p.layout)) { p.mark = ''; p.vocab = ''; }
+      if (p.layout === '목록') { p.mark = pick(r, ['-', '·', '✔', '1)']); p.vocab = ''; }
       let near = 99; // 가장 비슷한 이전 초안과의 차이(클수록 좋다), 최근 20개
       for (const q of avoid.slice(-20)) { let d = 0; for (const x in KEY) if (p[x] !== q[x]) d += KEY[x]; near = Math.min(near, d); }
-      let rare = 0; for (const x in KEY) rare -= (cnt[x + p[x]] || 0) * KEY[x]; // 전체적으로 덜 쓴 값 우선
+      let rare = 0; for (const x in KEY) if (!FREE(p[x])) rare -= (cnt[x + p[x]] || 0) * KEY[x]; // 전체적으로 덜 쓴 값 우선
       let clash = 0; // 선택지 수만큼의 최근 초안 안에서는 같은 값을 다시 안 쓴다 (5가지면 최근 4개와 모두 달라야)
-      for (const x in KEY) if (PERSONA[x].length > 1 && avoid.slice(-(PERSONA[x].length - 1)).some(q => q[x] === p[x] && p[x] !== '')) clash += KEY[x];
+      for (const x in KEY) if (PERSONA[x].length > 1 && !FREE(p[x]) && avoid.slice(-(PERSONA[x].length - 1)).some(q => q[x] === p[x])) clash += KEY[x];
       const sc = -clash * 10000 + near * 100 + rare + r();
       if (sc > bs) { bs = sc; best = p; }
     }
     return best;
+  }
+  // 예전에 저장된 성향(emo 하나에 특수문자까지 섞여 있던 판)을 새 형식으로
+  function normProf(p) {
+    if (p.tic !== undefined) return p;
+    const q = { ...p, tic: '없음', word: '기본', emoAt: '' };
+    if (TIC.includes(p.emo) || p.emo === '!') { q.tic = p.emo === '!' ? '!!' : p.emo; q.emo = '없음'; } else if (EMOJI.includes(p.emo)) q.emoAt = '끝'; else q.emo = '없음';
+    return q;
   }
   const HEADS = [
     { feel: '착용감', size: '사이즈', absorb: '흡수력', odor: '냄새', look: '디자인', wash: '세탁', cmp: '비교', react: '반응', price: '가격', best: '총평', sum: '총평', again: '총평', cons: '아쉬운 점', first: '첫인상', reco: '총평' },
     { feel: '입어 보니', size: '핏', absorb: '흡수', odor: '냄새 걱정', look: '겉으로 보기엔', wash: '빨래', cmp: '전에 쓰던 것과', react: '가족 반응', price: '가격', best: '한 줄 정리', sum: '한 줄 정리', again: '한 줄 정리', cons: '굳이 아쉬운 점', first: '받자마자', reco: '한 줄 정리' },
     { feel: '착용감은요', size: '사이즈는요', absorb: '흡수는요', odor: '냄새는요', look: '디자인은요', wash: '세탁은요', cmp: '비교하면요', react: '반응은요', price: '가격은요', best: '결론', sum: '결론', again: '결론', cons: '아쉬운 건요', first: '받아 보니', reco: '결론' },
   ];
+  const SS = Array.from({ length: 399 }, (_, i) => String.fromCharCode(0xAC00 + i * 28 + 20)).join(''); // 받침 ㅆ 글자(했·었·줬…)
+  const PAST = new RegExp(`([${SS}])어요$`);
+  const addB = c => String.fromCharCode(c.charCodeAt(0) + 17); // 받침 ㅂ 붙이기 (가벼→가볍)
   const FORMAL = [[/했어요$/, '했습니다'], [/었어요$/, '었습니다'], [/았어요$/, '았습니다'], [/였어요$/, '였습니다'], [/(이에요|예요)$/, '입니다'],
     [/것 같아요$/, '것 같습니다'], [/있어요$/, '있습니다'], [/없어요$/, '없습니다'], [/돼요$/, '됩니다'], [/나요$/, '납니다'], [/해요$/, '합니다'],
     [/(\S)대요$/, '$1다고 합니다'], [/세요$/, '십니다'], [/드려요$/, '드립니다'], [/거든요$/, '거든요']];
   const NEYO = [[/(싶었|이었|있었|중이었|처음이었)어요$/, '$1어요'], [/했어요$/, '했네요'], [/었어요$/, '었네요'], [/았어요$/, '았네요'], [/것 같아요$/, '것 같네요'], [/있어요$/, '있네요'], [/없어요$/, '없네요'], [/해요$/, '하네요']];
-  const MEMO = [[/것 같아요$/, '것 같음'], [/(했|었|았|였)어요$/, '$1음'], [/(이에요|예요)$/, '임'], [/있어요$/, '있음'], [/없어요$/, '없음'], [/돼요$/, '됨'], [/해요$/, '함'],
+  const MEMO = [[/것 같아요$/, '것 같음'], [PAST, '$1음'], [/(이에요|예요)$/, '임'], [/있어요$/, '있음'], [/없어요$/, '없음'], [/돼요$/, '됨'], [/해요$/, '함'],
     [/(\S)대요$/, '$1다고 함'], [/세요$/, '심'], [/드려요$/, '드림'], [/나요$/, '남'], [/들어요$/, '듦'], [/워요$/, '움'], [/려고요$/, '려고 함'], [/거든요$/, '거든'], [/아요$/, '음'], [/어요$/, '음']];
-  const DEO = [[/(했|었|았|였)어요$/, '$1더라구요']];
-  const TONE = { 해요: [null, 0], 습니다: [FORMAL, .95], 네요: [NEYO, .6], 메모: [MEMO, .85], 더라구요: [DEO, .45] };
-  const EMO = { '^^': '^^', ㅎㅎ: ' ㅎㅎ', ':)': ' :)', '~': '~', '!': '!', '😊': ' 😊', '👍': ' 👍', '♡': '♡' };
+  const DEO = [[PAST, '$1더라구요']];
+  // 반말 혼잣말체(좋다. 편하다.) — 못 바꾸는 문장은 해요체로 남는다(실제 리뷰도 섞어 씀)
+  const BAN = [[/것 같아요$/, '것 같다'], [PAST, '$1다'], [/이에요$/, '이다'], [/예요$/, '다'], [/있어요$/, '있다'], [/없어요$/, '없다'], [/돼요$/, '된다'], [/해요$/, '하다'],
+    [/(\S)대요$/, '$1다고 한다'], [/세요$/, '신다'], [/드려요$/, '드린다'], [/나요$/, '난다'], [/(좋|괜찮|많|작|같|얇|낮|높|싫)아요$/, '$1다'],
+    [/([가-힣])워요$/, (m, c) => (c.charCodeAt(0) - 0xAC00) % 28 ? m : addB(c) + '다']];
+  const TONE = { 해요: [null, 0], 습니다: [FORMAL, .95], 네요: [NEYO, .6], 메모: [MEMO, .85], 더라구요: [DEO, .45], 반말: [BAN, .8] };
+  const TICEND = { '~': '~', '^^': '^^', ㅎㅎ: ' ㅎㅎ', ㅋㅋ: ' ㅋㅋ', '!!': '!!', '♡': '♡', ':)': ' :)' };
+  const HABIT = { 거같: [[/것 같/g, '거 같']], 생각외로: [[/생각보다는? /g, '생각외로 ']], 예상보다: [[/생각보다는? /g, '예상보다 ']] };
   // 문장 목록 → 그 사람 말투로. 가끔 두 문장을 "~고," 로 잇는다
   function speak(arr, pr, r, isNeg, joinOK = true) {
     const xs = arr.slice();
@@ -509,13 +547,15 @@
       if (!isNeg(xs[i]) && !isNeg(xs[i + 1]) && r() < pr.join && /(했|었|았|였)어요$|해요$/.test(a) && a.length + xs[i + 1].length < 70) {
         xs.splice(i, 2, a.replace(/(했|었|았|였)어요$/, '$1고,').replace(/해요$/, '하고,') + ' ' + xs[i + 1]); }
     }
-    const [tbl, rate] = TONE[pr.tone];
-    return xs.map((x, k) => {
+    const [tbl, rate] = TONE[pr.tone] || TONE.해요;
+    return xs.map(x => {
       let b = x.replace(/[.]$/, ''); const ng = isNeg(x);
+      for (const [re, to] of HABIT[pr.word] || []) b = b.replace(re, to);
       if (tbl && r() < rate) for (const [re, to] of tbl) if (re.test(b)) { b = b.replace(re, to); break; }
       let end = pr.dot === '없음' ? '' : pr.dot === '섞음' ? (r() < .5 ? '.' : '') : pr.dot === '점점' && r() < .3 ? '..' : '.';
-      if (ng) { if (pr.emo === 'ㅠㅠ만' || r() < .3) end = ' ㅠㅠ'; }
-      else if (EMO[pr.emo] && r() < .22) end = EMO[pr.emo];
+      if (ng) { if (pr.tic === 'ㅠㅠ만' || (pr.tic === '없음' && r() < .3)) end = ' ㅠㅠ'; } // ㅠㅠ는 아쉬운 점에만
+      else if (TICEND[pr.tic] && r() < (pr.tic === 'ㅋㅋ' ? .12 : .2)) end = TICEND[pr.tic];
+      if (!ng && pr.emoAt === '중간' && r() < .22) end += ' ' + pr.emo;
       return b + end;
     });
   }

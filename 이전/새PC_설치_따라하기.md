@@ -119,3 +119,8 @@ bash scripts/setup_new_pc.sh
 > github.com/drc2104/salib-marketing 저장소를 내 사용자 폴더에 받고, 그 폴더에서 bash scripts/setup_new_pc.sh 를 실행해서 결과를 알려줘. GitHub 로그인 창이 뜨면 내가 할게.
 
 `.env`(4단계)는 비밀값이라 직접 넣어 주세요.
+
+## CS 문의 (2026-12-30 추가)
+- 대시보드 'CS 문의' 탭: 네이버 상품문의·1:1 문의·톡톡·리뷰 + AI 초안. 스킬 사본 `이전/스킬/salib-cs/SKILL.md` → 새 PC `%USERPROFILE%\.claude\skills\salib-cs\` 로 복사.
+- 30분 자동 수집(`scripts/cs_run.ps1`, 작업 스케줄러 "샐리브-CS수집")은 **사무실 herb4 PC에서만** 돌린다(두 곳에서 돌리면 대시보드 올리기가 겹침). 다른 PC는 화면 수정·대화 작업만.
+- 고객 문의 원문(`데이터/CS_대기.json`, `데이터/톡톡.json`)은 저장소에 올리지 않는다(.gitignore).

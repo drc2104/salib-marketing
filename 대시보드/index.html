@@ -143,28 +143,181 @@
   @media (max-width: 560px) { .gt-row { grid-template-columns: 1fr; gap: 0; } .gt-ticks .gt-lab { display: none; } .ins li { flex-wrap: wrap; } }
   @media (max-width: 720px) { .kpis { grid-template-columns: 1fr 1fr; } .kpi { border-right: 0; padding-left: 0; border-bottom: 1px solid var(--line); } }
   @media (prefers-reduced-motion: reduce) { .sm *, .sm *::before { transition: none !important; animation: none !important; } }
+  .ins.todo li { border-left-color: var(--acc); }
+  .ins.todo .who { min-width: 70px; }
+  .sm-panel > section h3 { font-size: 15px; margin: 18px 0 8px; }
+  .sm-panel > section h3 small { font-weight: 400; color: var(--sub); font-size: 12.5px; }
+  .rep-text { white-space: pre-line; line-height: 1.7; margin: 6px 0 0; }
+  .diag-sum { margin: 4px 0 12px; line-height: 1.7; }
+  td .k-d, .cell-d { display: block; font-size: 12px; color: var(--sub); }
+  .sm-pos { color: var(--up); }
+  /* ───── 2026-12-30 디자인 개선: 왼쪽 메뉴 · 카드 · 큰 숫자 ───── */
+  .sm { --bg: #0d0f12; --paper: #161a1f; --paper2: #1c2128; --line: #262c34; --soft: #222831; --ink: #f1f3f5; --sub: #97a0aa; --acc: #ff8a45; --acc2: #ffb36b; }
+  @media (min-width: 900px) {
+    .sm { display: grid; grid-template-columns: 220px minmax(0, 1fr); grid-template-areas: "nav hero" "nav main"; grid-template-rows: auto 1fr; align-items: start; }
+    .sm > .toc { grid-area: nav; position: sticky; top: 0; height: 100vh; flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 4px;
+      padding: 22px 14px; border-bottom: 0; border-right: 1px solid var(--line); background: var(--paper); backdrop-filter: none; }
+    .sm > .toc::before { content: "샐리브 마케팅"; display: block; font-weight: 800; font-size: 17px; letter-spacing: -.01em; padding: 0 12px 18px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
+    .sm > .toc button { text-align: left; font-size: 15px; padding: 10px 12px; border-radius: 10px; min-height: 44px; display: flex; align-items: center; gap: 10px; }
+    .sm > .toc button[aria-selected="true"] { background: linear-gradient(90deg, rgba(255,138,69,.20), rgba(255,138,69,.04)); color: var(--ink); box-shadow: inset 3px 0 0 var(--acc); }
+    .sm > .hero { grid-area: hero; } .sm > .sm-main { grid-area: main; }
+    .sm > .hero, .sm > .sm-main { width: 100%; box-sizing: border-box; }
+    .hero .brand { display: none; }
+  }
+  .toc button::before { font-size: 16px; width: 20px; text-align: center; }
+  .toc [data-panel="today"]::before { content: "☀"; } .toc [data-panel="sales"]::before { content: "₩"; font-weight: 800; }
+  .toc [data-panel="channels"]::before { content: "▶"; font-size: 12px; } .toc [data-panel="reviews"]::before { content: "★"; }
+  .toc [data-panel="work"]::before { content: "✓"; font-weight: 800; } .toc [data-panel="comp"]::before { content: "⚑"; }
+  .toc button[data-n]::after { content: attr(data-n); margin-left: auto; min-width: 22px; padding: 1px 7px; border-radius: 999px; background: var(--acc); color: #1a0f08; font-size: 12px; font-weight: 800; text-align: center; }
+  @media (max-width: 899px) { .sm > .toc { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; } .toc button { white-space: nowrap; display: inline-flex; gap: 6px; align-items: center; } }
+
+  .hero { max-width: 1180px; padding-top: 26px; padding-bottom: 0; }
+  .hero-top { border-bottom: 0; margin: 0; padding: 0; font-size: 13px; }
+  .sm-main { max-width: 1180px; padding-top: 6px; }
+
+  /* 절 = 카드 */
+  .sm-panel > section, .ch-view > section { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 22px 24px 18px; margin-top: 16px; }
+  .sm-panel > section:last-child, .ch-view > section:last-child { border-bottom: 1px solid var(--line); }
+  .sm-panel > section[hidden] { display: none; }
+  .sm h2 { font-size: 19px; margin-bottom: 14px; }
+  .sm h2::before { content: ""; width: 4px; height: 18px; border-radius: 2px; background: var(--acc); align-self: center; margin-right: -2px; }
+  .sm h3 { font-size: 15.5px; color: var(--ink); }
+
+  /* 숫자 카드 */
+  .kpis { border: 0; gap: 12px; margin: 2px 0 0; }
+  .kpi, .kpi:first-child { padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper2); position: relative; overflow: hidden; }
+  .kpi::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, var(--acc), var(--acc2)); }
+  .k-l { font-size: 13px; } .k-v { font-size: clamp(26px, 3vw, 36px); margin: 4px 0 2px; }
+  .k-d { font-size: 13px; display: inline-block; align-self: flex-start; padding: 2px 8px; border-radius: 999px; background: var(--soft); }
+  .k-d.sm-pos { background: rgba(79,196,131,.14); } .k-d.sm-neg { background: rgba(255,107,107,.14); }
+  @media (max-width: 720px) { .kpi, .kpi:first-child { border: 1px solid var(--line); padding: 14px; } }
+
+  /* 할 일 · 분석 줄 */
+  .ins { gap: 8px; }
+  .ins li { align-items: center; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); border-left-width: 1px; background: var(--paper2); transition: border-color .15s, transform .15s; }
+  .ins li:has(button.go):hover { border-color: var(--acc); }
+  .ins .who { min-width: 0; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; background: rgba(111,168,230,.15); color: #9cc4f0; }
+  .ins li.warn .who { background: rgba(240,160,64,.16); color: #ffc27a; } .ins li.bad .who { background: rgba(255,107,107,.16); color: #ff9a9a; } .ins li.good .who { background: rgba(79,196,131,.16); color: #7fdcaa; }
+  .ins li.warn, .ins li.bad, .ins li.good, .ins.todo li { border-left-color: var(--line); }
+  .ins li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--info); }
+  .ins li.warn::before { background: var(--warn); } .ins li.bad::before { background: var(--down); } .ins li.good::before { background: var(--up); }
+  .ins button.go { padding: 5px 12px; border-radius: 8px; background: var(--soft); color: var(--ink); font-weight: 700; }
+  .ins button.go:hover { background: var(--acc); color: #1a0f08; }
+
+  /* 작은 탭 = 알약 묶음 */
+  .subnav { display: inline-flex; gap: 2px; padding: 4px; margin-top: 18px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; flex-wrap: wrap; }
+  .subnav button { border: 0; border-radius: 9px; padding: 7px 16px; }
+  .subnav button[aria-pressed="true"] { background: var(--acc); color: #1a0f08; }
+  .subnav.acc { display: flex; background: none; border: 0; padding: 8px 0 0; }
+  .subnav.acc button { border: 1px solid var(--line); }
+
+  /* 표 */
+  .sm-table { font-size: 14px; }
+  .sm-table th { background: var(--soft); padding: 9px 10px; } .sm-table thead th:first-child { border-radius: 8px 0 0 8px; } .sm-table thead th:last-child { border-radius: 0 8px 8px 0; }
+  .sm-table th, .sm-table td { border-bottom-color: var(--line); }
+  .sm-table tbody tr:last-child td { border-bottom: 0; }
+  .cards .card { border-radius: 12px; background: var(--paper2); }
+  .fold.box { border-radius: 12px; background: var(--paper2); }
+  .rc-sec-wrap, #rc-sec { padding-top: 10px; }
+  @media (max-width: 899px) { .sm > .toc { scrollbar-width: none; } .sm > .toc::-webkit-scrollbar { display: none; }
+    .sm-panel > section, .ch-view > section { padding: 16px 14px 12px; border-radius: 12px; margin-top: 12px; } }
+  .ins li[hidden] { display: none; }
+  .ins li.more { background: none; border: 0; padding: 2px 0 0; justify-content: center; } .ins li.more::before { display: none; }
+  .ins .more-b { font: inherit; font-size: 13.5px; font-weight: 700; color: var(--sub); background: none; border: 1px dashed var(--line); border-radius: 10px; padding: 8px 18px; cursor: pointer; width: 100%; }
+  .ins .more-b:hover { color: var(--ink); border-color: var(--acc); }
+  .toc [data-panel="cs"]::before { content: "✉"; }
+  .cs-filters { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+  .cs-list { display: grid; gap: 12px; margin-top: 14px; }
+  .cs-none { margin: 0; padding: 22px; border: 1px dashed var(--line); border-radius: 14px; color: #7fdcaa; font-weight: 700; text-align: center; }
+  .cs-card { background: var(--paper2); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; display: grid; gap: 8px; }
+  .cs-card:not(.done) { border-left: 4px solid var(--acc); }
+  .cs-top { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .cs-chip { font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: var(--soft); color: var(--sub); }
+  .cs-chip.q { background: rgba(111,168,230,.16); color: #9cc4f0; } .cs-chip.rv { background: rgba(79,196,131,.14); color: #7fdcaa; } .cs-chip.tt { background: rgba(170,130,255,.18); color: #c4a8ff; }
+  .cs-chip.wait { background: rgba(255,138,69,.18); color: var(--acc2); } .cs-chip.ok { background: rgba(79,196,131,.14); color: #7fdcaa; } .cs-chip.warn { background: rgba(255,107,107,.16); color: #ff9a9a; }
+  .cs-date { margin-left: auto; font-size: 12.5px; color: var(--sub); }
+  .cs-prod { font-size: 13px; color: var(--sub); }
+  .cs-q { margin: 0; padding: 10px 14px; border-left: 3px solid var(--line); background: var(--soft); border-radius: 0 10px 10px 0; white-space: pre-line; font-size: 14.5px; line-height: 1.6; max-height: 260px; overflow-y: auto; }
+  .cs-dlabel { font-size: 12.5px; font-weight: 800; color: var(--acc2); margin-top: 4px; }
+  .cs-card.done .cs-dlabel { color: var(--sub); }
+  .cs-draft { width: 100%; box-sizing: border-box; font: inherit; font-size: 14.5px; line-height: 1.7; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; resize: vertical; word-break: keep-all; }
+  .cs-draft:focus { outline: 2px solid var(--acc); outline-offset: 1px; }
+  .cs-sent { padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; white-space: pre-line; font-size: 14px; line-height: 1.65; color: var(--sub); max-height: 220px; overflow-y: auto; }
+  .cs-check { margin: 0; font-size: 13.5px; color: #ffc27a; background: rgba(240,160,64,.10); border-radius: 8px; padding: 8px 12px; }
+  .cs-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+  .cs-copy { font: inherit; font-weight: 800; padding: 9px 20px; border: 0; border-radius: 10px; background: var(--acc); color: #1a0f08; cursor: pointer; min-height: 40px; }
+  .cs-go { display: inline-flex; align-items: center; font-weight: 700; padding: 9px 16px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); text-decoration: none; min-height: 40px; box-sizing: border-box; }
+  .cs-go:hover { border-color: var(--acc); }
 </style>
 
 <div class="sm">
   <header class="hero" id="top">
     <div class="hero-top">
       <span class="brand">샐리브 마케팅</span>
-      <span>채널 수집 <b data-draw="fresh-ch">—</b> · 자동 갱신 평일 8:30·10:30</span>
+      <span>채널 수집 <b data-draw="fresh-ch">—</b> · 자동 수집 멈춤(12/30부터 리뉴얼 중)</span>
     </div>
-    <h1>이번 주 챙길 것</h1>
-    <ul class="ins" data-draw="top-ins"><li>불러오는 중…</li></ul>
   </header>
 
   <nav class="toc" role="tablist" aria-label="화면">
-    <button class="sm-tab" role="tab" id="tab-channels" aria-controls="channels" aria-selected="true" data-panel="channels">채널</button>
-    <button class="sm-tab" role="tab" id="tab-comp" aria-controls="comp" aria-selected="false" data-panel="comp">경쟁사</button>
+    <button class="sm-tab" role="tab" id="tab-today" aria-controls="today" aria-selected="true" data-panel="today">오늘</button>
+    <button class="sm-tab" role="tab" id="tab-sales" aria-controls="sales" aria-selected="false" data-panel="sales">매출·광고</button>
+    <button class="sm-tab" role="tab" id="tab-channels" aria-controls="channels" aria-selected="false" data-panel="channels">채널</button>
+    <button class="sm-tab" role="tab" id="tab-reviews" aria-controls="reviews" aria-selected="false" data-panel="reviews">리뷰·체험단</button>
+    <button class="sm-tab" role="tab" id="tab-cs" aria-controls="cs" aria-selected="false" data-panel="cs">CS 문의</button>
     <button class="sm-tab" role="tab" id="tab-work" aria-controls="work" aria-selected="false" data-panel="work">작업</button>
-    <button class="sm-tab" role="tab" id="tab-reviews" aria-controls="reviews" aria-selected="false" data-panel="reviews">리뷰</button>
+    <button class="sm-tab" role="tab" id="tab-comp" aria-controls="comp" aria-selected="false" data-panel="comp">경쟁사</button>
   </nav>
 
   <main class="sm-main">
+    <!-- 오늘: 숫자 4개 → 할 일 → 눈여겨볼 변화 -->
+    <div class="sm-panel" id="today" role="tabpanel" aria-labelledby="tab-today">
+      <section id="today-num">
+        <h2>매출 한눈에 <small data-draw="today-asof">—</small></h2>
+        <div class="kpis" data-source="sales" data-draw="today-kpis"></div>
+      </section>
+      <section id="today-todo-sec">
+        <h2>오늘 할 일 <small>누르면 그 일을 하는 곳으로 갑니다</small></h2>
+        <ul class="ins todo" data-draw="today-todo"><li>불러오는 중…</li></ul>
+      </section>
+      <section id="today-watch">
+        <h2>눈여겨볼 변화 <small>채널·경쟁사·작업 자동 분석에서 급한 순</small></h2>
+        <ul class="ins" data-draw="top-ins"><li>불러오는 중…</li></ul>
+      </section>
+    </div>
+
+    <!-- 매출·광고: 실적센터·일일 리포트·Claude 진단 -->
+    <div class="sm-panel" id="sales" role="tabpanel" aria-labelledby="tab-sales" hidden>
+      <section id="sales-num">
+        <h2>핵심 숫자 <small data-draw="sales-asof">—</small></h2>
+        <div class="sm-tablewrap"><table class="sm-table" id="sales-table"><thead><tr><th>항목</th><th class="num">어제</th><th class="num">최근 7일</th><th class="num">이번 달</th></tr></thead><tbody data-draw="sales-body"></tbody></table></div>
+        <p class="note" data-draw="sales-left"></p>
+      </section>
+      <section id="sales-report">
+        <h2>일일 리포트 결론 <small data-draw="rep-name">—</small></h2>
+        <div data-source="rep_summary" data-draw="rep-summary"></div>
+        <h3>현안 <small>마케팅 관련 먼저</small></h3>
+        <ul class="ins" data-source="rep_issues" data-draw="rep-issues"></ul>
+      </section>
+      <section id="sales-diag">
+        <h2>Claude 진단 <small data-draw="diag-asof">—</small></h2>
+        <div data-source="diagnosis" data-draw="diag"></div>
+      </section>
+      <section id="sales-ads">
+        <h2>상품군별 광고 손익 <small>최근 30일 · 남은 돈 = 광고 매출에서 광고비·원가를 뺀 값(실적센터)</small></h2>
+        <div class="sm-tablewrap"><table class="sm-table" id="ads-table" data-source="prod_ads" data-row-key="상품군"><thead><tr><th data-field="상품군">상품군</th><th class="num" data-field="광고비_만">광고비</th><th class="num" data-field="광고주문">광고 주문</th><th class="num" data-field="ROAS">ROAS</th><th class="num" data-field="광고뒤남은돈_만">광고 뒤 남은 돈</th></tr></thead><tbody data-draw="ads-body"></tbody></table></div>
+      </section>
+      <section id="sales-prod">
+        <h2>제품별 7일 증감 <small>일일 리포트</small></h2>
+        <div class="sm-tablewrap"><table class="sm-table" id="prod7-table" data-source="rep_products" data-row-key="채널,제품"><thead><tr><th data-field="채널">채널</th><th data-field="제품">제품</th><th class="num" data-field="그 전 7일_만원">그 전 7일</th><th class="num" data-field="최근 7일_만원">최근 7일</th><th class="num" data-field="증감_만원">증감</th></tr></thead><tbody data-draw="prod7-body"></tbody></table></div>
+      </section>
+      <section id="sales-stock">
+        <h2>품절 예상 옵션 <small>쿠팡 로켓 8주</small></h2>
+        <div class="sm-tablewrap"><table class="sm-table" id="stock-table" data-source="rep_stock" data-row-key="제품,옵션"><thead><tr><th data-field="제품">제품</th><th data-field="옵션">옵션</th><th class="num" data-field="주간 판매 예측">주간 판매 예측</th><th class="num" data-field="8주 남는 양">8주 남는 양</th><th data-field="신호">신호</th></tr></thead><tbody data-draw="stock-body"></tbody></table></div>
+      </section>
+    </div>
+
     <!-- 채널: 플랫폼 → 계정 -->
-    <div class="sm-panel" id="channels" role="tabpanel" aria-labelledby="tab-channels">
+    <div class="sm-panel" id="channels" role="tabpanel" aria-labelledby="tab-channels" hidden>
       <div data-draw="ch-nav"></div>
       <div class="ch-view" data-draw="ch-view"></div>
     </div>
@@ -208,7 +361,8 @@
 
     <!-- 리뷰 (2026-12-21) -->
     <div class="sm-panel" id="reviews" role="tabpanel" aria-labelledby="tab-reviews" hidden>
-      <section id="rv-now">
+      <div class="subnav" role="group" aria-label="리뷰·체험단" data-draw="rv-subnav"></div>
+      <section id="rv-now" data-sub="현황">
         <h2>채널별 리뷰 <small>최근 30일 · 평일 10시 30분에 판매자센터를 읽기만 해서 모읍니다</small></h2>
         <div class="sm-tablewrap">
           <table class="sm-table" id="rv-status" data-source="review_status" data-row-key="채널">
@@ -217,7 +371,7 @@
           </table>
         </div>
       </section>
-      <section id="rv-todo">
+      <section id="rv-todo" data-sub="답글">
         <h2>답글 달 리뷰 <small>3점 이하 먼저 · 답글은 아래 가이드 2번대로 판매자센터에서 직접 답니다</small></h2>
         <div class="sm-tablewrap">
           <table class="sm-table" id="rv-todo-table" data-source="reviews">
@@ -226,7 +380,7 @@
           </table>
         </div>
       </section>
-      <section id="rv-recent">
+      <section id="rv-recent" data-sub="현황">
         <h2>최근 리뷰 <small>30일</small></h2>
         <div class="sm-tablewrap">
           <table class="sm-table" id="rv-recent-table" data-source="reviews">
@@ -235,7 +389,7 @@
           </table>
         </div>
       </section>
-      <section id="rv-guide">
+      <section id="rv-guide" data-sub="가이드">
         <h2>리뷰 가이드 <small>원본: 저장소 기반/리뷰가이드.md</small></h2>
         <details class="fold box">
           <summary>1. 고객에게 리뷰 부탁하기</summary>
@@ -263,9 +417,20 @@
           </ul>
         </details>
       </section>
+      <section id="rc-sec" data-sub="체험단"><div class="rc" id="rc-root"><main id="rc-app"><p>체험단 불러오는 중…</p></main><div class="foot" id="rc-foot" hidden><button class="go" id="rc-next" type="button">다음</button></div><div class="toast" id="rc-toast" role="status"></div></div></section>
     </div>
 
     <!-- 작업 -->
+    <!-- CS 문의: 상태·종류로 나눠 보는 카드 목록 -->
+    <div class="sm-panel" id="cs" role="tabpanel" aria-labelledby="tab-cs" hidden>
+      <section id="cs-sec">
+        <h2>답변 기다리는 문의·톡톡·리뷰 <small data-draw="cs-asof">—</small></h2>
+        <p class="note">초안을 읽고 고칠 곳은 바로 고친 뒤 <b>[답변 복사] → 판매자센터·톡톡에 붙여넣기</b>. 등록하면 다음 수집 때 '답변 완료'로 넘어갑니다. 주황색 '확인할 점'은 우리 자료에 없어 사람이 확인해야 하는 내용입니다.</p>
+        <div class="cs-filters" data-draw="cs-filter"></div>
+        <div class="cs-list" data-draw="cs-list"></div>
+      </section>
+    </div>
+
     <div class="sm-panel" id="work" role="tabpanel" aria-labelledby="tab-work" hidden>
       <section>
         <h2>자동 분석</h2>
@@ -457,15 +622,24 @@
       if (it.go) { const b = mk('button', 'go', '보기 →'); b.type = 'button'; b.addEventListener('click', it.go); li.append(b); }
       return li;
     }));
+    // 급한 것 5개만 먼저, 나머지는 접어 둔다(작업할 칸이 아래로 밀리지 않게)
+    const lis = [...el.children], LIMIT = 5;
+    if (lis.length > LIMIT + 1 && el.dataset.open !== '1') {
+      lis.slice(LIMIT).forEach((li) => { li.hidden = true; });
+      const more = mk('li', 'more'); const b = mk('button', 'more-b', `${lis.length - LIMIT}개 더 보기`); b.type = 'button';
+      b.addEventListener('click', () => { el.dataset.open = '1'; lis.forEach((li) => { li.hidden = false; }); more.remove(); });
+      more.append(b); el.append(more);
+    }
   }
 
   // ───── 큰 탭 · 주소(#채널/플랫폼/계정) ─────
-  const PANELS = ['channels', 'comp', 'work', 'reviews'];
-  const nav = { tab: 'channels', plat: '전체', acc: null };
+  const PANELS = ['today', 'sales', 'channels', 'reviews', 'cs', 'work', 'comp'];
+  const nav = { tab: 'today', plat: '전체', acc: null };
   function readHash() {
     const [t, p, a] = decodeURIComponent((location.hash || '').slice(1)).split('/');
     if (PANELS.includes(t)) nav.tab = t;
     if (t === 'channels') { nav.plat = p || '전체'; nav.acc = a || null; }
+    if (t === 'reviews' && p) window.RCROUTE = { view: [p, a].filter(Boolean).join('/') }; // 체험단 화면(#reviews/plan, #reviews/s-번호)
   }
   function writeHash() { setLink(`${[nav.tab, ...(nav.tab === 'channels' && nav.plat !== '전체' ? [nav.plat, nav.acc || ''] : [])].map(encodeURIComponent).join('/')}`); }
   function showTab(id) {
@@ -919,7 +1093,7 @@
   dash.draw('top-ins', (el) => {
     if (dash.data('acc_list').status !== 'ok' || dash.data('channels').status !== 'ok') { el.replaceChildren(mk('li', '', '불러오는 중…')); return; }
     const all = [...accs().flatMap(accInsights), ...compInsights(), ...workInsights()].filter((i) => i.lv !== 'info' || /판정이|등록하지|대응이 비어/.test(i.text));
-    insList(el, all.sort((a, b) => LV_ORDER[a.lv] - LV_ORDER[b.lv]).slice(0, 3));
+    insList(el, all.sort((a, b) => LV_ORDER[a.lv] - LV_ORDER[b.lv]).slice(0, 6));
   });
 
   // 등록 칸
@@ -1241,4 +1415,210 @@
     if (!rs.length) return failRow(el, 5, '최근 30일 리뷰가 없습니다.');
     el.replaceChildren(...rs.map((r) => { const tr = mk('tr'); tr.append(td(String(r['작성일']).slice(0, 10)), td(r['채널']), rvStar(r), rvText(r), td(r['답글'] === 'Y' ? '달림' : r['답글'] === 'N' ? '없음' : '—')); return tr; }));
   });
+  // ───── CS 문의 (2026-12-30): scripts/cs_run.ps1(평일 08~18시 30분마다)이 모은 네이버 상품문의·1:1 문의·톡톡·리뷰 + AI 초안. 등록은 복사해서 붙여넣기 ─────
+  let CS = null, csSt = '답변 대기', csTyF = '전체';
+  claude.use('db').then((db) => db.collection('data/cs/hub').onSnapshot((s) => {
+    CS = s.docs.find((d) => d.id === 'latest')?.data() || { items: [] };
+    ['cs-asof', 'cs-filter', 'cs-list', 'today-todo'].forEach((n) => dash.draw(n));
+  })).catch(() => { CS = { items: [], failed: true }; dash.draw('cs-list'); });
+  const csItems = () => (CS && Array.isArray(CS.items) ? CS.items : []);
+  const csTy = (x) => (x.type === '리뷰 답글' ? '리뷰' : x.type === '톡톡' ? '톡톡' : '문의');
+  const csStOk = (x, st) => st === '전체' || (st === '답변 완료') === !!x.done;
+  const csTyOk = (x, ty) => ty === '전체' || csTy(x) === ty;
+  const CS_GO = { '톡톡': ['톡톡 열기', 'https://partner.talk.naver.com/web/accounts/101743636/chat?state=all'], '기타': ['판매자센터 열기', 'https://sell.smartstore.naver.com/'] };
+  async function copyText(text, btn) {
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch {
+      const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.append(ta); ta.select();
+      try { ok = document.execCommand('copy'); } catch { ok = false; } ta.remove();
+    }
+    const old = btn.textContent; btn.textContent = ok ? '복사했어요 ✓' : '복사 실패 — 직접 선택해 복사'; setTimeout(() => { btn.textContent = old; }, 1800);
+  }
+  dash.draw('cs-asof', (el) => {
+    if (!CS) { el.textContent = '불러오는 중…'; return; }
+    el.textContent = CS.at ? `${d3.timeFormat('%m/%d %H:%M')(new Date(CS.at))} 수집 · 평일 08~18시 30분마다` : '아직 자료 없음';
+  });
+  dash.draw('cs-filter', (el) => {
+    const its = csItems();
+    const grp = (label, opts, cur, count, set) => {
+      const g = mk('div', 'subnav'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', label);
+      g.append(...opts.map((o) => { const b = mk('button', '', `${o} ${count(o)}`); b.type = 'button'; b.setAttribute('aria-pressed', String(cur === o)); b.addEventListener('click', () => { set(o); dash.draw('cs-filter'); dash.draw('cs-list'); }); return b; }));
+      return g;
+    };
+    el.replaceChildren(
+      grp('상태', ['답변 대기', '답변 완료', '전체'], csSt, (o) => its.filter((x) => csStOk(x, o) && csTyOk(x, csTyF)).length, (v) => { csSt = v; }),
+      grp('종류', ['전체', '문의', '톡톡', '리뷰'], csTyF, (o) => its.filter((x) => csStOk(x, csSt) && csTyOk(x, o)).length, (v) => { csTyF = v; }));
+  });
+  dash.draw('cs-list', (el) => {
+    if (!CS) { el.replaceChildren(mk('p', 'sm-msg-empty', '불러오는 중…')); return; }
+    if (CS.failed) { el.replaceChildren(mk('p', 'sm-msg-empty', 'CS 자료를 불러오지 못했습니다.')); return; }
+    const its = csItems().filter((x) => csStOk(x, csSt) && csTyOk(x, csTyF));
+    if (!its.length) { el.replaceChildren(mk('p', 'cs-none', csSt === '답변 대기' ? '✓ 답변 기다리는 문의·톡톡·리뷰가 없습니다' : '해당하는 항목이 없습니다')); return; }
+    el.replaceChildren(...its.map((x) => {
+      const card = mk('article', `cs-card${x.done ? ' done' : ''}`); card.id = `cs-${x.k}`;
+      const top = mk('div', 'cs-top');
+      top.append(mk('span', `cs-chip ${csTy(x) === '리뷰' ? 'rv' : csTy(x) === '톡톡' ? 'tt' : 'q'}`, x.type), mk('span', `cs-chip ${x.done ? 'ok' : 'wait'}`, x.done ? '답변 완료' : '답변 대기'));
+      if (x.rating != null) top.append(mk('span', `cs-chip ${x.rating <= 3 ? 'warn' : ''}`, `★${x.rating}`));
+      top.append(mk('span', 'cs-date', x.at || ''));
+      card.append(top);
+      if (x.product) card.append(mk('div', 'cs-prod', x.product));
+      card.append(mk('blockquote', 'cs-q', x.q || '(내용 없음)'));
+      if (x.done) {
+        card.append(mk('div', 'cs-dlabel', '보낸 답변'), mk('div', 'cs-sent', x.answer || '(답변 내용 없음)'));
+      } else {
+        card.append(mk('div', 'cs-dlabel', x.head ? 'AI 답변 초안 · 인사·고객센터 안내는 복사할 때 붙습니다' : 'AI 답변 초안 · 고칠 곳은 바로 고치세요'));
+        const ta = document.createElement('textarea'); ta.className = 'cs-draft'; ta.value = x.draft || ''; ta.placeholder = '초안 준비 중 — 다음 수집 때 채워집니다'; ta.setAttribute('aria-label', '답변 초안');
+        ta.rows = Math.min(12, Math.max(3, Math.ceil((x.draft || '').length / 60) + (x.draft || '').split('\n').length - 1));
+        card.append(ta);
+        if (x.check) card.append(mk('p', 'cs-check', `확인할 점 · ${x.check}`));
+        const acts = mk('div', 'cs-acts');
+        const cp = mk('button', 'cs-copy', '답변 복사'); cp.type = 'button'; cp.addEventListener('click', () => copyText((x.head || '') + ta.value + (x.tail || ''), cp));
+        const [gn, gu] = CS_GO[x.type] || CS_GO['기타']; const go = mk('a', 'cs-go', `${gn} ↗`); go.href = gu; go.target = '_blank'; go.rel = 'noopener';
+        acts.append(cp, go); card.append(acts);
+      }
+      return card;
+    }));
+  });
+
+  // ───── 2026-12-30 구조 정리: 오늘 · 매출·광고 · 리뷰·체험단 작은 탭 ─────
+  const mark = (node, src, field, where) => { node.dataset.source = src; node.dataset.field = field; if (where) node.dataset.where = where; return node; };
+  const W = (o) => Object.entries(o).map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`).join('&');
+  const salesRow = (item, per) => { const d = dash.data('sales'); return d.status === 'ok' ? d.data.find((r) => r['항목'] === item && r['기간'] === per) : null; };
+  const pct = (v) => (num(v) === null ? '' : `${num(v) > 0 ? '+' : ''}${num(v)}%`);
+  // 늘면 좋은 숫자인지(광고비는 늘어도 좋다고 하지 않는다)
+  const UPGOOD = { '온라인 매출': true, '스토어 주문': true, '광고 매출': true, '광고비': null, 'ROAS': true };
+  const dCls = (item, v) => { const g = UPGOOD[item]; if (g == null || num(v) === null || num(v) === 0) return ''; return (num(v) > 0) === g ? 'sm-pos' : 'sm-neg'; };
+  const asofText = () => { const r = salesRow('기준일', '실적센터'); return r ? `실적센터 기준일 ${r['값']}${r['비교기준'] ? ` · ${r['비교기준']}` : ''}` : ''; };
+
+  // 리뷰·체험단 작은 탭
+  const RV_SUBS = ['현황', '답글', '체험단', '가이드'];
+  let rvSub = window.RCROUTE && window.RCROUTE.view ? '체험단' : '현황';
+  const goRv = (sub) => { rvSub = sub; showTab('reviews'); scrollTo({ top: document.querySelector('.toc').offsetTop, behavior: 'smooth' }); };
+  dash.draw('rv-subnav', (el) => {
+    const label = { 현황: '리뷰 현황', 답글: '답글 달기', 체험단: '체험단', 가이드: '가이드' };
+    el.replaceChildren(...RV_SUBS.map((k) => { const b = mk('button', '', label[k]); b.type = 'button'; b.setAttribute('aria-pressed', String(rvSub === k)); b.addEventListener('click', () => { rvSub = k; dash.draw('rv-subnav'); }); return b; }));
+    document.querySelectorAll('#reviews > section[data-sub]').forEach((s) => { s.hidden = s.dataset.sub !== rvSub; });
+  });
+
+  // 오늘: 매출 숫자 4개
+  dash.draw('today-asof', (el) => { el.textContent = asofText() || '—'; });
+  dash.draw('today-kpis', (el) => {
+    const d = dash.data('sales');
+    if (d.status === 'error') return emptyMsg(el, '매출 숫자를 불러오지 못했습니다.');
+    if (d.status !== 'ok') return el.replaceChildren();
+    const card = (label, item, per, unit) => {
+      const r = salesRow(item, per); const x = mk('div', 'kpi'); x.append(mk('span', 'k-l', label));
+      const v = mk('span', 'k-v'); v.append(mark(mk('span', '', r ? f(r['값']) : '—'), 'sales', '값', W({ 항목: item, 기간: per }))); v.append(mk('small', '', unit)); x.append(v);
+      if (r && r['변화율'] !== '' && r['변화율'] != null) x.append(mk('span', `k-d ${dCls(item, r['변화율'])}`, `${pct(r['변화율'])} · ${r['비교기준']}`));
+      return x;
+    };
+    el.replaceChildren(card('어제 온라인 매출', '온라인 매출', '어제', '만원'), card('최근 7일 매출', '온라인 매출', '최근 7일', '만원'), card('이번 달 누계', '온라인 매출', '이번 달', '만원'), card('최근 7일 ROAS', 'ROAS', '최근 7일', '%'));
+  });
+
+  // 오늘 할 일: 리뷰 답글 · 체험단 · 작업 판정 · 제안
+  addEventListener('rc-todo', () => dash.draw('today-todo'));
+  dash.draw('today-todo', (el) => {
+    const items = [];
+    const csN = csItems().filter((x) => !x.done).length; if (csN) items.push({ lv: 'warn', who: 'CS', text: `답변 기다리는 문의·리뷰 ${csN}건 (AI 초안 준비됨)`, go: () => showTab('cs') });
+    const rs = rvRecent();
+    if (Array.isArray(rs)) { const n = rs.filter((r) => rvLow(r) || r['답글'] === 'N').length; if (n) items.push({ lv: 'warn', who: '리뷰', text: `답글 달 리뷰 ${n}건 (3점 이하 먼저)`, go: () => goRv('답글') }); }
+    (window.RCTODO || []).slice(0, 6).forEach((t) => items.push({ lv: t.late ? 'warn' : 'info', who: '체험단', text: `${t.t} · ${md(pDate(t.date))}${t.late ? ' 지남' : ''}`, go: () => goRv('체험단') }));
+    workInsights().filter((i) => i.go && (i.lv === 'warn' || i.lv === 'bad' || /등록하지/.test(i.text))).forEach((i) => items.push({ ...i, go: () => showTab('work') }));
+    const r = salesRow('기준일', '실적센터'); const age = r ? ageDays(r['값']) : null;
+    if (age !== null && age > 2) items.push({ lv: 'bad', who: '자료', text: `매출 숫자가 ${age}일째 그대로입니다(기준일 ${r['값']}). 자동 수집이 멈춰 있습니다.`, go: () => showTab('sales') });
+    if (dash.data('actions').status !== 'ok') return el.replaceChildren(mk('li', '', '불러오는 중…'));
+    const tb = document.getElementById('tab-today'); if (items.length) tb.dataset.n = items.length; else delete tb.dataset.n;
+    insList(el, items, '지금 할 일이 없습니다.');
+  });
+
+  // 매출·광고
+  dash.draw('sales-asof', (el) => { el.textContent = asofText() || '—'; });
+  dash.draw('sales-body', (el) => {
+    const d = dash.data('sales');
+    if (d.status === 'error') return failRow(el, 4, '매출 숫자를 불러오지 못했습니다.');
+    if (d.status !== 'ok') return el.replaceChildren();
+    const ITEMS = ['온라인 매출', '스토어 주문', '광고비', '광고 매출', 'ROAS'];
+    el.replaceChildren(...ITEMS.map((item) => {
+      const tr = mk('tr'); tr.append(td(item, 'strong'));
+      ['어제', '최근 7일', '이번 달'].forEach((per) => {
+        const r = salesRow(item, per); const c = td('', 'num');
+        if (!r) { c.textContent = '—'; } else {
+          c.append(mark(mk('span', 'strong', f(r['값'])), 'sales', '값', W({ 항목: item, 기간: per })), document.createTextNode(` ${r['단위'] === '만원' ? '만' : r['단위']}`));
+          if (r['변화율'] !== '' && r['변화율'] != null) c.append(mk('span', `cell-d ${dCls(item, r['변화율'])}`, pct(r['변화율'])));
+        }
+        tr.append(c);
+      });
+      return tr;
+    }));
+  });
+  dash.draw('sales-left', (el) => {
+    const d = dash.data('sales'); if (d.status !== 'ok') return el.replaceChildren();
+    const rows = d.data.filter((r) => r['항목'] === '광고 뒤 남은 돈'); if (!rows.length) return el.replaceChildren();
+    el.replaceChildren(document.createTextNode('광고 뒤 남은 돈(30일, 추정): '), ...rows.flatMap((r, i) => [document.createTextNode(`${i ? ' · ' : ''}${String(r['기간']).replace(' 30일', '')} `), mark(mk('b', num(r['값']) < 0 ? 'sm-neg' : '', `${num(r['값']) > 0 ? '+' : ''}${f(r['값'])}만`), 'sales', '값', W({ 항목: r['항목'], 기간: r['기간'] }))]));
+  });
+  dash.draw('rep-name', (el) => { const d = dash.data('rep_summary'); el.textContent = d.status === 'ok' && d.data[0] ? `${d.data[0]['리포트']}${d.data[0]['읽은시각'] ? ` · ${String(d.data[0]['읽은시각']).slice(0, 16).replace('T', ' ')} 읽음` : ''}` : '—'; });
+  dash.draw('rep-summary', (el) => {
+    const d = dash.data('rep_summary');
+    if (d.status === 'error') return emptyMsg(el, '리포트를 불러오지 못했습니다.');
+    if (d.status !== 'ok' || !d.data[0]) return el.replaceChildren();
+    const r = d.data[0];
+    el.replaceChildren(mark(mk('p', 'strong', r['결론제목'] || ''), 'rep_summary', '결론제목'), mark(mk('p', 'rep-text', r['결론'] || ''), 'rep_summary', '결론'));
+    el.querySelectorAll('[data-field]').forEach((n) => { n.dataset.row = '0'; });
+  });
+  dash.draw('rep-issues', (el) => {
+    const d = dash.data('rep_issues');
+    if (d.status === 'error') return el.replaceChildren(mk('li', 'bad', '현안을 불러오지 못했습니다.'));
+    if (d.status !== 'ok') return el.replaceChildren();
+    const rows = [...d.data].sort((a, b) => (b['마케팅'] === 'Y') - (a['마케팅'] === 'Y'));
+    insList(el, rows.map((r) => ({ lv: r['등급'] === '긴급' ? 'bad' : r['등급'] === '주의' ? 'warn' : 'info', who: `${r['등급'] || ''}${r['마케팅'] === 'Y' ? ' · 마케팅' : ''}`, text: `${r['제목']} — ${r['상태'] || ''}` })), '현안이 없습니다.');
+  });
+  const lastDiag = () => { const d = dash.data('diagnosis'); if (d.status !== 'ok' || !d.data.length) return null; return [...d.data].sort((a, b) => String(b['날짜']).localeCompare(String(a['날짜'])))[0]; };
+  dash.draw('diag-asof', (el) => { const x = lastDiag(); el.textContent = x ? `${x['날짜']} 진단 · 매일 10시 30분 작업이 쓰던 것` : '—'; });
+  dash.draw('diag', (el) => {
+    const d = dash.data('diagnosis');
+    if (d.status === 'error') return emptyMsg(el, '진단을 불러오지 못했습니다.');
+    const x = lastDiag(); if (!x) return d.status === 'ok' ? emptyMsg(el, '진단이 아직 없습니다.') : el.replaceChildren();
+    const ul = mk('ul', 'ins');
+    const items = (() => { const v = x['항목']; if (Array.isArray(v)) return v; try { const p = JSON.parse(v || '[]'); return Array.isArray(p) ? p : []; } catch { return []; } })();
+    insList(ul, items.map((it) => ({ lv: /나쁨/.test(it['상태']) ? 'bad' : /주의/.test(it['상태']) ? 'warn' : /좋음/.test(it['상태']) ? 'good' : 'info', who: it['담당'] || '', text: `${it['제목'] || it['문제'] || ''}${it['할일'] ? ` → ${it['할일']}` : ''}` })), '진단 항목이 없습니다.');
+    el.replaceChildren(mk('p', 'diag-sum', x['요약'] || ''), ul);
+  });
+  const keyOf = (...v) => v.map((x) => encodeURIComponent(x ?? '')).join(',');
+  dash.draw('ads-body', (el) => {
+    const d = dash.data('prod_ads');
+    if (d.status === 'error') return failRow(el, 5, '광고 손익을 불러오지 못했습니다.');
+    if (d.status !== 'ok') return el.replaceChildren();
+    el.replaceChildren(...[...d.data].sort((a, b) => (num(b['광고비_만']) ?? 0) - (num(a['광고비_만']) ?? 0)).map((r) => {
+      const tr = mk('tr'); tr.dataset.key = keyOf(r['상품군']);
+      const left = td(`${f(r['광고뒤남은돈_만'])}만`, 'num strong'); if (num(r['광고뒤남은돈_만']) < 0) left.classList.add('sm-neg');
+      tr.append(td(r['상품군'], 'strong'), td(`${f(r['광고비_만'])}만`, 'num'), td(f(r['광고주문']), 'num'), td(`${f(r['ROAS'])}%`, 'num'), left);
+      return tr;
+    }));
+  });
+  dash.draw('prod7-body', (el) => {
+    const d = dash.data('rep_products');
+    if (d.status === 'error') return failRow(el, 5, '제품별 증감을 불러오지 못했습니다.');
+    if (d.status !== 'ok') return el.replaceChildren();
+    el.replaceChildren(...d.data.map((r) => {
+      const tr = mk('tr'); tr.dataset.key = keyOf(r['채널'], r['제품']);
+      const dd = td(`${num(r['증감_만원']) > 0 ? '+' : ''}${r['증감_만원']}만`, 'num strong'); dd.classList.add(num(r['증감_만원']) < 0 ? 'sm-neg' : num(r['증감_만원']) > 0 ? 'sm-pos' : 'x');
+      tr.append(td(r['채널']), td(r['제품'], 'strong'), td(`${r['그 전 7일_만원']}만`, 'num'), td(`${r['최근 7일_만원']}만`, 'num'), dd);
+      return tr;
+    }));
+  });
+  dash.draw('stock-body', (el) => {
+    const d = dash.data('rep_stock');
+    if (d.status === 'error') return failRow(el, 5, '품절 예상을 불러오지 못했습니다.');
+    if (d.status !== 'ok') return el.replaceChildren();
+    if (!d.data.length) return failRow(el, 5, '품절 예상 옵션이 없습니다.');
+    el.replaceChildren(...d.data.map((r) => { const tr = mk('tr'); tr.dataset.key = keyOf(r['제품'], r['옵션']); tr.append(td(r['제품'], 'strong'), td(r['옵션']), td(r['주간 판매 예측'], 'num'), td(r['8주 남는 양'], 'num sm-neg'), td(r['신호'], 'memo')); return tr; }));
+  });
+
 </script>
+<!-- 체험단 관리(리뷰·체험단 탭): 원본 체험단설문/, 만들기 체험단설문/대시보드용_만들기.py -->
+<link rel="stylesheet" href="rc.css">
+<script src="rc_alt.js"></script>
+<script src="rc_planner.js"></script>
+<script src="rc_engine.js"></script>
+<script src="rc_reviews.js"></script>
+<script src="rc_app.js"></script>

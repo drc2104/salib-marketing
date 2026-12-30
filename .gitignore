@@ -10,3 +10,7 @@ __pycache__/
 _workspace/
 scripts/shorts/node_modules/
 매일/*/쇼츠/.작업/
+
+# CS 고객 문의·톡톡 원문(12-30) — 올리지 않음
+데이터/CS_대기.json
+데이터/톡톡.json

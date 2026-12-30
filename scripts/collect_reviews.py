@@ -1,8 +1,8 @@
 """샐리브 리뷰 매일 수집 (2026-12-21 마케터 지시: 전체 상품, 판매자센터는 읽기 전용).
 
-채널마다 Aside(로그인된 브라우저 에이전트)에게 읽기만 시키고, 돌려받은 JSON 을
+채널마다 에고라이트(로그인된 브라우저)로 읽기만 하고(scripts/ego_reviews.mjs, 2026-12-24 Aside 에서 옮김), 돌려받은 JSON 을
 데이터/리뷰.csv 에 쌓은 뒤 데이터/리뷰_상태.csv(채널별 요약)를 만든다.
-스마트스토어는 Claude in Chrome 접근이 막혀 있어 Aside 를 쓴다.
+스마트스토어는 Claude in Chrome 접근이 막혀 있어 에고라이트를 쓴다.
 
   py -3 scripts/collect_reviews.py            # 세 채널 수집
   py -3 scripts/collect_reviews.py --only 쿠팡
@@ -10,7 +10,7 @@
   py -3 scripts/collect_reviews.py --selftest
 
 쿠팡: 윙 '상품 리뷰'에는 로켓(판매자 쿠팡(주)) 상품 리뷰가 안 잡혀(2026-12-21 윙 0개, 공개 페이지 55개)
-Aside 로 윙을 읽지 않는다. 체험단설문/coupang_reviews.js 결과 목록([[상품, 총리뷰수, [[날짜, 별점, 이벤트, 내용]]], ...])을 --json 으로 넣는다.
+윙은 읽지 않는다. 체험단설문/coupang_reviews.js 결과 목록([[상품, 총리뷰수, [[날짜, 별점, 이벤트, 내용]]], ...])을 --json 으로 넣는다.
 """
 import csv, json, re, subprocess, sys, datetime as dt
 from pathlib import Path
@@ -21,30 +21,11 @@ STATUS = REPO / '데이터' / '리뷰_상태.csv'
 RAW = REPO / '_workspace' / '로그'
 COLS = ['채널', '작성일', '상품', '별점', '내용', '답글', '사진', '수집일']
 KEEP_DAYS = 120
-PROFILE = '263cd4f6-7988-459a-a362-1926f629f751'  # Aside '샐리브 (직장)' — 윙·스마트스토어가 로그인된 프로필(12-21 확인, 다른 프로필은 로그아웃)
-
-RULES = ("읽기만 한다. 메뉴 이동·기간 선택·조회(검색)·페이지 넘김 버튼만 눌러도 된다. "
-         "답글 작성, 리뷰 전시·숨김 변경, 신고, 설정 변경, 엑셀 다운로드, 아이디·비밀번호 입력은 절대 하지 않는다. "
-         "로그인 화면이 나오면 아무것도 입력하지 말고 결과를 {\"상태\":\"로그인 필요\",\"리뷰\":[]} 로 낸다. ")
-FORMAT = ("마지막 답의 맨 끝에 아래 두 줄 사이에 JSON 하나만 적는다(다른 글 없이):\n===REVIEWS_JSON===\n"
-          "{\"상태\":\"정상\",\"총리뷰수\":숫자 또는 null,\"리뷰\":[{\"작성일\":\"YYYY-MM-DD HH:MM\",\"상품\":\"상품명\",\"별점\":숫자,"
-          "\"내용\":\"리뷰 전문(300자까지)\",\"답글\":\"Y\" 또는 \"N\" 또는 \"\",\"사진\":\"Y\" 또는 \"N\"}]}\n===END===\n"
-          "화면에서 못 읽은 값은 빈칸으로 두고 지어내지 않는다.")
-
-PROMPTS = {
-    '스마트스토어': ("네이버 스마트스토어센터(https://sell.smartstore.naver.com)에서 상단 '스토어 이동'으로 '샐리브' 스토어를 고르고(이 클릭은 허용), "
-                "리뷰 관리 화면(https://sell.smartstore.naver.com/#/review/search)에서 기간 '1개월'로 검색해 모든 페이지의 리뷰를 읽는다. "
-                "다 읽으면 스토어를 처음 선택돼 있던 스토어로 되돌린다. "),
-    '쿠팡': ("쿠팡 윙(https://wing.coupang.com)의 상품 리뷰 관리 화면(고객관리 또는 상품관리 아래 '상품 리뷰' 같은 메뉴)을 찾아, "
-            "최근 1개월 리뷰를 모든 페이지 읽는다. 판매자 계정이 여럿이면 샐리브(벤더 A00476702) 기준이다. "),
-    '자사몰': ("샐리브 자사몰 리뷰 게시판 https://salib.co.kr/board/product/list.html?board_no=4 을 열어(공개 페이지, 로그인 불필요) "
-             "최근 30일 안에 등록된 리뷰를 모두 읽는다(필요하면 다음 페이지). 별점은 '만족/보통/불만족' 같은 말이면 5/3/1 로 바꾼다. "
-             "판매자 답글 여부가 목록에서 안 보이면 답글은 빈칸으로 둔다. "),
-}
+CHANNELS = ('스마트스토어', '쿠팡', '자사몰')
 
 
 def parse_output(text):
-    """Aside 출력에서 마지막 ===REVIEWS_JSON=== 블록을 꺼낸다. 없으면 None."""
+    """수집 출력에서 마지막 ===REVIEWS_JSON=== 블록을 꺼낸다. 없으면 None."""
     m = re.findall(r'===REVIEWS_JSON===\s*(.*?)\s*===END===', text, re.S)
     if not m:
         return None
@@ -54,13 +35,16 @@ def parse_output(text):
 
 
 def from_coupang(items):
-    """coupang_reviews.js 결과 목록 → 표준 형식. 같은 날 같은 상품의 내용 없는 리뷰가 겹치지 않게 내용 빈칸엔 순번을 단다."""
+    """coupang_reviews.js 결과 목록 → 표준 형식. 내용 빈칸엔 같은 날·같은 별점 안에서 순번을 단다(페이지 위치로 달면 새 리뷰가 올 때 밀려 중복된다, 12-23)."""
     out, total = [], 0
     for name, n, revs, *rest in items:
         total += n or 0
         pid = rest[2] if len(rest) > 2 and rest[2] else ''  # 같은 이름 판매 페이지(세트)를 번호로 구분
-        for i, (d, star, _ev, text) in enumerate(revs):
-            out.append({'작성일': d, '상품': f'{name} #{pid}' if pid else name, '별점': star, '내용': text or f'(내용 없음 {i + 1})', '답글': '', '사진': ''})
+        seen = {}
+        for d, star, _ev, text in revs:
+            if not text:
+                seen[d, star] = seen.get((d, star), 0) + 1
+            out.append({'작성일': d, '상품': f'{name} #{pid}' if pid else name, '별점': star, '내용': text or f'(내용 없음 {seen[d, star]})', '답글': '', '사진': ''})
     return {'상태': '정상', '총리뷰수': total, '리뷰': out}
 
 
@@ -75,7 +59,7 @@ def norm_date(s):
 
 
 def key(r):
-    return (r['채널'], r['작성일'][:10], re.sub(r'\s+', '', r['내용'])[:40], r['상품'][:20], r['별점'])
+    return (r['채널'], r['작성일'][:10], re.sub(r'\s+', '', r['내용'])[:40], r['상품'][:20] + r['상품'].partition('#')[2], r['별점'])  # '#'뒤는 쿠팡 페이지 번호
 
 
 def merge(old, new, today):
@@ -109,7 +93,7 @@ def to_rows(channel, data, today):
 def status_rows(rows, states, today):
     since = (dt.date.fromisoformat(today) - dt.timedelta(days=30)).isoformat()
     out = []
-    for ch in PROMPTS:
+    for ch in CHANNELS:
         rs = [r for r in rows if r['채널'] == ch and r['작성일'][:10] >= since]
         stars = [int(r['별점']) for r in rs if r['별점']]
         st = states.get(ch, {})
@@ -133,10 +117,9 @@ def write_csv(p, rows, cols):
         w.writerows(rows)
 
 
-def run_aside(channel):
-    prompt = PROMPTS[channel] + RULES + FORMAT
-    p = subprocess.run(['aside', 'exec', '--profile', PROFILE, '--agent', 'claude-code', '--title', f'리뷰 수집 {channel}(읽기 전용)', prompt],
-                       capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=1500)
+def run_ego(channel):
+    js = f'const CHANNEL = {json.dumps(channel)};\n' + (REPO / 'scripts' / 'ego_reviews.mjs').read_text(encoding='utf-8')
+    p = subprocess.run(['ego-browser', 'nodejs'], input=js, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=300)
     text = (p.stdout or '') + (p.stderr or '')
     RAW.mkdir(parents=True, exist_ok=True)
     (RAW / f'리뷰_{channel}_원본.txt').write_text(text, encoding='utf-8')
@@ -150,14 +133,14 @@ def main(argv):
     old_states = {r['채널']: r for r in read_csv(STATUS)}
     states = {ch: {'상태': r['수집상태'], '시각': r['수집시각'], '총리뷰수': r['총리뷰수']} for ch, r in old_states.items()}
     rows = read_csv(OUT)
-    for ch in PROMPTS:
+    for ch in CHANNELS:
         if only and ch != only:
             continue
         if ch == '쿠팡' and not cp_json:
             continue  # 쿠팡은 --json 으로만(위 설명)
         now = dt.datetime.now().strftime('%Y-%m-%d %H:%M')
         try:
-            data = from_coupang(json.loads(Path(cp_json).read_text(encoding='utf-8'))) if ch == '쿠팡' else parse_output(run_aside(ch))
+            data = from_coupang(json.loads(Path(cp_json).read_text(encoding='utf-8'))) if ch == '쿠팡' else parse_output(run_ego(ch))
         except (subprocess.TimeoutExpired, OSError, ValueError) as e:
             data, err = None, str(e)[:80]
         else:
@@ -190,6 +173,10 @@ def selftest():
     assert parse_output('로그인 필요') is None
     c = to_rows('쿠팡', from_coupang([['모달', 55, [['2026-12-10', 2, 0, ''], ['2026-12-10', 2, 0, '']]], ['방탄', 18, []]]), '2026-12-21')
     assert len(merge([], c, '2026-12-21')) == 2 and from_coupang([['a', 3, []], ['b', 4, []]])['총리뷰수'] == 7, c
+    a, b = [['2026-12-19', 1, 0, '']], [['2026-12-22', 5, 0, '']]
+    cp = lambda revs, pid='1': to_rows('쿠팡', from_coupang([['방탄', 1, revs, 5, [], pid, '']]), '2026-12-23')
+    assert len(merge(cp(a), cp(b + a), '2026-12-23')) == 2, '새 리뷰가 위에 와도 옛 리뷰가 중복되지 않는다'
+    assert len(merge(cp(a), cp(a, '2'), '2026-12-23')) == 2, '다른 판매 페이지는 따로 센다'
     print('selftest ok')
 
 
